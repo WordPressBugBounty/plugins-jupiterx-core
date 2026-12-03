@@ -511,7 +511,7 @@ class module extends Module_Base {
 		$widget_settings['tooltipAnimation']   = $settings['jupiter_widget_tooltip_animation'];
 		$widget_settings['tooltipTrigger']     = $settings['jupiter_widget_tooltip_trigger'];
 		$widget_settings['zIndex']             = $settings['jupiter_widget_tooltip_z_index'];
-		$widget_settings['customSelector']     = $settings['jupiter_widget_tooltip_custom_selector'];
+		$widget_settings['customSelector']     = $this->sanitize_custom_selector( $settings['jupiter_widget_tooltip_custom_selector'] );
 		$widget_settings['delay']              = $settings['jupiter_widget_tooltip_delay'];
 
 		if ( 'false' === $settings['jupiter_widget_tooltip'] ) {
@@ -536,6 +536,31 @@ class module extends Module_Base {
 		}
 
 		$this->widgets_data[ $data['id'] ] = $widget_settings;
+	}
+
+	/**
+	 * Drop custom selectors that jQuery would parse as HTML.
+	 *
+	 * The selector is passed to jQuery `$()` on the frontend, which creates elements
+	 * from strings containing `<`. Entities are decoded by the browser when the
+	 * data attribute is read, so check the decoded value as well.
+	 *
+	 * @param mixed $selector Custom selector setting.
+	 *
+	 * @return string
+	 */
+	private function sanitize_custom_selector( $selector ) {
+		if ( ! is_string( $selector ) || '' === $selector ) {
+			return '';
+		}
+
+		$decoded = html_entity_decode( $selector, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+
+		if ( false !== strpos( $decoded, '<' ) || preg_match( '/&(lt|#0*60|#x0*3c)/i', $selector ) ) {
+			return '';
+		}
+
+		return $selector;
 	}
 
 	/**

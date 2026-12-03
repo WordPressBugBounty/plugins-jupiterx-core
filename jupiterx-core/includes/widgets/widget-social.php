@@ -249,9 +249,9 @@ class JupiterX_Widget_Social extends JupiterX_Widget {
 	 * @return void
 	 */
 	public function render_custom_css( $instance, $unique_id ) {
-		$icon_size     = $instance['icon_size'];
-		$border_radius = $instance['border_radius'];
-		$icons_space   = $instance['icons_space'];
+		$icon_size     = is_numeric( $instance['icon_size'] ) ? (float) $instance['icon_size'] : '';
+		$border_radius = is_numeric( $instance['border_radius'] ) ? (float) $instance['border_radius'] : '';
+		$icons_space   = is_numeric( $instance['icons_space'] ) ? (float) $instance['icons_space'] : '';
 		$custom_color  = $instance['custom_colors'];
 
 		$unique_selector  = ".{$unique_id}";
@@ -279,10 +279,10 @@ class JupiterX_Widget_Social extends JupiterX_Widget {
 		}
 
 		if ( $custom_color ) {
-			$color          = $instance['icon_color'];
-			$bg_color       = $instance['background_color'];
-			$hover_color    = $instance['icon_color_hover'];
-			$bg_hover_color = $instance['background_color_hover'];
+			$color          = $this->sanitize_css_color( $instance['icon_color'] );
+			$bg_color       = $this->sanitize_css_color( $instance['background_color'] );
+			$hover_color    = $this->sanitize_css_color( $instance['icon_color_hover'] );
+			$bg_hover_color = $this->sanitize_css_color( $instance['background_color_hover'] );
 
 			$icon_style .= 'color:' . $color . ';';
 			$link_style .= 'background-color:' . $bg_color . ';';
@@ -310,5 +310,20 @@ class JupiterX_Widget_Social extends JupiterX_Widget {
 
 		jupiterx_close_markup_e( 'jupiterx_social_widget_styles', 'style' );
 		// phpcs:enable
+	}
+
+	/**
+	 * Strip every character that is not part of a hex, rgb(a), hsl(a) or named CSS color.
+	 *
+	 * @param string $color Color value.
+	 *
+	 * @return string
+	 */
+	private function sanitize_css_color( $color ) {
+		if ( ! is_string( $color ) ) {
+			return '';
+		}
+
+		return preg_replace( '/[^a-zA-Z0-9#(),.%\s-]/', '', $color );
 	}
 }

@@ -61,6 +61,36 @@ class Module {
 	private static $template_categories_transient_key = 'raven_template_categories';
 
 	/**
+	 * Host that serves the template images.
+	 *
+	 * @access private
+	 * @static
+	 *
+	 * @var string Host name.
+	 */
+	private static $assets_host = 'blocks.jupiterx.com';
+
+	/**
+	 * Template image downloads that failed during the current import.
+	 *
+	 * @access private
+	 * @static
+	 *
+	 * @var array Failed URL => error message.
+	 */
+	private static $failed_image_downloads = [];
+
+	/**
+	 * Template image URL of the HTTP request in progress.
+	 *
+	 * @access private
+	 * @static
+	 *
+	 * @var string URL.
+	 */
+	private static $current_asset_url = '';
+
+	/**
 	 * Fetch templates from server.
 	 *
 	 * @since 1.0.0
@@ -149,7 +179,7 @@ class Module {
 			return new \WP_Error( 'template_data_error', 'An invalid data was returned.' );
 		}
 
-		$template_content['content'] = json_decode( $template_content['content'], true );
+		$template_content['content'] = self::use_https_asset_urls( json_decode( $template_content['content'], true ) );
 
 		return $template_content;
 	}
@@ -177,6 +207,8 @@ class Module {
 		add_action( 'set_transient_elementor_remote_info_api_data_' . ELEMENTOR_VERSION, [ $this, 'delete_transients' ] );
 
 		add_filter( 'rest_pre_echo_response', [ $this, 'filter_template_categories' ], 10, 3 );
+
+		add_action( 'admin_notices', [ $this, 'show_image_import_notice' ] );
 	}
 
 	/**
@@ -217,6 +249,8 @@ class Module {
 		}
 
 		if ( false === strpos( $data['template_id'], 'raven_' ) ) {
+			// Elementor's own templates (e.g. floating buttons) can also return page_settings as "".
+			$ajax->register_ajax_action( 'get_template_data', array( __CLASS__, 'get_elementor_template_data' ) );
 			return;
 		}
 
@@ -239,9 +273,333 @@ class Module {
 
 		$args['template_id'] = intval( str_replace( 'raven_', '', $args['template_id'] ) );
 
+		self::$failed_image_downloads = [];
+
+		add_filter( 'http_request_args', [ __CLASS__, 'filter_asset_request_args' ], 10, 2 );
+		add_filter( 'pre_http_request', [ __CLASS__, 'track_short_circuited_request' ], PHP_INT_MAX );
+		add_action( 'http_api_debug', [ __CLASS__, 'track_asset_request' ], 10, 5 );
+
 		$data = $source->get_data( $args );
 
+		remove_filter( 'http_request_args', [ __CLASS__, 'filter_asset_request_args' ], 10 );
+		remove_filter( 'pre_http_request', [ __CLASS__, 'track_short_circuited_request' ], PHP_INT_MAX );
+		remove_action( 'http_api_debug', [ __CLASS__, 'track_asset_request' ], 10 );
+		self::$current_asset_url = '';
+
+		if ( ! is_wp_error( $data ) ) {
+			self::record_missing_images( $data, $args['template_id'] );
+		}
+
+		return self::normalize_page_settings( $data );
+	}
+
+	/**
+	 * Get Elementor (non Jupiter X) template data, with page_settings safe for the editor.
+	 *
+	 * Runs the same checks as Elementor's Template Library Manager::handle_ajax_request().
+	 *
+	 * @param array $args Request arguments.
+	 *
+	 * @return array Template data.
+	 * @throws \Exception When the user can't read templates or the template can't be loaded.
+	 */
+	public static function get_elementor_template_data( $args ) {
+		if ( ! \Elementor\User::is_current_user_can_edit_post_type( TemplateLibrary\Source_Local::CPT ) ) {
+			throw new \Exception( 'Access denied.' );
+		}
+
+		if ( ! empty( $args['editor_post_id'] ) ) {
+			$editor_post_id = absint( $args['editor_post_id'] );
+
+			if ( ! get_post( $editor_post_id ) ) {
+				throw new \Exception( 'Post not found.' );
+			}
+
+			Elementor::instance()->db->switch_to_post( $editor_post_id );
+		}
+
+		$data = Elementor::instance()->templates_manager->get_template_data( $args );
+
+		if ( is_wp_error( $data ) ) {
+			throw new \Exception( esc_html( $data->get_error_message() ) );
+		}
+
+		return self::normalize_page_settings( $data );
+	}
+
+	/**
+	 * Return page_settings as an object.
+	 *
+	 * The editor passes page_settings to a command that requires an object (it throws
+	 * "settings invalid constructor type" for false/""/[]), e.g. on floating elements,
+	 * which import the template settings automatically.
+	 *
+	 * @param mixed $data Template data.
+	 *
+	 * @return mixed
+	 */
+	private static function normalize_page_settings( $data ) {
+		if ( is_array( $data ) && array_key_exists( 'page_settings', $data ) && ( empty( $data['page_settings'] ) || ! is_array( $data['page_settings'] ) ) ) {
+			$data['page_settings'] = new \stdClass();
+		}
+
 		return $data;
+	}
+
+	/**
+	 * Load template images over HTTPS.
+	 *
+	 * Template data references images as http://blocks.jupiterx.com/..., which only
+	 * redirects to HTTPS. Requesting HTTPS directly avoids needing plain-HTTP egress
+	 * and the redirect. Only our own host is rewritten.
+	 *
+	 * @since 4.62.1
+	 * @access private
+	 *
+	 * @param mixed $content Template content.
+	 *
+	 * @return mixed Template content.
+	 */
+	private static function use_https_asset_urls( $content ) {
+		if ( ! is_array( $content ) ) {
+			return $content;
+		}
+
+		$prefix = 'http://' . self::$assets_host . '/';
+
+		array_walk_recursive( $content, function( &$value ) use ( $prefix ) {
+			if ( is_string( $value ) && 0 === stripos( $value, $prefix ) ) {
+				$value = 'https://' . substr( $value, 7 );
+			}
+		} );
+
+		return $content;
+	}
+
+	/**
+	 * Whether a URL is a template image on our assets host.
+	 *
+	 * @since 4.62.1
+	 * @access private
+	 *
+	 * @param string $url URL.
+	 *
+	 * @return bool
+	 */
+	private static function is_asset_url( $url ) {
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+
+		return is_string( $host ) &&
+			self::$assets_host === strtolower( $host ) &&
+			0 === strpos( $path, '/wp-content/uploads/' );
+	}
+
+	/**
+	 * Give template image downloads more time than the 5s WordPress default.
+	 *
+	 * Only hooked while a template is being imported, and only for our assets host.
+	 *
+	 * @since 4.62.1
+	 * @access public
+	 *
+	 * @param array  $args Request arguments.
+	 * @param string $url  Request URL.
+	 *
+	 * @return array
+	 */
+	public static function filter_asset_request_args( $args, $url ) {
+		self::$current_asset_url = self::is_asset_url( $url ) ? $url : '';
+
+		if ( '' !== self::$current_asset_url && ( empty( $args['timeout'] ) || $args['timeout'] < 20 ) ) {
+			$args['timeout'] = 20;
+		}
+
+		return $args;
+	}
+
+	/**
+	 * Track template image requests answered by a `pre_http_request` filter
+	 * (e.g. a plugin blocking external requests); WordPress skips `http_api_debug` for those.
+	 *
+	 * @since 4.62.1
+	 * @access public
+	 *
+	 * @param false|array|\WP_Error $pre Short-circuit response, or false.
+	 *
+	 * @return false|array|\WP_Error Unchanged.
+	 */
+	public static function track_short_circuited_request( $pre ) {
+		if ( false !== $pre && '' !== self::$current_asset_url ) {
+			self::record_asset_response( $pre, self::$current_asset_url );
+		}
+
+		return $pre;
+	}
+
+	/**
+	 * Remember template image downloads that failed, with the reason.
+	 *
+	 * @since 4.62.1
+	 * @access public
+	 *
+	 * @param array|\WP_Error $response    Response or error.
+	 * @param string          $context     Context.
+	 * @param string          $class       HTTP transport class.
+	 * @param array           $parsed_args Request arguments.
+	 * @param string          $url         Request URL.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 */
+	public static function track_asset_request( $response, $context, $class, $parsed_args, $url ) {
+		// WordPress passes an empty URL when it rejected the URL as unsafe.
+		if ( 'response' !== $context || '' === self::$current_asset_url || ( ! empty( $url ) && ! self::is_asset_url( $url ) ) ) {
+			return;
+		}
+
+		self::record_asset_response( $response, self::$current_asset_url );
+	}
+
+	/**
+	 * Remember a template image download that failed, with the reason.
+	 *
+	 * @since 4.62.1
+	 * @access private
+	 *
+	 * @param array|\WP_Error $response Response or error.
+	 * @param string          $url      Requested URL.
+	 */
+	private static function record_asset_response( $response, $url ) {
+		if ( is_wp_error( $response ) ) {
+			self::$failed_image_downloads[ $url ] = $response->get_error_message();
+			return;
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $response );
+
+		if ( 200 === $code ) {
+			return;
+		}
+
+		$error = sprintf( 'HTTP %d', $code );
+
+		// Cloudflare marks blocked/challenged requests with this header.
+		$mitigated = wp_remote_retrieve_header( $response, 'cf-mitigated' );
+
+		if ( ! empty( $mitigated ) && is_string( $mitigated ) ) {
+			$error .= sprintf( ' (cf-mitigated: %s)', $mitigated );
+		}
+
+		self::$failed_image_downloads[ $url ] = $error;
+	}
+
+	/**
+	 * Record images that Elementor replaced with its placeholder during the import.
+	 *
+	 * @since 4.62.1
+	 * @access private
+	 *
+	 * @param array $data        Template data.
+	 * @param int   $template_id Template ID.
+	 */
+	private static function record_missing_images( $data, $template_id ) {
+		if ( empty( $data['content'] ) || ! is_array( $data['content'] ) ) {
+			return;
+		}
+
+		$placeholder = \Elementor\Utils::get_placeholder_image_src();
+		$missing     = 0;
+
+		array_walk_recursive( $data['content'], function( $value, $key ) use ( $placeholder, &$missing ) {
+			if ( 'url' === $key && $value === $placeholder ) {
+				$missing++;
+			}
+		} );
+
+		if ( 0 === $missing ) {
+			return;
+		}
+
+		$notice = [
+			'template_id' => (int) $template_id,
+			'missing'     => $missing,
+			'url'         => '',
+			'error'       => '',
+		];
+
+		if ( ! empty( self::$failed_image_downloads ) ) {
+			$notice['url']   = (string) key( self::$failed_image_downloads );
+			$notice['error'] = (string) reset( self::$failed_image_downloads );
+		}
+
+		jupiterx_log(
+			'[Jupiter X Elements > Templates] Some template images could not be imported and were replaced by a placeholder.',
+			[ $notice, self::$failed_image_downloads ]
+		);
+
+		set_transient( self::get_image_notice_key(), $notice, DAY_IN_SECONDS );
+	}
+
+	/**
+	 * Per-user transient key of the image import notice.
+	 *
+	 * @since 4.62.1
+	 * @access private
+	 *
+	 * @return string
+	 */
+	private static function get_image_notice_key() {
+		return 'jupiterx_template_images_failed_' . get_current_user_id();
+	}
+
+	/**
+	 * Show (once) that images of the last inserted template could not be imported.
+	 *
+	 * @since 4.62.1
+	 * @access public
+	 */
+	public function show_image_import_notice() {
+		if ( ! current_user_can( 'upload_files' ) ) {
+			return;
+		}
+
+		$key    = self::get_image_notice_key();
+		$notice = get_transient( $key );
+
+		if ( empty( $notice ) || ! is_array( $notice ) ) {
+			return;
+		}
+
+		delete_transient( $key );
+
+		$message = sprintf(
+			/* translators: %d: number of images */
+			_n(
+				'Jupiter X: %d image of the template you inserted could not be imported and was replaced by a placeholder.',
+				'Jupiter X: %d images of the template you inserted could not be imported and were replaced by a placeholder.',
+				(int) $notice['missing'],
+				'jupiterx-core'
+			),
+			(int) $notice['missing']
+		);
+
+		if ( ! empty( $notice['url'] ) ) {
+			$detail = sprintf(
+				/* translators: 1: image URL, 2: error message, 3: host name */
+				__( 'Downloading %1$s failed: %2$s. Your server must be able to download files from https://%3$s; ask your host to allow it, then insert the template again or replace the images manually.', 'jupiterx-core' ),
+				'<code>' . esc_html( $notice['url'] ) . '</code>',
+				esc_html( $notice['error'] ),
+				esc_html( self::$assets_host )
+			);
+		} else {
+			$detail = esc_html__( 'The images were downloaded but WordPress could not add them to the Media Library (for example, SVG uploads are disabled in Elementor, or the uploads folder is not writable).', 'jupiterx-core' );
+		}
+
+		printf(
+			'<div class="notice notice-warning is-dismissible"><p>%1$s</p><p>%2$s</p></div>',
+			esc_html( $message ),
+			$detail // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped above.
+		);
 	}
 
 	/**

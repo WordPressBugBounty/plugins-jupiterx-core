@@ -63,7 +63,10 @@ if (! class_exists('JupiterX_Core_Control_Panel_Install_Template')) {
 
 		public function setTemplateName($template_name)
 		{
-			$this->template_name = $template_name;
+			// Template name is used as a directory name under the base path; never allow path segments.
+			$template_name = wp_basename((string) $template_name);
+
+			$this->template_name = in_array($template_name, ['.', '..'], true) ? '' : $template_name;
 		}
 
 		public function getTemplateName()
@@ -263,9 +266,6 @@ if (! class_exists('JupiterX_Core_Control_Panel_Install_Template')) {
 
 			// Action only for importing theme content with Server-Sent Event.
 			add_action('wp_ajax_abb_install_template_sse', array(&$this, 'import_theme_content_sse'));
-
-			add_action('wp_ajax_abb_get_templates_categories', array(&$this, 'getTemplateCategoryListFromApi'));
-			add_action('wp_ajax_abb_get_template_psd_link', array(&$this, 'get_template_psd_link'));
 		}
 
 		public function enable_svg_support($mimes)
@@ -713,6 +713,7 @@ if (! class_exists('JupiterX_Core_Control_Panel_Install_Template')) {
 				}
 
 				$this->resetWordpressDatabase($tables, array(), false);
+				$this->clear_woocommerce_attribute_cache();
 				$this->message('Database reset completed', true);
 
 				return true;
@@ -731,7 +732,7 @@ if (! class_exists('JupiterX_Core_Control_Panel_Install_Template')) {
 					throw new Exception('Choose one template first');
 				}
 				$url                = $this->getTemplateDownloadLink($this->getTemplateName(), 'download');
-				$template_file_name = $this->getTemplateDownloadLink($this->getTemplateName(), 'filename');
+				$template_file_name = sanitize_file_name(wp_basename((string) $this->getTemplateDownloadLink($this->getTemplateName(), 'filename')));
 				$this->setTemplateRemoteAddress($url);
 				if (filter_var($url, FILTER_VALIDATE_URL) === false) {
 					throw new Exception('Template source URL is not validate');
@@ -755,7 +756,7 @@ if (! class_exists('JupiterX_Core_Control_Panel_Install_Template')) {
 
 				$response = $this->getTemplateDownloadLink($this->getTemplateName(), 'filename');
 
-				$this->setTemplateFileName($response);
+				$this->setTemplateFileName(sanitize_file_name(wp_basename((string) $response)));
 
 				$jupiterx_filesystem = new JupiterX_Core_Control_Panel_Filesystem(
 					array(
@@ -2008,7 +2009,11 @@ if (! class_exists('JupiterX_Core_Control_Panel_Install_Template')) {
 		 */
 		public function get_template_psd_link()
 		{
-			$template_name = sanitize_text_field($_POST['template_name']);
+			if (! current_user_can('manage_options')) {
+				wp_send_json_error(__('You do not have access to this section.', 'jupiterx-core'));
+			}
+
+			$template_name = isset($_POST['template_name']) ? sanitize_text_field($_POST['template_name']) : '';
 			try {
 				$response = $this->getTemplateDownloadLink($template_name . ' jupiterx', 'download-psd');
 				$this->message(
@@ -2031,7 +2036,11 @@ if (! class_exists('JupiterX_Core_Control_Panel_Install_Template')) {
 		 */
 		public function get_template_sketch_link()
 		{
-			$template_name = sanitize_text_field($_POST['template_name']);
+			if (! current_user_can('manage_options')) {
+				wp_send_json_error(__('You do not have access to this section.', 'jupiterx-core'));
+			}
+
+			$template_name = isset($_POST['template_name']) ? sanitize_text_field($_POST['template_name']) : '';
 			try {
 				$response = $this->getTemplateDownloadLink($template_name . ' jupiterx', 'download-sketch');
 				$this->message(
@@ -2225,6 +2234,27 @@ if (! class_exists('JupiterX_Core_Control_Panel_Install_Template')) {
 		}
 
 		/**
+		 * Clear WooCommerce's cached list of product attributes.
+		 *
+		 * The import replaces the attribute table, but WooCommerce keeps serving its
+		 * cached list, so the new attributes are never registered and their archive
+		 * links return 404 after the rewrite flush. WooCommerce clears the same caches
+		 * when an attribute is added or deleted.
+		 *
+		 * @since 4.65.0
+		 *
+		 * @return void
+		 */
+		private function clear_woocommerce_attribute_cache()
+		{
+			delete_transient('wc_attribute_taxonomies');
+
+			if (class_exists('WC_Cache_Helper') && method_exists('WC_Cache_Helper', 'invalidate_cache_group')) {
+				WC_Cache_Helper::invalidate_cache_group('woocommerce-attributes');
+			}
+		}
+
+		/**
 		 * Import templates's custom tables.
 		 *
 		 * @since 1.11.0
@@ -2254,6 +2284,8 @@ if (! class_exists('JupiterX_Core_Control_Panel_Install_Template')) {
 						throw new Exception($import_tables);
 					}
 				}
+
+				$this->clear_woocommerce_attribute_cache();
 				$this->jupiterx_smush_check();
 				$this->message('Custom tables are imported.', true);
 			} catch (Exception $e) {
@@ -2277,8 +2309,7 @@ if (! class_exists('JupiterX_Core_Control_Panel_Install_Template')) {
 			$headers = array_merge($headers, $required_headers);
 
 			$result = wp_remote_get($url, [
-				'sslverify' => false,
-				'headers'   => $headers,
+				'headers' => $headers,
 			]);
 
 			if (is_wp_error($result)) {

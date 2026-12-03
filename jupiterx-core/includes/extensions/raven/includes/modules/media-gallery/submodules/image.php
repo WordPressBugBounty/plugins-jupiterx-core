@@ -77,7 +77,7 @@ class Image extends Base {
 			'display_image' => self::get_item_link_to( $data ),
 		];
 
-		if ( ! empty( $image_data['id'] ) ) {
+		if ( ! empty( $image_data['id'] ) && 'attachment' === get_post_type( $image_data['id'] ) ) {
 			$post = get_post( $image_data['id'] );
 
 			$image_data = [

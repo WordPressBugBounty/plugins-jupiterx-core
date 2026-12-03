@@ -866,6 +866,8 @@ class Tab_Style {
 			]
 		);
 
+		$this->add_submenu_panel_controls( $widget );
+
 		// << Divider >>
 		$widget->add_control( 'submenu_item_divider_heading',
 			[
@@ -1213,6 +1215,152 @@ class Tab_Style {
 		$widget->end_controls_tabs();
 
 		$widget->end_controls_section();
+	}
+
+	/**
+	 * Submenu panel controls: style the desktop dropdown (horizontal and vertical layouts) as one container.
+	 *
+	 * Everything here is gated by the `submenu_panel` switcher. It is off by default, so existing widgets get
+	 * no extra wrapper class and no extra CSS. Mega-menu dropdowns (template items) are left alone.
+	 *
+	 * @param object $widget The widget instance.
+	 *
+	 * @access private
+	 */
+	private function add_submenu_panel_controls( $widget ) {
+		$wrapper    = '{{WRAPPER}}.raven-adnav-submenu-panel-yes';
+		$main_menu  = 'nav.raven-adnav-menu-main:not(.raven-adnav-menu-dropdown):not(.raven-adnav-menu-offcanvas) > ul.raven-adnav-menu';
+		$not_mega   = ':not(:has(> li.submenu-template))';
+		$panel      = "{$wrapper} {$main_menu} ul.submenu{$not_mega}";
+		$horizontal = 'nav.raven-adnav-menu-horizontal > ul.raven-adnav-menu';
+		$vertical   = 'nav.raven-adnav-menu-vertical > ul.raven-adnav-menu';
+
+		$layout_condition = [ 'layout' => [ 'horizontal', 'vertical' ] ];
+		$panel_condition  = array_merge( $layout_condition, [ 'submenu_panel' => 'yes' ] );
+
+		// Inner corner radius of the first/last item: panel radius minus the panel padding and border.
+		$inner_radius = 'max(0px, %1$s - max(var(--raven-adnav-panel-p%2$s, 0px), var(--raven-adnav-panel-p%3$s, 0px)) - var(--raven-adnav-panel-bw, 0px))';
+
+		$widget->add_control( 'submenu_panel_heading',
+			[
+				'label'     => esc_html__( 'Panel', 'jupiterx-core' ),
+				'type'      => 'heading',
+				'separator' => 'before',
+				'condition' => $layout_condition,
+			]
+		);
+
+		$widget->add_control( 'submenu_panel',
+			[
+				'label'        => esc_html__( 'Style as One Panel', 'jupiterx-core' ),
+				'description'  => esc_html__( 'Draws the desktop submenu as one container. The panel background replaces the items\' normal background; hover and active colors still apply. Space Between becomes the gap between the parent item and the panel.', 'jupiterx-core' ),
+				'type'         => 'switcher',
+				'default'      => '',
+				'return_value' => 'yes',
+				'prefix_class' => 'raven-adnav-submenu-panel-',
+				'condition'    => $layout_condition,
+				'selectors'    => [
+					// The frontend script keeps Space Between as inline padding on the submenu (a hover bridge);
+					// in panel mode the gap is drawn outside the panel instead, see the rules below.
+					$panel => 'padding-top: 0 !important; padding-bottom: 0 !important;',
+					"{$panel} > li > a:not(:hover):not(.active-link)" => 'background-color: transparent;',
+					// Gap between the parent item and the first-level panel, plus an invisible hover bridge across it.
+					"{$wrapper}.submenu-position-bottom {$horizontal} > li > ul.submenu{$not_mega}" => 'translate: 0 calc(var(--submenu-spacing, 0) * 1px);',
+					"{$wrapper}.submenu-position-bottom {$horizontal} > li > ul.submenu{$not_mega}::before" => 'content: ""; position: absolute; right: 0; bottom: 100%; left: 0; height: calc(var(--submenu-spacing, 0) * 1px);',
+					"{$wrapper}.submenu-position-top {$horizontal} > li > ul.submenu{$not_mega}" => 'translate: 0 calc(var(--submenu-spacing, 0) * -1px);',
+					"{$wrapper}.submenu-position-top {$horizontal} > li > ul.submenu{$not_mega}::before" => 'content: ""; position: absolute; top: 100%; right: 0; left: 0; height: calc(var(--submenu-spacing, 0) * 1px);',
+					// Vertical layout opens the panel beside the parent item: line its first item up with the parent item.
+					"{$wrapper} {$vertical} ul.submenu{$not_mega}" => 'translate: 0 calc(-1 * (var(--raven-adnav-panel-pt, 0px) + var(--raven-adnav-panel-bw, 0px)));',
+				],
+			]
+		);
+
+		$widget->add_group_control( 'background',
+			[
+				'name'           => 'submenu_panel_background',
+				'types'          => [ 'classic', 'gradient' ],
+				'exclude'        => [ 'image' ],
+				'selector'       => $panel,
+				'fields_options' => [
+					'background' => [
+						'default' => 'classic',
+					],
+					'color'      => [
+						'default' => '#111111',
+					],
+				],
+				'condition'      => $panel_condition,
+			]
+		);
+
+		$widget->add_group_control( 'border',
+			[
+				'name'           => 'submenu_panel_border',
+				'selector'       => $panel,
+				'fields_options' => [
+					'width' => [
+						'selectors' => [
+							'{{SELECTOR}}' => 'border-width: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}}; --raven-adnav-panel-bw: {{TOP}}{{UNIT}};',
+						],
+					],
+				],
+				'condition'      => $panel_condition,
+			]
+		);
+
+		$widget->add_control( 'submenu_panel_border_radius',
+			[
+				'label'      => esc_html__( 'Border Radius', 'jupiterx-core' ),
+				'type'       => 'dimensions',
+				'size_units' => [ 'px', 'em', 'rem' ],
+				'selectors'  => [
+					$panel => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+					// Clip the first/last item backgrounds to the rounded corners (no overflow: hidden, which would cut off flyouts).
+					"{$panel} > li:first-child > a" => 'border-top-left-radius: ' . sprintf( $inner_radius, '{{TOP}}{{UNIT}}', 't', 'l' ) . '; border-top-right-radius: ' . sprintf( $inner_radius, '{{RIGHT}}{{UNIT}}', 't', 'r' ) . ';',
+					"{$panel} > li:last-child > a" => 'border-bottom-right-radius: ' . sprintf( $inner_radius, '{{BOTTOM}}{{UNIT}}', 'b', 'r' ) . '; border-bottom-left-radius: ' . sprintf( $inner_radius, '{{LEFT}}{{UNIT}}', 'b', 'l' ) . ';',
+				],
+				'condition'  => $panel_condition,
+			]
+		);
+
+		$widget->add_group_control( 'box-shadow',
+			[
+				'name'      => 'submenu_panel_box_shadow',
+				'selector'  => $panel,
+				'condition' => $panel_condition,
+			]
+		);
+
+		$widget->add_responsive_control( 'submenu_panel_padding',
+			[
+				'label'      => esc_html__( 'Padding', 'jupiterx-core' ),
+				'type'       => 'dimensions',
+				'size_units' => [ 'px', 'em', 'rem' ],
+				'selectors'  => [
+					$panel => 'padding-top: {{TOP}}{{UNIT}} !important; padding-right: {{RIGHT}}{{UNIT}}; padding-bottom: {{BOTTOM}}{{UNIT}} !important; padding-left: {{LEFT}}{{UNIT}}; --raven-adnav-panel-pt: {{TOP}}{{UNIT}}; --raven-adnav-panel-pr: {{RIGHT}}{{UNIT}}; --raven-adnav-panel-pb: {{BOTTOM}}{{UNIT}}; --raven-adnav-panel-pl: {{LEFT}}{{UNIT}};',
+				],
+				'condition'  => $panel_condition,
+			]
+		);
+
+		$widget->add_responsive_control( 'submenu_panel_min_width',
+			[
+				'label'      => esc_html__( 'Min Width', 'jupiterx-core' ),
+				'type'       => 'slider',
+				'size_units' => [ 'px', 'em', 'rem', 'vw' ],
+				'range'      => [
+					'px' => [
+						'min' => 0,
+						'max' => 800,
+					],
+				],
+				'selectors'  => [
+					// SmartMenus sets an inline min-width on every submenu.
+					$panel => 'min-width: {{SIZE}}{{UNIT}} !important;',
+				],
+				'condition'  => $panel_condition,
+			]
+		);
 	}
 
 	private function add_section_logo( $widget ) {

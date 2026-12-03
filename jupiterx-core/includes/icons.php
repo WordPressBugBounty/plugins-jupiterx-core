@@ -51,7 +51,14 @@ class JupiterX_Custom_Icons {
 	 * @since 2.5.0
 	 */
 	public function register_icon_libraries_control( $additional_sets ) {
-		return array_merge( $additional_sets, self::get_custom_icons_config() );
+		$custom_sets = self::get_custom_icons_config();
+
+		// Never let a custom icon set replace Elementor's native Font Awesome tabs.
+		foreach ( [ 'fa-regular', 'fa-solid', 'fa-brands' ] as $native_tab ) {
+			unset( $custom_sets[ $native_tab ] );
+		}
+
+		return array_merge( $additional_sets, $custom_sets );
 	}
 
 	/**

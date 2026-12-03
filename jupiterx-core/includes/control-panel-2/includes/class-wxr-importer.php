@@ -1132,7 +1132,7 @@ class JupiterX_Core_Control_Panel_WXR_Importer extends WP_Importer {
 			if ( $key ) {
 				// export gets meta straight from the DB so could have a serialized string
 				if ( ! $value ) {
-					$value = maybe_unserialize( $meta_item['value'] );
+					$value = $this->safe_unserialize( $meta_item['value'] );
 				}
 
 				add_post_meta( $post_id, $key, $value );
@@ -1336,7 +1336,7 @@ class JupiterX_Core_Control_Panel_WXR_Importer extends WP_Importer {
 
 			// Process the meta items
 			foreach ( $meta as $meta_item ) {
-				$value = maybe_unserialize( $meta_item['value'] );
+				$value = $this->safe_unserialize( $meta_item['value'] );
 				add_comment_meta( $comment_id, wp_slash( $meta_item['key'] ), wp_slash( $value ) );
 			}
 
@@ -1587,6 +1587,21 @@ class JupiterX_Core_Control_Panel_WXR_Importer extends WP_Importer {
 	}
 
 	/**
+	 * Unserialize an imported meta value without allowing objects.
+	 *
+	 * @param mixed $value Meta value.
+	 * @return mixed
+	 */
+	protected function safe_unserialize( $value ) {
+		// Imported files are untrusted; never instantiate objects from them.
+		if ( is_serialized( $value ) ) {
+			return @unserialize( trim( $value ), [ 'allowed_classes' => false ] ); // phpcs:ignore
+		}
+
+		return $value;
+	}
+
+	/**
 	 * Attempt to download a remote file attachment
 	 *
 	 * @param string $url URL of item to fetch
@@ -1604,7 +1619,7 @@ class JupiterX_Core_Control_Panel_WXR_Importer extends WP_Importer {
 		}
 
 		// fetch the remote url and write it to the placeholder file
-		$response = wp_remote_get( $url, array(
+		$response = wp_safe_remote_get( $url, array(
 			'stream' => true,
 			'filename' => $upload['file'],
 		) );

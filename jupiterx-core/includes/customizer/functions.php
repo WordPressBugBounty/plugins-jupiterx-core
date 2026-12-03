@@ -83,6 +83,10 @@ if ( ! function_exists( 'jupiterx_core_customizer_preview_redirect_url' ) ) {
 	function jupiterx_core_customizer_preview_redirect_url() {
 		check_ajax_referer( 'jupiterx_core_get_customizer_preview_redirect_url' );
 
+		if ( ! current_user_can( 'edit_theme_options' ) ) {
+			wp_send_json_error();
+		}
+
 		$section = wp_unslash( filter_input( INPUT_POST, 'section' ) );
 		$options = wp_unslash( json_decode( filter_input( INPUT_POST, 'options' ), true ) );
 
@@ -258,6 +262,29 @@ if ( ! function_exists( 'jupiterx_core_customizer_preview_redirect' ) ) {
 	}
 }
 
+if ( ! function_exists( 'jupiterx_core_get_preview_section' ) ) {
+	/**
+	 * Get the requested preview section, honouring the force flags only for the Customizer preview.
+	 *
+	 * @since 4.62.1
+	 *
+	 * @return string
+	 */
+	function jupiterx_core_get_preview_section() {
+		$section = jupiterx_get( 'jupiterx' );
+
+		if (
+			in_array( $section, [ 'jupiterx_force_404', 'jupiterx_force_maintenance' ], true ) &&
+			! is_customize_preview() &&
+			! current_user_can( 'edit_theme_options' )
+		) {
+			return '';
+		}
+
+		return $section;
+	}
+}
+
 add_filter( 'template_include', 'jupiterx_core_404_page_template' );
 
 /**
@@ -275,7 +302,7 @@ if ( ! function_exists( 'jupiterx_core_404_page_template' ) ) {
 	 * @return string
 	 */
 	function jupiterx_core_404_page_template( $template ) {
-		$section = jupiterx_get( 'jupiterx' );
+		$section = jupiterx_core_get_preview_section();
 
 		if ( ! is_404() && 'jupiterx_force_404' !== $section ) {
 			return $template;
@@ -387,7 +414,7 @@ if ( ! function_exists( 'jupiterx_core_404_page_redirect' ) ) {
 			return;
 		}
 
-		$section = jupiterx_get( 'jupiterx' );
+		$section = jupiterx_core_get_preview_section();
 
 		if ( 'jupiterx_force_404' !== $section ) {
 			return;
@@ -418,7 +445,7 @@ if ( ! function_exists( 'jupiterx_core_maintenance_page_template' ) ) {
 	 * @return string
 	 */
 	function jupiterx_core_maintenance_page_template( $template ) {
-		$section = jupiterx_get( 'jupiterx' );
+		$section = jupiterx_core_get_preview_section();
 
 		$is_enabled = get_theme_mod( 'jupiterx_maintenance', false );
 
@@ -738,6 +765,10 @@ if ( ! function_exists( 'jupiterx_core_customizer_get_select2_options' ) ) {
 	function jupiterx_core_customizer_get_select2_options() {
 		check_ajax_referer( 'jupiterx_customizer_preview' );
 
+		if ( ! current_user_can( 'edit_theme_options' ) ) {
+			wp_send_json_error();
+		}
+
 		$s         = wp_unslash( filter_input( INPUT_GET, 's' ) );
 		$post_type = wp_unslash( filter_input( INPUT_GET, 'post_type' ) );
 
@@ -776,6 +807,10 @@ if ( ! function_exists( 'jupiterx_core_customizer_get_post_title' ) ) {
 	 */
 	function jupiterx_core_customizer_get_post_title() {
 		check_ajax_referer( 'jupiterx_customizer_preview' );
+
+		if ( ! current_user_can( 'edit_theme_options' ) ) {
+			wp_send_json_error();
+		}
 
 		$id = wp_unslash( filter_input( INPUT_GET, 'id' ) );
 

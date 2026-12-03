@@ -449,7 +449,7 @@ class Icon extends Base_Widget {
 		if ( ! empty( $settings['link']['url'] ) ) {
 			$icon_tag = 'a';
 
-			$this->add_render_attribute( 'icon-wrapper', 'href', $settings['link']['url'] );
+			$this->add_render_attribute( 'icon-wrapper', 'href', esc_url( $settings['link']['url'], array_merge( wp_allowed_protocols(), [ 'skype', 'viber' ] ) ) );
 
 			$this->render_link_properties( $this, $settings['link'], 'icon-wrapper' );
 		}
@@ -485,7 +485,7 @@ class Icon extends Base_Widget {
 	protected function content_template() {
 		?>
 		<#
-		var link = settings.link.url ? 'href="' + settings.link.url + '"' : '',
+		var link = settings.link.url ? 'href="' + _.escape( elementor.helpers.sanitizeUrl ? elementor.helpers.sanitizeUrl( settings.link.url ) : settings.link.url ) + '"' : '',
 			iconTag = link ? 'a' : 'div',
 			iconHTML = elementor.helpers.renderIcon( view, settings.icon_new, { 'aria-hidden': true }, 'i' , 'object' ),
 			migrated = elementor.helpers.isIconMigrated( settings, 'icon_new' );

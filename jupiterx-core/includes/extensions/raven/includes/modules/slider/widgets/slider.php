@@ -9,10 +9,13 @@ use Elementor\Icons_Manager;
 use Elementor\Repeater;
 use Elementor\Utils;
 use JupiterX_Core\Raven\Base\Base_Widget;
+use JupiterX_Core\Raven\Controls\Query;
+use JupiterX_Core\Raven\Utils as Raven_Utils;
 use Elementor\Plugin as Elementor;
 
 /**
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
 class Slider extends Base_Widget {
 
@@ -167,11 +170,18 @@ class Slider extends Base_Widget {
 				'label' => esc_html__( 'Background Overlay', 'jupiterx-core' ),
 				'type' => 'switcher',
 				'default' => '',
+				// Over the background image or the background video.
 				'conditions' => [
+					'relation' => 'or',
 					'terms' => [
 						[
 							'name' => 'background_image[url]',
 							'operator' => '!=',
+							'value' => '',
+						],
+						[
+							'name' => 'background_video_link',
+							'operator' => '!==',
 							'value' => '',
 						],
 					],
@@ -233,9 +243,48 @@ class Slider extends Base_Widget {
 			]
 		);
 
+		$this->register_slide_video_controls( $repeater );
+
 		$repeater->end_controls_tab();
 
 		$repeater->start_controls_tab( 'content', [ 'label' => esc_html__( 'Content', 'jupiterx-core' ) ] );
+
+		$repeater->add_control(
+			'slide_content_type',
+			[
+				'label' => esc_html__( 'Content Type', 'jupiterx-core' ),
+				'type' => 'select',
+				'default' => '',
+				'options' => [
+					'' => esc_html__( 'Text', 'jupiterx-core' ),
+					'template' => esc_html__( 'Saved Template', 'jupiterx-core' ),
+				],
+			]
+		);
+
+		$repeater->add_control(
+			'slide_template_id',
+			[
+				'label' => esc_html__( 'Choose Template', 'jupiterx-core' ),
+				'description' => esc_html__( 'The template fills the slide. Entrance animations of its elements play each time the slide is shown.', 'jupiterx-core' ),
+				'type' => 'raven_query',
+				'options' => [],
+				'label_block' => true,
+				'multiple' => false,
+				'query' => [
+					'source' => Query::QUERY_SOURCE_TEMPLATE,
+					'template_types' => [
+						'section',
+						'container',
+						'page',
+					],
+				],
+				'default' => false,
+				'condition' => [
+					'slide_content_type' => 'template',
+				],
+			]
+		);
 
 		$repeater->add_control(
 			'heading',
@@ -246,6 +295,9 @@ class Slider extends Base_Widget {
 				'label_block' => true,
 				'dynamic' => [
 					'active' => true,
+				],
+				'condition' => [
+					'slide_content_type!' => 'template',
 				],
 			]
 		);
@@ -260,6 +312,9 @@ class Slider extends Base_Widget {
 				'dynamic' => [
 					'active' => true,
 				],
+				'condition' => [
+					'slide_content_type!' => 'template',
+				],
 			]
 		);
 
@@ -271,6 +326,9 @@ class Slider extends Base_Widget {
 				'default' => esc_html__( 'Click Here', 'jupiterx-core' ),
 				'dynamic' => [
 					'active' => true,
+				],
+				'condition' => [
+					'slide_content_type!' => 'template',
 				],
 			]
 		);
@@ -303,6 +361,11 @@ class Slider extends Base_Widget {
 							'name' => 'link[url]',
 							'operator' => '!=',
 							'value' => '',
+						],
+						[
+							'name' => 'slide_content_type',
+							'operator' => '!==',
+							'value' => 'template',
 						],
 					],
 				],
@@ -661,6 +724,7 @@ class Slider extends Base_Widget {
 					'fadeInRight' => esc_html__( 'Right', 'jupiterx-core' ),
 					'fadeInLeft' => esc_html__( 'Left', 'jupiterx-core' ),
 					'zoomIn' => esc_html__( 'Zoom', 'jupiterx-core' ),
+					'elements' => esc_html__( 'Per Element', 'jupiterx-core' ),
 				],
 				'assets' => [
 					'styles' => [
@@ -680,6 +744,8 @@ class Slider extends Base_Widget {
 				],
 			]
 		);
+
+		$this->register_element_animation_controls();
 
 		$this->end_controls_section();
 
@@ -1334,6 +1400,298 @@ class Slider extends Base_Widget {
 	 * @suppressWarnings(PHPMD.NPathComplexity)
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
+	/**
+	 * Video background of a slide: YouTube, Vimeo or a video file, playing
+	 * muted behind the content while the slide is shown.
+	 */
+	private function register_slide_video_controls( Repeater $repeater ) {
+		$has_video = [
+			'terms' => [
+				[
+					'name' => 'background_video_link',
+					'operator' => '!==',
+					'value' => '',
+				],
+			],
+		];
+
+		$repeater->add_control(
+			'background_video_link',
+			[
+				'label' => esc_html__( 'Video Link', 'jupiterx-core' ),
+				'description' => esc_html__( 'YouTube, Vimeo or a video file (MP4) link. Plays muted in a loop while the slide is shown; the image above is shown until it starts.', 'jupiterx-core' ),
+				'type' => 'text',
+				'label_block' => true,
+				'placeholder' => 'https://www.youtube.com/watch?v=XHOmBV4js_E',
+				'dynamic' => [
+					'active' => true,
+					'categories' => [ 'post_meta', 'url' ],
+				],
+				'separator' => 'before',
+			]
+		);
+
+		$repeater->add_control(
+			'background_video_start',
+			[
+				'label' => esc_html__( 'Start Time', 'jupiterx-core' ) . ' (s)',
+				'type' => 'number',
+				'min' => 0,
+				'conditions' => $has_video,
+			]
+		);
+
+		$repeater->add_control(
+			'background_video_end',
+			[
+				'label' => esc_html__( 'End Time', 'jupiterx-core' ) . ' (s)',
+				'description' => esc_html__( 'For YouTube and video file links.', 'jupiterx-core' ),
+				'type' => 'number',
+				'min' => 0,
+				'conditions' => $has_video,
+			]
+		);
+
+		$repeater->add_control(
+			'background_video_play_once',
+			[
+				'label' => esc_html__( 'Play Once', 'jupiterx-core' ),
+				'type' => 'switcher',
+				'conditions' => $has_video,
+			]
+		);
+
+		$repeater->add_control(
+			'background_video_on_mobile',
+			[
+				'label' => esc_html__( 'Play On Mobile', 'jupiterx-core' ),
+				'type' => 'switcher',
+				'conditions' => $has_video,
+			]
+		);
+	}
+
+	/**
+	 * Content Animation "Per Element": heading, description and button of
+	 * text slides animate one by one.
+	 */
+	private function register_element_animation_controls() {
+		$animations = [
+			'' => esc_html__( 'None', 'jupiterx-core' ),
+			'fadeInDown' => esc_html__( 'Down', 'jupiterx-core' ),
+			'fadeInUp' => esc_html__( 'Up', 'jupiterx-core' ),
+			'fadeInRight' => esc_html__( 'Right', 'jupiterx-core' ),
+			'fadeInLeft' => esc_html__( 'Left', 'jupiterx-core' ),
+			'zoomIn' => esc_html__( 'Zoom', 'jupiterx-core' ),
+		];
+
+		$elements = [
+			'heading' => [ esc_html__( 'Title Animation', 'jupiterx-core' ), 'fadeInUp', 0 ],
+			'description' => [ esc_html__( 'Description Animation', 'jupiterx-core' ), 'fadeInUp', 200 ],
+			'button' => [ esc_html__( 'Button Animation', 'jupiterx-core' ), 'fadeInUp', 400 ],
+		];
+
+		foreach ( $elements as $element => $config ) {
+			$this->add_control(
+				$element . '_animation',
+				[
+					'label' => $config[0],
+					'type' => 'select',
+					'default' => $config[1],
+					'options' => $animations,
+					'condition' => [
+						'content_animation' => 'elements',
+					],
+				]
+			);
+
+			$this->add_control(
+				$element . '_animation_delay',
+				[
+					'label' => esc_html__( 'Delay', 'jupiterx-core' ) . ' (ms)',
+					'type' => 'number',
+					'min' => 0,
+					'step' => 100,
+					'default' => $config[2],
+					'condition' => [
+						'content_animation' => 'elements',
+					],
+				]
+			);
+		}
+	}
+
+	/**
+	 * Animations of the text slide elements, for Content Animation "Per Element".
+	 *
+	 * @return array element => [ animation, delay ]
+	 */
+	private function get_element_animations( array $settings ) {
+		$animations = [];
+
+		foreach ( [ 'heading', 'description', 'button' ] as $element ) {
+			$animation = isset( $settings[ $element . '_animation' ] ) ? $settings[ $element . '_animation' ] : '';
+			$delay     = isset( $settings[ $element . '_animation_delay' ] ) ? absint( $settings[ $element . '_animation_delay' ] ) : 0;
+
+			if ( preg_match( '/^[a-zA-Z]+$/', $animation ) ) {
+				$animations[ $element ] = [ $animation, $delay ];
+			}
+		}
+
+		return $animations;
+	}
+
+	/**
+	 * Video background markup of a slide, or '' without a video.
+	 */
+	private function get_slide_video_html( array $slide ) {
+		$link = isset( $slide['background_video_link'] ) ? trim( (string) $slide['background_video_link'] ) : '';
+
+		if ( '' === $link ) {
+			return '';
+		}
+
+		$video = [
+			'url' => esc_url_raw( $link ),
+			'start' => isset( $slide['background_video_start'] ) ? absint( $slide['background_video_start'] ) : 0,
+			'end' => isset( $slide['background_video_end'] ) ? absint( $slide['background_video_end'] ) : 0,
+			'once' => ! empty( $slide['background_video_play_once'] ),
+			'mobile' => ! empty( $slide['background_video_on_mobile'] ),
+		];
+
+		return '<div class="raven-slide-video" data-raven-slide-video="' . esc_attr( wp_json_encode( $video ) ) . '"></div>';
+	}
+
+	/**
+	 * Saved template of a slide, or a hint in the editor when none is chosen.
+	 */
+	private function get_slide_template_html( array $slide ) {
+		static $rendering = [];
+
+		$template_id = ! empty( $slide['slide_template_id'] ) ? absint( $slide['slide_template_id'] ) : 0;
+
+		if ( $template_id ) {
+			$template_id = absint( apply_filters( 'wpml_object_id', $template_id, 'elementor_library', true ) );
+		}
+
+		// A template that contains this slider would render itself forever.
+		if ( ! $template_id || isset( $rendering[ $template_id ] ) || ! Raven_Utils::can_render_post( $template_id ) ) {
+			return Elementor::$instance->editor->is_edit_mode() ? '<div class="raven-slide-template__empty">' . esc_html__( 'Please choose a template.', 'jupiterx-core' ) . '</div>' : '';
+		}
+
+		$rendering[ $template_id ] = true;
+		$html                      = Elementor::$instance->frontend->get_builder_content_for_display( $template_id, true );
+
+		unset( $rendering[ $template_id ] );
+
+		return $html;
+	}
+
+	/**
+	 * Opening slide link and the heading, description and button of a text slide.
+	 */
+	private function get_slide_text_html( array $slide, $slide_element, $slide_attributes, $btn_element, $btn_attributes ) {
+		$slide_html  = '<' . $slide_element . ' class="swiper-slide-inner" ' . $slide_attributes . '>';
+		$slide_html .= '<div class="swiper-slide-contents">';
+
+		if ( $slide['heading'] ) {
+			$slide_html .= '<div class="raven-slide-heading">' . wp_kses_post( $slide['heading'] ) . '</div>';
+		}
+
+		if ( $slide['description'] ) {
+			$slide_html .= '<div class="raven-slide-description">' . wp_kses_post( $slide['description'] ) . '</div>';
+		}
+
+		if ( $slide['button_text'] ) {
+			$slide_html .= '<' . $btn_element . ' ' . $btn_attributes . ' ' . $this->get_render_attribute_string( 'button' ) . '>' . wp_kses_post( $slide['button_text'] ) . '</' . $btn_element . '>';
+		}
+
+		$slide_html .= '</div>';
+
+		return $slide_html;
+	}
+
+	private function print_element_animations_attribute( array $settings ) {
+		if ( 'elements' !== $settings['content_animation'] ) {
+			return;
+		}
+
+		echo ' data-element-animations="' . esc_attr( wp_json_encode( $this->get_element_animations( $settings ) ) ) . '"';
+	}
+
+	/**
+	 * Markup of one slide.
+	 *
+	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+	 * @SuppressWarnings(PHPMD.NPathComplexity)
+	 */
+	private function get_slide_html( array $slide, $slide_count ) {
+		$slide_html       = '';
+		$btn_attributes   = '';
+		$slide_attributes = '';
+		$slide_element    = 'div';
+		$btn_element      = 'div';
+
+		if ( ! empty( $slide['link']['url'] ) ) {
+			$this->add_link_attributes( 'slide_link' . $slide_count, $slide['link'] );
+
+			if ( 'button' === $slide['link_click'] ) {
+				$btn_element    = 'a';
+				$btn_attributes = $this->get_render_attribute_string( 'slide_link' . $slide_count );
+			} else {
+				$slide_element    = 'a';
+				$slide_attributes = $this->get_render_attribute_string( 'slide_link' . $slide_count );
+			}
+		}
+
+		$is_template = isset( $slide['slide_content_type'] ) && 'template' === $slide['slide_content_type'];
+
+		if ( $is_template ) {
+			// The template has its own links and buttons, so the slide link is a layer under it, not a wrapper.
+			$slide_element = 'div';
+			$slide_html   .= '<div class="swiper-slide-inner raven-slide-template' . ( ! empty( $slide['link']['url'] ) ? ' raven-slide-template--linked' : '' ) . '">';
+
+			if ( ! empty( $slide['link']['url'] ) ) {
+				$slide_html .= '<a class="raven-slide-template__link" ' . $this->get_render_attribute_string( 'slide_link' . $slide_count ) . '><span class="elementor-screen-only">' . esc_html__( 'Open slide link', 'jupiterx-core' ) . '</span></a>';
+			}
+
+			$slide_html .= '<div class="raven-slide-template__content">' . $this->get_slide_template_html( $slide ) . '</div>';
+		} else {
+			$slide_html .= $this->get_slide_text_html( $slide, $slide_element, $slide_attributes, $btn_element, $btn_attributes );
+		}
+
+		$slide_html .= '</' . $slide_element . '>';
+
+		if ( 'yes' === $slide['background_overlay'] ) {
+			$slide_html = '<div class="elementor-background-overlay"></div>' . $slide_html;
+		}
+
+		$ken_class = '';
+
+		if ( $slide['background_ken_burns'] ) {
+			$zoom_direction = in_array( $slide['zoom_direction'], [ 'in', 'out' ], true ) ? $slide['zoom_direction'] : 'in';
+			$ken_class      = ' elementor-ken-burns elementor-ken-burns--' . $zoom_direction;
+		}
+
+		// WPML compatibility.
+		$background = '';
+
+		$image_id = '';
+
+		if ( $slide && isset( $slide['background_image'] ) && isset( $slide['background_image']['id'] ) ) {
+			$image_id = apply_filters( 'wpml_object_id', $slide['background_image']['id'], 'attachment', true );
+
+			if ( $image_id !== $slide['background_image']['id'] && ! empty( $slide['background_image']['id'] ) ) {
+				$attachment_url = wp_get_attachment_image_src( $image_id, 'full' );
+				$background     = "background-image: url($attachment_url[0])";
+			}
+		}
+
+		$slide_html = '<div style="' . esc_attr( $background ) . '" class="swiper-slide-bg' . esc_attr( $ken_class ) . '"></div>' . $this->get_slide_video_html( $slide ) . $slide_html;
+
+		return '<div class="elementor-repeater-item-' . esc_attr( $slide['_id'] ) . ' swiper-slide">' . $slide_html . '</div>';
+	}
+
 	protected function render() {
 		$settings = $this->get_settings_for_display();
 
@@ -1351,69 +1709,7 @@ class Slider extends Base_Widget {
 		$slide_count = 0;
 
 		foreach ( $settings['slides'] as $slide ) {
-			$slide_html       = '';
-			$btn_attributes   = '';
-			$slide_attributes = '';
-			$slide_element    = 'div';
-			$btn_element      = 'div';
-
-			if ( ! empty( $slide['link']['url'] ) ) {
-				$this->add_link_attributes( 'slide_link' . $slide_count, $slide['link'] );
-
-				if ( 'button' === $slide['link_click'] ) {
-					$btn_element    = 'a';
-					$btn_attributes = $this->get_render_attribute_string( 'slide_link' . $slide_count );
-				} else {
-					$slide_element    = 'a';
-					$slide_attributes = $this->get_render_attribute_string( 'slide_link' . $slide_count );
-				}
-			}
-
-			$slide_html .= '<' . $slide_element . ' class="swiper-slide-inner" ' . $slide_attributes . '>';
-
-			$slide_html .= '<div class="swiper-slide-contents">';
-
-			if ( $slide['heading'] ) {
-				$slide_html .= '<div class="raven-slide-heading">' . $slide['heading'] . '</div>';
-			}
-
-			if ( $slide['description'] ) {
-				$slide_html .= '<div class="raven-slide-description">' . $slide['description'] . '</div>';
-			}
-
-			if ( $slide['button_text'] ) {
-				$slide_html .= '<' . $btn_element . ' ' . $btn_attributes . ' ' . $this->get_render_attribute_string( 'button' ) . '>' . $slide['button_text'] . '</' . $btn_element . '>';
-			}
-
-			$slide_html .= '</div></' . $slide_element . '>';
-
-			if ( 'yes' === $slide['background_overlay'] ) {
-				$slide_html = '<div class="elementor-background-overlay"></div>' . $slide_html;
-			}
-
-			$ken_class = '';
-
-			if ( $slide['background_ken_burns'] ) {
-				$ken_class = ' elementor-ken-burns elementor-ken-burns--' . $slide['zoom_direction'];
-			}
-
-			// WPML compatibility.
-			$background = '';
-
-			$image_id = '';
-
-			if ( $slide && isset( $slide['background_image'] ) && isset( $slide['background_image']['id'] ) ) {
-				$image_id = apply_filters( 'wpml_object_id', $slide['background_image']['id'], 'attachment', true );
-
-				if ( $image_id !== $slide['background_image']['id'] && ! empty( $slide['background_image']['id'] ) ) {
-					$attachment_url = wp_get_attachment_image_src( $image_id, 'full' );
-					$background     = "background-image: url($attachment_url[0])";
-				}
-			}
-
-			$slide_html = '<div style="' . $background . '" class="swiper-slide-bg' . $ken_class . '"></div>' . $slide_html;
-
-			$slides[] = '<div class="elementor-repeater-item-' . esc_attr( $slide['_id'] ) . ' swiper-slide">' . $slide_html . '</div>';
+			$slides[] = $this->get_slide_html( $slide, $slide_count );
 			$slide_count++;
 		}
 
@@ -1425,7 +1721,7 @@ class Slider extends Base_Widget {
 		$swiper_class = 'swiper';
 		?>
 		<div class="elementor-swiper">
-			<div class="raven-slider-wrapper elementor-main-swiper <?php echo esc_attr( $swiper_class ); ?>" dir="<?php Utils::print_unescaped_internal_string( $direction ); ?>" data-animation="<?php echo esc_attr( $settings['content_animation'] ); ?>">
+			<div class="raven-slider-wrapper elementor-main-swiper <?php echo esc_attr( $swiper_class ); ?>" dir="<?php Utils::print_unescaped_internal_string( $direction ); ?>" data-animation="<?php echo esc_attr( $settings['content_animation'] ); ?>"<?php $this->print_element_animations_attribute( $settings ); ?>>
 				<div class="swiper-wrapper raven-slider">
 					<?php // PHPCS - Slides for each is safe. ?>
 					<?php echo implode( '', $slides ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -1470,7 +1766,22 @@ class Slider extends Base_Widget {
 				buttonSize       = settings.button_size;
 		#>
 		<div class="elementor-swiper">
-			<div class="raven-slider-wrapper elementor-main-swiper swiper" dir="{{ direction }}" data-animation="{{ settings.content_animation }}">
+			<#
+				var ravenElementAnimations = '';
+
+				if ( 'elements' === settings.content_animation ) {
+					var ravenAnimations = {};
+
+					_.each( [ 'heading', 'description', 'button' ], function( element ) {
+						if ( /^[a-zA-Z]+$/.test( settings[ element + '_animation' ] || '' ) ) {
+							ravenAnimations[ element ] = [ settings[ element + '_animation' ], parseInt( settings[ element + '_animation_delay' ], 10 ) || 0 ];
+						}
+					} );
+
+					ravenElementAnimations = JSON.stringify( ravenAnimations );
+				}
+			#>
+			<div class="raven-slider-wrapper elementor-main-swiper swiper" dir="{{ direction }}" data-animation="{{ settings.content_animation }}"<# if ( ravenElementAnimations ) { #> data-element-animations="{{ ravenElementAnimations }}"<# } #>>
 				<div class="swiper-wrapper raven-slider">
 					<# jQuery.each( settings.slides, function( index, slide ) { #>
 						<div class="elementor-repeater-item-{{ slide._id }} swiper-slide">
@@ -1482,9 +1793,25 @@ class Slider extends Base_Widget {
 							}
 							#>
 							<div class="swiper-slide-bg{{ kenClass }}"></div>
+							<# if ( slide.background_video_link ) {
+								var ravenVideo = {
+									url: slide.background_video_link,
+									start: parseInt( slide.background_video_start, 10 ) || 0,
+									end: parseInt( slide.background_video_end, 10 ) || 0,
+									once: !! slide.background_video_play_once,
+									mobile: !! slide.background_video_on_mobile
+								};
+							#>
+							<div class="raven-slide-video" data-raven-slide-video="{{ JSON.stringify( ravenVideo ) }}"></div>
+							<# } #>
 							<# if ( 'yes' === slide.background_overlay ) { #>
 							<div class="elementor-background-overlay"></div>
 							<# } #>
+							<# if ( 'template' === slide.slide_content_type ) { #>
+							<div class="swiper-slide-inner raven-slide-template">
+								<div class="raven-slide-template__content" data-raven-slide-template="{{ slide.slide_template_id || '' }}"></div>
+							</div>
+							<# } else { #>
 							<div class="swiper-slide-inner">
 								<div class="swiper-slide-contents">
 									<# if ( slide.heading ) { #>
@@ -1498,6 +1825,7 @@ class Slider extends Base_Widget {
 									<# } #>
 								</div>
 							</div>
+							<# } #>
 						</div>
 					<# } ); #>
 				</div>

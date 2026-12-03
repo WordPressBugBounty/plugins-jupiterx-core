@@ -167,7 +167,7 @@ class Active_Campaign_Handler {
 		$args['api_output'] = self::API_OUTPUT;
 		$url                = add_query_arg( $args, $this->api_url . 'admin/api.php?api_action=' . $endpoint );
 
-		$response = wp_remote_get( $url, [
+		$response = wp_safe_remote_get( $url, [
 			'timeout'     => 60,
 		] );
 
@@ -185,7 +185,7 @@ class Active_Campaign_Handler {
 		$args['api_output'] = self::API_OUTPUT;
 		$url                = add_query_arg( $args, $this->api_url . 'admin/api.php?api_action=' . $endpoint );
 
-		$result = wp_remote_post( $url, [
+		$result = wp_safe_remote_post( $url, [
 			'timeout'     => 60,
 			'method'      => 'POST',
 			'body'        => $args,

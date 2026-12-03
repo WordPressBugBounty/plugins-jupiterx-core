@@ -100,7 +100,7 @@ class Redirect extends Action_Base {
 	public static function run( $ajax_handler ) {
 		$url = $ajax_handler->form['settings']['redirect_to'];
 
-		if ( ! filter_var( $url, FILTER_VALIDATE_URL ) ) {
+		if ( ! filter_var( $url, FILTER_VALIDATE_URL ) || ! in_array( strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) ), [ 'http', 'https' ], true ) ) {
 			$admin_error = __( 'Redirect Action: The "Redirect To" value is not a valid URL.', 'jupiterx-core' );
 		}
 

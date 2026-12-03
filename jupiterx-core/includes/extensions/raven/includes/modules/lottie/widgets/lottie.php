@@ -786,6 +786,47 @@ class Lottie extends Base_Widget {
 		return 'external_url' === $settings['source'] && '' !== $settings['caption'];
 	}
 
+	/**
+	 * Filter frontend settings before they are printed into `data-settings`.
+	 *
+	 * The bundled lottie-web (full build) evaluates expressions inside animation JSON, so a
+	 * custom animation URL is passed to the frontend only when the post author and last editor
+	 * is trusted with it (see can_load_custom_animation()). Otherwise the default animation is used.
+	 *
+	 * @return array
+	 */
+	public function get_frontend_settings() {
+		$settings = parent::get_frontend_settings();
+
+		if ( ! $this->can_load_custom_animation() ) {
+			unset( $settings['source_external_url'], $settings['source_json'] );
+		}
+
+		if ( ! empty( $settings['custom_link']['url'] ) ) {
+			$settings['custom_link']['url'] = esc_url_raw( $settings['custom_link']['url'] );
+		}
+
+		return $settings;
+	}
+
+	/**
+	 * Whether the post that holds this widget was authored by a user trusted with custom animations.
+	 *
+	 * `manage_options` is accepted as well so that multisite site admins and sites with
+	 * `DISALLOW_UNFILTERED_HTML` keep their animations.
+	 *
+	 * @return bool
+	 */
+	private function can_load_custom_animation() {
+		$post = get_post( \JupiterX_Core\Raven\Utils::get_current_post_id() );
+
+		if ( ! $post ) {
+			return false;
+		}
+
+		return user_can( (int) $post->post_author, 'unfiltered_html' ) || user_can( (int) $post->post_author, 'manage_options' );
+	}
+
 	protected function render() {
 		$settings         = $this->get_settings_for_display();
 		$caption          = $this->get_caption( $settings );
@@ -841,11 +882,11 @@ class Lottie extends Base_Widget {
 			return 'external_url' === settings.source && '' !== settings.caption;
 		};
 
-		var widget_caption = getCaption() ? '<p class="raven-lottie__caption">' + getCaption() + '</p>' : '';
+		var widget_caption = getCaption() ? '<p class="raven-lottie__caption">' + _.escape( getCaption() ) + '</p>' : '';
 		var widget_container = '<div class="raven-lottie__container"><div class="raven-lottie__animation"></div>' + widget_caption + '</div>';
 
 		if ( settings.custom_link.url && 'custom' === settings.link_to ) {
-			widget_container = '<a class="raven-lottie__container__link" href="' + settings.custom_link.url + '">' + widget_container + '</a>';
+			widget_container = '<a class="raven-lottie__container__link" href="' + _.escape( elementor.helpers.sanitizeUrl ? elementor.helpers.sanitizeUrl( settings.custom_link.url ) : settings.custom_link.url ) + '">' + widget_container + '</a>';
 		}
 
 		print( widget_container );

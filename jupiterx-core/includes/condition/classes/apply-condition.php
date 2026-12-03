@@ -591,6 +591,10 @@ class Apply_Condition {
 
 			echo Elementor::instance()->frontend->get_builder_content_for_display( $id, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		} );
+
+		add_filter( 'jupiterx_layout_builder_footer_id', function() use ( $id ) {
+			return $id;
+		} );
 	}
 
 	/**

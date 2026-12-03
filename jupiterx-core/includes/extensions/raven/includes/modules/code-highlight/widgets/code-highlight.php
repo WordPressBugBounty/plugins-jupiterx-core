@@ -280,14 +280,17 @@ class Code_Highlight extends Base_Widget {
 				if ( markups.includes( language ) ) {
 					language = 'markup';
 				}
+				if ( ! /^[a-z0-9_-]+$/i.test( language || '' ) ) {
+					language = 'javascript';
+				}
 			#>
-			<div id="jupiterx-code-highlight" data-language="{{{ settings.src }}}" class="whitespace-normalization jupiterx-code-highlight-wrapper prismjs-{{{ settings.theme }}} {{{settings.clipboard}}} {{{settings.word_wrap}}}">
-				<pre data-line="{{{settings.highlight }}}" class="whitespace-normalization language-{{{ settings.src }}} {{{ settings.show_line_number || 'no-line-numbers' }}}">
-					<code readonly="true" class="language-{{{ settings.src }}}"><xmp>{{{ settings.code }}}</xmp></code>
+			<div id="jupiterx-code-highlight" data-language="{{ settings.src }}" class="whitespace-normalization jupiterx-code-highlight-wrapper prismjs-{{ settings.theme }} {{ settings.clipboard }} {{ settings.word_wrap }}">
+				<pre data-line="{{ settings.highlight }}" class="whitespace-normalization language-{{ settings.src }} {{ settings.show_line_number || 'no-line-numbers' }}">
+					<code readonly="true" class="language-{{ settings.src }}"><xmp>{{{ settings.code }}}</xmp></code>
 				</pre>
 			</div>
 			<div class="jx-related-scripts" ></div>
-			<script type="text/javascript" src="{{ elementor.config.jx_assets_url }}/lib/code-highlight/prism-{{{ language || 'javascript' }}}.min.js"></script><?php //phpcs:ignore ?>
+			<script type="text/javascript" src="{{ elementor.config.jx_assets_url }}/lib/code-highlight/prism-{{ language }}.min.js"></script><?php //phpcs:ignore ?>
 		<?php
 	}
 }

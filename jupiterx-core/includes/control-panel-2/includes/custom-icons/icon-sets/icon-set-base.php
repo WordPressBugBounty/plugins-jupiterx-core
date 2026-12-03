@@ -191,6 +191,8 @@ abstract class Icon_Set_Base {
 		$wp_filesystem = $this->get_wp_filesystem();
 		$to            = $this->get_upload_dir( $this->dir_name ) . DIRECTORY_SEPARATOR;
 
+		$this->prepare_public_files( $wp_filesystem, $this->directory );
+
 		foreach ( $wp_filesystem->dirlist( $this->directory, false, true ) as $file ) {
 			$full_path = $this->directory . $file['name'];
 
@@ -218,13 +220,58 @@ abstract class Icon_Set_Base {
 	}
 
 	/**
+	 * Removes files that are not needed publicly (demo HTML, text) and sanitizes SVG fonts
+	 * before the package is moved into the public uploads directory.
+	 *
+	 * @param WP_Filesystem_Base $wp_filesystem Filesystem.
+	 * @param string             $directory     Directory to walk.
+	 */
+	private function prepare_public_files( $wp_filesystem, $directory ) {
+		$directory = trailingslashit( $directory );
+		$list      = $wp_filesystem->dirlist( $directory, false, false );
+
+		if ( empty( $list ) ) {
+			return;
+		}
+
+		foreach ( $list as $file ) {
+			$path = $directory . $file['name'];
+
+			if ( 'd' === $file['type'] ) {
+				$this->prepare_public_files( $wp_filesystem, $path );
+				continue;
+			}
+
+			$extension = strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) );
+
+			if ( in_array( $extension, [ 'html', 'htm', 'txt' ], true ) ) {
+				$wp_filesystem->delete( $path );
+				continue;
+			}
+
+			if ( 'svg' !== $extension ) {
+				continue;
+			}
+
+			$content = function_exists( 'jupiterx_svg_sanitizer' ) ? $wp_filesystem->get_contents( $path ) : false;
+			$clean   = empty( $content ) ? false : jupiterx_svg_sanitizer( $content );
+
+			if ( empty( $clean ) || ! $wp_filesystem->put_contents( $path, $clean ) ) {
+				$wp_filesystem->delete( $path );
+			}
+		}
+	}
+
+	/**
 	 * Returns a unique name for directory of icon set.
 	 *
 	 * @return string
 	 * @since 2.5.0
 	 */
 	public function get_unique_name() {
-		$name     = $this->get_name();
+		// The name comes from the uploaded package; use it only as a plain directory name.
+		$name     = sanitize_file_name( (string) $this->get_name() );
+		$name     = '' === $name ? 'icon-set' : $name;
 		$basename = $name;
 		$counter  = 1;
 

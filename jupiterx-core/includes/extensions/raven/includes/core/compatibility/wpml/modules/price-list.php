@@ -12,8 +12,11 @@ class Price_List extends \WPML_Elementor_Module_With_Items {
 	public function get_fields() {
 		return [
 			'item_price',
+			'item_price_prefix',
 			'item_title',
 			'item_description',
+			'item_meta',
+			'item_tags',
 			'item_link' => [ 'url' ],
 		];
 	}
@@ -23,11 +26,20 @@ class Price_List extends \WPML_Elementor_Module_With_Items {
 			case 'item_price':
 				return esc_html__( 'Raven Price List: Price', 'jupiterx-core' );
 
+			case 'item_price_prefix':
+				return esc_html__( 'Raven Price List: Price Prefix', 'jupiterx-core' );
+
 			case 'item_title':
 				return esc_html__( 'Raven Price List: Item Title', 'jupiterx-core' );
 
 			case 'item_description':
 				return esc_html__( 'Raven Price List: Item Description', 'jupiterx-core' );
+
+			case 'item_meta':
+				return esc_html__( 'Raven Price List: Item Duration / Meta', 'jupiterx-core' );
+
+			case 'item_tags':
+				return esc_html__( 'Raven Price List: Item Tags', 'jupiterx-core' );
 
 			case 'url':
 				return esc_html__( 'Raven Price List: Item Link', 'jupiterx-core' );
@@ -40,9 +52,10 @@ class Price_List extends \WPML_Elementor_Module_With_Items {
 	protected function get_editor_type( $field ) {
 		switch ( $field ) {
 			case 'item_price':
-				return 'LINE';
-
+			case 'item_price_prefix':
 			case 'item_title':
+			case 'item_meta':
+			case 'item_tags':
 				return 'LINE';
 
 			case 'item_description':

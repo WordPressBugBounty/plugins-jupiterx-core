@@ -327,7 +327,7 @@ class JupiterX_Core_Setup_Wizard {
 	 * @since 4.0.0
 	 */
 	public function install_plugins() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'activate_plugins' ) ) {
 			wp_send_json_error( esc_html__( 'You do not have access to this section.', 'jupiterx-core' ) );
 		}
 
@@ -363,7 +363,7 @@ class JupiterX_Core_Setup_Wizard {
 		foreach ( $plugins as $plugin ) {
 			$install = null;
 
-			if ( ! $this->check_is_installed( $plugin[0] ) ) {
+			if ( ! $this->check_is_installed( $plugin[0] ) && current_user_can( 'install_plugins' ) ) {
 				$install = $this->install_plugin( $plugin[1] );
 			}
 

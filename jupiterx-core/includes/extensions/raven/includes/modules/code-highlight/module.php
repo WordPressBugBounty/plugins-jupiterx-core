@@ -80,6 +80,10 @@ class Module extends Module_Base {
 		add_action( 'elementor/frontend/after_enqueue_scripts', function() use ( $settings, $id ) {
 			$language = $settings['src'];
 
+			if ( ! is_string( $language ) || ! array_key_exists( $language, self::languages() ) ) {
+				return;
+			}
+
 			if ( 'cpp' === $language || 'objectivec' === $language ) {
 				wp_enqueue_script(
 					'code-highlight-language-c-' . $id,

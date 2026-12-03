@@ -453,10 +453,13 @@ class Countdown extends Base_Widget {
 			$seconds_label = __( 'Seconds', 'jupiterx-core' );
 		}
 
-		$this->add_render_attribute( 'wrapper', 'data-raven-days', $days_label );
-		$this->add_render_attribute( 'wrapper', 'data-raven-hours', $hours_label );
-		$this->add_render_attribute( 'wrapper', 'data-raven-minutes', $minutes_label );
-		$this->add_render_attribute( 'wrapper', 'data-raven-seconds', $seconds_label );
+		// Labels are inserted with jQuery .html() on the frontend: filter them with kses (inline formatting
+		// stays, scripts/on* handlers/bad URLs go) and encode once more (esc_attr does not double-encode
+		// entities) so the attribute decodes to exactly the filtered markup, never to entity payloads.
+		$this->add_render_attribute( 'wrapper', 'data-raven-days', htmlspecialchars( wp_kses_post( $days_label ), ENT_QUOTES, 'UTF-8', true ) );
+		$this->add_render_attribute( 'wrapper', 'data-raven-hours', htmlspecialchars( wp_kses_post( $hours_label ), ENT_QUOTES, 'UTF-8', true ) );
+		$this->add_render_attribute( 'wrapper', 'data-raven-minutes', htmlspecialchars( wp_kses_post( $minutes_label ), ENT_QUOTES, 'UTF-8', true ) );
+		$this->add_render_attribute( 'wrapper', 'data-raven-seconds', htmlspecialchars( wp_kses_post( $seconds_label ), ENT_QUOTES, 'UTF-8', true ) );
 
 		foreach ( [ 'days', 'hours', 'minutes', 'seconds' ] as $box ) {
 			if ( 'yes' !== $settings[ $box ] ) {
@@ -480,10 +483,15 @@ class Countdown extends Base_Widget {
 		view.addRenderAttribute( 'wrapper', 'data-raven-countdown', settings.due_date );
 
 		if ( 'yes' === settings.custom_label ) {
-			view.addRenderAttribute( 'wrapper', 'data-raven-days', settings.days_label );
-			view.addRenderAttribute( 'wrapper', 'data-raven-hours', settings.hours_label );
-			view.addRenderAttribute( 'wrapper', 'data-raven-minutes', settings.minutes_label );
-			view.addRenderAttribute( 'wrapper', 'data-raven-seconds', settings.seconds_label );
+			// The handler inserts labels with .html(); sanitize like the PHP render does.
+			var sanitizeLabel = function( label ) {
+				return elementor.helpers.sanitize ? elementor.helpers.sanitize( label || '' ) : _.escape( label );
+			};
+
+			view.addRenderAttribute( 'wrapper', 'data-raven-days', sanitizeLabel( settings.days_label ) );
+			view.addRenderAttribute( 'wrapper', 'data-raven-hours', sanitizeLabel( settings.hours_label ) );
+			view.addRenderAttribute( 'wrapper', 'data-raven-minutes', sanitizeLabel( settings.minutes_label ) );
+			view.addRenderAttribute( 'wrapper', 'data-raven-seconds', sanitizeLabel( settings.seconds_label ) );
 		} else {
 			view.addRenderAttribute( 'wrapper', 'data-raven-days', <?php echo wp_json_encode( __( 'Days', 'jupiterx-core' ) ); ?> );
 			view.addRenderAttribute( 'wrapper', 'data-raven-hours', <?php echo wp_json_encode( __( 'Hours', 'jupiterx-core' ) ); ?> );

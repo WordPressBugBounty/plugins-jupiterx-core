@@ -254,6 +254,11 @@ abstract class Action_Base {
 			}
 		}
 
+		// Escape submitted values in HTML emails.
+		if ( 'html' === $content_type && 'upload' !== $field['type'] ) {
+			$content = esc_html( $content );
+		}
+
 		// Handle textarea formatting for HTML content
 		if ( 'textarea' === $field['type'] && 'html' === $content_type ) {
 			$content = nl2br( $content );

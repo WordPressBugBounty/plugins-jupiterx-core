@@ -130,6 +130,13 @@ if ( ! class_exists( 'JupiterX_Core_Control_Panel_Helpers' ) ) {
 			}
 
 
+			// File name may come from a remote API response; keep it inside the destination directory.
+			$file_name = sanitize_file_name( wp_basename( (string) $file_name ) );
+
+			if ( empty( $file_name ) ) {
+				throw new Exception( __( 'Invalid file name.', 'jupiterx-core' ) );
+			}
+
 			$response = wp_remote_get( $url, array_merge( [ 'timeout' => 120 ], $remote_args ) );
 
 			if ( is_wp_error( $response ) ) {

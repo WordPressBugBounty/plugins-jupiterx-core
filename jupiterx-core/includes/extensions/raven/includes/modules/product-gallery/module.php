@@ -108,9 +108,29 @@ class Module extends Module_Base {
 		$form_id      = filter_input( INPUT_POST, 'form_id', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
 		$product_id   = filter_input( INPUT_POST, 'product_id', FILTER_SANITIZE_NUMBER_INT );
 
-		$form_meta   = Elementor::$instance->documents->get( $post_id )->get_elements_data();
+		if (
+			! Utils::can_render_post( $product_id ) ||
+			'product' !== get_post_type( $product_id ) ||
+			( ! empty( $variation_id ) && absint( $product_id ) !== wp_get_post_parent_id( $variation_id ) )
+		) {
+			wp_send_json_error();
+		}
+
+		$document = Utils::can_render_post( $post_id ) ? Elementor::$instance->documents->get( absint( $post_id ) ) : null;
+
+		if ( empty( $document ) ) {
+			wp_send_json_error();
+		}
+
+		$form_meta   = $document->get_elements_data();
 		$widget_data = FormModule::find_element_recursive( $form_meta, $form_id );
-		$settings    = Elementor::$instance->elements_manager->create_element_instance( $widget_data )->get_settings_for_display();
+		$widget      = empty( $widget_data ) ? null : Elementor::$instance->elements_manager->create_element_instance( $widget_data );
+
+		if ( empty( $widget ) ) {
+			wp_send_json_error();
+		}
+
+		$settings = $widget->get_settings_for_display();
 
 		$this->replace = true;
 

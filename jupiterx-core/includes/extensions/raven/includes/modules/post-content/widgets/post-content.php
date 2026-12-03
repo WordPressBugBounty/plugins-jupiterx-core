@@ -149,6 +149,11 @@ class Post_Content extends Base_Widget {
 				$preview_id   = $document->get_settings( 'preview_id' );
 
 				if ( is_string( $preview_type ) && 0 === strpos( $preview_type, 'single' ) && ! empty( $preview_id ) ) {
+					// Only preview posts the current visitor is allowed to see (published, or editable by them).
+					if ( ! \JupiterX_Core\Raven\Utils::can_render_post( $preview_id ) ) {
+						return;
+					}
+
 					$post = get_post( $preview_id );
 
 					if ( ! $post ) {

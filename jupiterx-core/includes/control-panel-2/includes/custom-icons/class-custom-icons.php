@@ -63,7 +63,10 @@ class JupiterX_Core_Control_Panel_Custom_Icons {
 
 		$action = filter_input( INPUT_POST, 'sub_action', FILTER_UNSAFE_RAW );
 
-		if ( ! empty( $action ) && method_exists( $this, $action ) ) {
+		// Only sub actions sent by the control panel.
+		$allowed_actions = [ 'upload_handler', 'save_post', 'remove_post' ];
+
+		if ( ! empty( $action ) && in_array( $action, $allowed_actions, true ) && method_exists( $this, $action ) ) {
 			call_user_func( [ $this, $action ] );
 		}
 	}
@@ -309,6 +312,7 @@ class JupiterX_Core_Control_Panel_Custom_Icons {
 	 * @since 2.5.0
 	 */
 	private function extract_zip( $file, $to ) {
+		// HTML is only extracted to detect the Fontastic format; it is not moved to uploads (see Icon_Set_Base::move_files()).
 		$valid_field_types = [
 			'css',
 			'eot',
@@ -317,7 +321,6 @@ class JupiterX_Core_Control_Panel_Custom_Icons {
 			'otf',
 			'svg',
 			'ttf',
-			'txt',
 			'woff',
 			'woff2',
 		];

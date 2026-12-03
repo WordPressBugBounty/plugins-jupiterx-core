@@ -273,7 +273,7 @@ class Discord extends Action_Base {
 			],
 		];
 
-		$response = wp_remote_post( $webhook, $request_args );
+		$response = wp_safe_remote_post( $webhook, $request_args );
 
 		return (int) wp_remote_retrieve_response_code( $response );
 	}

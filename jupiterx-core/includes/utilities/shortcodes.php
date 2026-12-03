@@ -38,9 +38,9 @@ function jupiterx_current_date_shortcode( $atts ) {
 	}
 
 	if ( 'z' === $date_format ) {
-		return date_i18n( $date_format ) + 1;
+		return esc_html( (int) date_i18n( $date_format ) + 1 );
 	} else {
-		return date_i18n( $date_format );
+		return esc_html( date_i18n( $date_format ) );
 	}
 
 }

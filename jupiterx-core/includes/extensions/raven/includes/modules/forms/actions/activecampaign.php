@@ -239,16 +239,16 @@ class Activecampaign extends Action_Base {
 			$form_api_key = $ajax_handler->form['settings']['activecampaign_api_key'];
 		}
 
-		if ( ! empty( $ajax_handler->form['settings']['activecampaign_api_url'] ) ) {
-			$form_api_url = $ajax_handler->form['settings']['activecampaign_api_url'];
-		}
-
 		if ( ! empty( $ajax_handler->form['settings']['activecampaign_tags'] ) ) {
 			$tags = $ajax_handler->form['settings']['activecampaign_tags'];
 		}
 
 		if ( 'custom' === $api_key_source ) {
 			$api_key = $form_api_key;
+
+			if ( ! empty( $ajax_handler->form['settings']['activecampaign_api_url'] ) ) {
+				$form_api_url = $ajax_handler->form['settings']['activecampaign_api_url'];
+			}
 		}
 
 		if ( empty( $list_id ) ) {

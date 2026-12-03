@@ -309,10 +309,9 @@ final class Plugin
 	 */
 	private function define_constants()
 	{
-		$plugin_data = get_file_data(JUPITERX_CORE_RAVEN__FILE__, array('Plugin Name', 'Version'), 'jupiterx-core');
-
-		self::$plugin_name       = array_shift($plugin_data);
-		self::$plugin_version    = array_shift($plugin_data);
+		// raven.php has no plugin header, so use Jupiter X Core's name and version (asset cache busting).
+		self::$plugin_name       = jupiterx_core()->plugin_name();
+		self::$plugin_version    = jupiterx_core()->version();
 		self::$plugin_path       = trailingslashit(plugin_dir_path(JUPITERX_CORE_RAVEN__FILE__));
 		self::$plugin_url        = trailingslashit(plugin_dir_url(JUPITERX_CORE_RAVEN__FILE__));
 		self::$plugin_assets_url = trailingslashit(self::$plugin_url . 'assets');
@@ -362,7 +361,7 @@ final class Plugin
 		add_action('wp_dashboard_setup', [$this, 'remove_elementor_dashboard_overview_widget'], 100);
 
 		// Add raven premade template data.
-		add_filter('elementor/document/config', [$this, 'add_raven_premade_templates']);
+		add_filter('elementor/document/config', [$this, 'add_raven_premade_templates'], 10, 2);
 
 		// Remove elementor app page.
 		add_action('elementor/admin/menu/register', [$this, 'unregister_app_page'], 999);
@@ -495,10 +494,11 @@ final class Plugin
 	 * Change raven premade template.
 	 *
 	 * @param object $data object of elementor document data.
+	 * @param int    $post_id Document post ID.
 	 * @since 3.5.6
 	 * @access public
 	 */
-	public function add_raven_premade_templates($data)
+	public function add_raven_premade_templates($data, $post_id = 0)
 	{
 		$cache_key = Api::TRANSIENT_KEY_PREFIX . ELEMENTOR_VERSION;
 
@@ -508,6 +508,12 @@ final class Plugin
 			! class_exists('ElementorPro\Plugin')
 		) {
 			delete_transient($cache_key);
+		}
+
+		// Floating elements must keep Elementor's floating-button library: it opens on load,
+		// can't be closed and imports the chosen template's settings.
+		if ('floating-buttons' === get_post_meta((int) $post_id, '_elementor_template_type', true)) {
+			return $data;
 		}
 
 		$data['remoteLibrary'] = [
@@ -582,7 +588,8 @@ final class Plugin
 		];
 
 		// Dynamic suffixes (same construction as Elementor’s notice_* methods).
-		if (class_exists('\Elementor\Tracker')) {
+		// Tracker::LAST_TERMS_UPDATED only exists from Elementor 3.31.
+		if (class_exists('\Elementor\Tracker') && defined('\Elementor\Tracker::LAST_TERMS_UPDATED')) {
 			$notices_to_dismiss[] = 'tracker_last_update_' . \Elementor\Tracker::LAST_TERMS_UPDATED;
 		}
 
@@ -925,6 +932,7 @@ final class Plugin
 			'image-accordion' => esc_html__('Image Accordion', 'jupiterx-core'),
 			'image-comparison' => esc_html__('Image Comparison', 'jupiterx-core'),
 			'image-gallery' => __('Image Gallery', 'jupiterx-core'),
+			'image-sequence' => esc_html__('Image Sequence', 'jupiterx-core'),
 			'instagram-feed' => esc_html__('Instagram Feed', 'jupiterx-core'),
 			'inline-svg' => esc_html__('Inline SVG', 'jupiterx-core'),
 			'nav-menu' => __('Navigation Menu', 'jupiterx-core'),
@@ -932,10 +940,12 @@ final class Plugin
 			'photo-roller' => __('Photo Roller', 'jupiterx-core'),
 			'posts' => esc_html__('Posts', 'jupiterx-core'),
 			'advanced-posts' => esc_html__('Advanced Posts', 'jupiterx-core'),
+			'smart-tiles' => esc_html__('Smart Tiles', 'jupiterx-core'),
 			'post-content' => __('Post Content', 'jupiterx-core'),
 			'post-comments' => __('Post Comments', 'jupiterx-core'),
 			'post-meta' => __('Post Meta', 'jupiterx-core'),
 			'post-navigation' => esc_html__('Post Navigation', 'jupiterx-core'),
+			'smart-listing' => esc_html__('Smart Listing', 'jupiterx-core'),
 			'products' => __('Products', 'jupiterx-core'),
 			'search-form' => __('Search Form', 'jupiterx-core'),
 			'shopping-cart' => __('Shopping Cart', 'jupiterx-core'),
@@ -943,6 +953,8 @@ final class Plugin
 			'tabs' => __('Tabs', 'jupiterx-core'),
 			'video' => esc_html__('Advanced Video', 'jupiterx-core'),
 			'video-playlist' => esc_html__('Video Playlist', 'jupiterx-core'),
+			'audio' => esc_html__('Audio Player', 'jupiterx-core'),
+			'video-cards' => esc_html__('Video Cards', 'jupiterx-core'),
 			'breadcrumbs' => __('Breadcrumbs', 'jupiterx-core'),
 			'add-to-cart' => esc_html__('Add To Cart', 'jupiterx-core'),
 			'advanced-nav-menu' => esc_html__('Advanced Menu', 'jupiterx-core'),
@@ -952,6 +964,7 @@ final class Plugin
 			'animated-heading' => esc_html__('Animated Heading', 'jupiterx-core'),
 			'archive-description' => esc_html__('Archive Description', 'jupiterx-core'),
 			'business-hours' => esc_html__('Business Hours', 'jupiterx-core'),
+			'banner' => esc_html__('Banner', 'jupiterx-core'),
 			'call-to-action' => esc_html__('Call To Action', 'jupiterx-core'),
 			'cart' => esc_html__('Cart', 'jupiterx-core'),
 			'carousel' => esc_html__('Carousel', 'jupiterx-core'),
@@ -960,10 +973,14 @@ final class Plugin
 			'custom-css' => esc_html__('Custom CSS', 'jupiterx-core'),
 			'flip-box' => esc_html__('Flip Box', 'jupiterx-core'),
 			'hotspot' => esc_html__('Hotspot', 'jupiterx-core'),
+			'logo-grid' => esc_html__('Logo Grid', 'jupiterx-core'),
 			'lottie' => esc_html__('Lottie', 'jupiterx-core'),
 			'loop-carousel' => esc_html__('Loop Carousel', 'jupiterx-core'),
 			'loop-filter' => esc_html__('Loop Filter', 'jupiterx-core'),
 			'loop-grid' => esc_html__('Loop Grid', 'jupiterx-core'),
+			'listing-fields' => esc_html__('Listing Fields', 'jupiterx-core'),
+			'listing-calendar' => esc_html__('Listing Calendar', 'jupiterx-core'),
+			'listing-filters' => esc_html__('Listing Filters', 'jupiterx-core'),
 			'product-data-tabs' => esc_html__('Product Data Tabs', 'jupiterx-core'),
 			'post-title' => esc_html__('Post Title', 'jupiterx-core'),
 			'post-terms' => esc_html__('Post Terms', 'jupiterx-core'),
@@ -982,6 +999,7 @@ final class Plugin
 			'progress-tracker' => esc_html__('Progress Tracker', 'jupiterx-core'),
 			'site-title' => esc_html__('Site Title', 'jupiterx-core'),
 			'table-of-contents' => esc_html__('Table of Contents', 'jupiterx-core'),
+			'table' => esc_html__('Table', 'jupiterx-core'),
 			'timeline' => esc_html__('Timeline', 'jupiterx-core'),
 			'slider' => esc_html__('Slider', 'jupiterx-core'),
 			'social-share' => esc_html__('Social Share', 'jupiterx-core'),
@@ -1001,6 +1019,9 @@ final class Plugin
 			'stripe' => esc_html__('Stripe Button', 'jupiterx-core'),
 			'products-carousel' => esc_html__('Products Carousel', 'jupiterx-core'),
 			'circle-progress' => esc_html__('Circle Progress', 'jupiterx-core'),
+			'view-more' => esc_html__('View More', 'jupiterx-core'),
+			'unfold' => esc_html__('Unfold', 'jupiterx-core'),
+			'scroll-navigation' => esc_html__('Scroll Navigation', 'jupiterx-core'),
 		];
 
 		if ($primary) {
@@ -1055,14 +1076,21 @@ final class Plugin
 				jupiterx_update_option('loop_filter_default_enabled', 'yes');
 			}
 
-			foreach (['timeline', 'instagram-feed', 'product-stock-status'] as $module) {
+			foreach (['timeline', 'instagram-feed', 'product-stock-status', 'view-more', 'smart-listing', 'banner', 'smart-tiles', 'listing-fields', 'listing-calendar', 'unfold', 'scroll-navigation', 'table', 'audio', 'listing-filters', 'logo-grid', 'video-cards', 'image-sequence'] as $module) {
 				$option_key = $module . '_module_default_enabled';
 
-				if (! in_array($module, $database_modules, true) && ! jupiterx_get_option($option_key)) {
+				if (jupiterx_get_option($option_key)) {
+					continue;
+				}
+
+				// Enable it once. The flag is also set when it is already enabled (e.g. Manage Elements never
+				// saved), so a later untick in Manage Elements is never turned back on.
+				if (! in_array($module, $database_modules, true)) {
 					$database_modules[] = $module;
 					jupiterx_update_option('elements', $database_modules);
-					jupiterx_update_option($option_key, true);
 				}
+
+				jupiterx_update_option($option_key, true);
 			}
 
 			$modules = $database_modules;
@@ -1077,7 +1105,7 @@ final class Plugin
 		}
 
 		// Merge special modules into modules.
-		$modules = array_merge($modules, ['custom-scripts', 'column', 'elementor-ads', 'scroll-snap', 'revamp-fields', 'blur-background']);
+		$modules = array_merge($modules, ['custom-scripts', 'column', 'elementor-ads', 'scroll-snap', 'revamp-fields', 'blur-background', 'layered-parallax', 'widget-badge']);
 
 		// Add group widgets module file.
 		$modules = array_merge($modules, ['payments', 'marquee', 'products']);

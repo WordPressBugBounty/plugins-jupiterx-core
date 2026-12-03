@@ -78,7 +78,12 @@ class Social_Login extends Action_Base {
 	 * @param object $ajax_handler Ajax handler instance.
 	 */
 	public static function run( $ajax_handler ) {
-		$social      = $ajax_handler->record['social_network'];
+		$social = isset( $ajax_handler->record['social_network'] ) ? $ajax_handler->record['social_network'] : '';
+
+		if ( ! in_array( $social, [ 'Google', 'Facebook', 'Twitter' ], true ) ) {
+			wp_send_json_error( esc_html__( 'Unauthorized request', 'jupiterx-core' ) );
+		}
+
 		$social_ajax = '\JupiterX_Core\Raven\Modules\Forms\Classes\Social_Login_Handler\\' . $social;
 		$network     = new $social_ajax();
 

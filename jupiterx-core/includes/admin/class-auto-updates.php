@@ -115,7 +115,7 @@ class JupiterX_Core_Auto_Updates {
 	 * @return void
 	 */
 	public static function toggle_auto_updater() {
-		if ( ! current_user_can( 'edit_others_posts' ) || ! current_user_can( 'edit_others_pages' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( 'You do not have access to this section', 'jupiterx-core' );
 		}
 

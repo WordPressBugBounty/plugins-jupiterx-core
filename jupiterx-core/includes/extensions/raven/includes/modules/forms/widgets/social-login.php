@@ -35,6 +35,30 @@ class Social_Login extends Form {
 			'1.0.0',
 			true
 		);
+
+		if ( ! has_filter( 'script_loader_src', [ __CLASS__, 'add_google_script_locale' ] ) ) {
+			add_filter( 'script_loader_src', [ __CLASS__, 'add_google_script_locale' ], 10, 2 );
+		}
+	}
+
+	/**
+	 * Add the site language (`hl`) to the Google Identity Services script URL.
+	 *
+	 * Google reads the button language from the script URL; `data-locale` on the button
+	 * alone doesn't change it.
+	 *
+	 * @since 4.65.0
+	 *
+	 * @param string|false $src    Script source URL.
+	 * @param string       $handle Script handle.
+	 * @return string|false
+	 */
+	public static function add_google_script_locale( $src, $handle ) {
+		if ( 'jupiterx-raven-social-google' !== $handle || empty( $src ) || ! is_string( $src ) ) {
+			return $src;
+		}
+
+		return add_query_arg( 'hl', rawurlencode( self::get_google_button_locale() ), $src );
 	}
 
 	public function get_name() {
@@ -51,6 +75,34 @@ class Social_Login extends Form {
 
 	public function get_script_depends() {
 		return [ 'jupiterx-raven-social-facebook', 'jupiterx-raven-social-google' ];
+	}
+
+	/**
+	 * Language of the Google sign-in button text.
+	 *
+	 * Without a locale, Google shows the button in each visitor's own Google-account or browser
+	 * language, so one page reads differently to different visitors. This uses the site language
+	 * (WPML's current language when WPML is active), in the format Google expects.
+	 *
+	 * @since 4.65.0
+	 *
+	 * @return string Language tag, e.g. `en-US` or `tr-TR`.
+	 */
+	private static function get_google_button_locale() {
+		if ( class_exists( '\JupiterX_Core\Raven\Modules\Forms\Fields\Recaptcha_Locale' ) ) {
+			$locale = \JupiterX_Core\Raven\Modules\Forms\Fields\Recaptcha_Locale::get_hl();
+		} else {
+			$locale = str_replace( '_', '-', determine_locale() );
+		}
+
+		/**
+		 * Filters the language of the Google sign-in button in the Social Login widget.
+		 *
+		 * @since 4.65.0
+		 *
+		 * @param string $locale Language tag passed to Google, e.g. `en-US`.
+		 */
+		return apply_filters( 'jupiterx_raven_social_login_google_locale', $locale );
 	}
 
 	public static function is_active() {
@@ -1239,7 +1291,7 @@ class Social_Login extends Form {
 				if ( 'yes' === $settings['enable_google'] ) : ?>
 					<?php
 						if ( Plugin::$instance->editor->is_edit_mode() ) {
-							?> <script src="https://accounts.google.com/gsi/client" async defer></script><?php //phpcs:ignore
+							?> <script src="<?php echo esc_url( add_query_arg( 'hl', rawurlencode( self::get_google_button_locale() ), 'https://accounts.google.com/gsi/client' ) ); ?>" async defer></script><?php //phpcs:ignore
 						}
 					?>
 					<script>
@@ -1253,6 +1305,7 @@ class Social_Login extends Form {
 						data-callback="raven_social_google_handle_login"
 						class="g_id_signin google raven-social-single-wrapper raven-google-wrapper"
 						data-type="standard"
+						data-locale="<?php echo esc_attr( self::get_google_button_locale() ); ?>"
 						data-width=""
 					></div>
 					<?php

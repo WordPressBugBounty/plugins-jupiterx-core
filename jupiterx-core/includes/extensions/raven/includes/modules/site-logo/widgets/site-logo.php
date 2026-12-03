@@ -429,6 +429,10 @@ class Site_Logo extends Base_Widget {
 
 		$picture_content .= '<picture>';
 
+		$custom_logo_default = esc_attr( esc_url( $custom_logo_default ) );
+		$custom_logo_mobile  = esc_attr( esc_url( $custom_logo_mobile ) );
+		$custom_logo_tablet  = esc_attr( esc_url( $custom_logo_tablet ) );
+
 		if ( ! empty( $custom_logo_mobile ) ) {
 			$picture_content .= "<source media='(max-width:{$breakpoints['md']}px)' srcset=' $custom_logo_mobile '>";
 		}
@@ -491,10 +495,12 @@ class Site_Logo extends Base_Widget {
 				continue;
 			}
 
-			$image_url = $settings[ "image_{$breakpoint_name}" ]['url'];
+			$image_url = esc_attr( esc_url( $settings[ "image_{$breakpoint_name}" ]['url'] ) );
 
 			$picture_content .= "<source media='({$breakpoint->get_direction()}-width:{$breakpoint->get_value()}px)' srcset=' $image_url '>";
 		}
+
+		$custom_logo_default = esc_attr( esc_url( $custom_logo_default ) );
 
 		$picture_content .= "<img {$this->get_render_attribute_string( 'custom-logo' )} src=' $custom_logo_default '>";
 		$picture_content .= '</picture>';

@@ -126,9 +126,33 @@ class Ajax_Handler {
 			}
 		}
 
-		$form_meta              = Elementor::$instance->documents->get( $post_id )->get_elements_data();
-		$this->form             = Module::find_element_recursive( $form_meta, $form_id );
-		$this->form['settings'] = Elementor::$instance->elements_manager->create_element_instance( $this->form )->get_settings_for_display();
+		$document = \JupiterX_Core\Raven\Utils::can_render_post( $post_id ) ? Elementor::$instance->documents->get( absint( $post_id ) ) : false;
+
+		if ( empty( $document ) ) {
+			$this
+				->add_response( 'message', __( 'There\'s something wrong. The form is not valid.', 'jupiterx-core' ) )
+				->set_success( false )
+				->send_response();
+		}
+
+		$form_meta = $document->get_elements_data();
+		$element   = Module::find_element_recursive( $form_meta, $form_id );
+		$instance  = $element ? Elementor::$instance->elements_manager->create_element_instance( $element ) : null;
+
+		if ( empty( $instance ) ) {
+			$this
+				->add_response( 'message', __( 'There\'s something wrong. The form is not valid.', 'jupiterx-core' ) )
+				->set_success( false )
+				->send_response();
+		}
+
+		$this->form             = $element;
+		$this->form['settings'] = $instance->get_settings_for_display();
+
+		// Forms that create posts or calculate values: apply the field limits on the server too.
+		if ( Submission_Guard::applies( $this->form['settings'] ) ) {
+			Submission_Guard::enforce( $this, $element );
+		}
 
 		$this
 			->clear_step_fields()
@@ -182,7 +206,22 @@ class Ajax_Handler {
 		$request = filter_input( INPUT_POST, 'request' );
 		$params  = filter_input( INPUT_POST, 'params', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
 
+		if (
+			! is_string( $action ) ||
+			! isset( Module::$action_types[ $action ] ) ||
+			! in_array( $request, [ 'get_list', 'get_list_details', 'get_additional_data' ], true )
+		) {
+			$this->set_success( false )->send_response();
+			return;
+		}
+
 		$class_name = 'JupiterX_Core\Raven\Modules\Forms\Actions\\' . ucfirst( $action );
+
+		if ( ! is_callable( [ $class_name, $request ] ) ) {
+			$this->set_success( false )->send_response();
+			return;
+		}
+
 		call_user_func( [ $class_name, $request ], $this, empty( $params ) ? [] : $params );
 
 		$this->send_response();
@@ -272,7 +311,7 @@ class Ajax_Handler {
 				) {
 					continue;
 				}
-				$field['type'] = empty( $field['type'] ) ? 'text' : $field['type'];
+				$field['type'] = Module::get_registered_field_type( isset( $field['type'] ) ? $field['type'] : '' );
 				$class_name    = 'JupiterX_Core\Raven\Modules\Forms\Fields\\' . ucfirst( $field['type'] );
 				$class_name::validate_required( $this, $field );
 				$class_name::validate( $this, $field );
@@ -321,6 +360,11 @@ class Ajax_Handler {
 			return $this;
 		}
 
+		// Create Post runs first: when it fails, the submission stops before any other action.
+		if ( in_array( 'create_post', $actions, true ) ) {
+			$actions = array_merge( [ 'create_post' ], array_values( array_diff( $actions, [ 'create_post' ] ) ) );
+		}
+
 		foreach ( $actions as $action ) {
 			$class_name = Module::$action_types[ $action ];
 
@@ -361,7 +405,7 @@ class Ajax_Handler {
 	 * @access public
 	 */
 	public function send_response() {
-		if ( ! current_user_can( 'administrator' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			unset( $this->response['admin_errors'] );
 		}
 
@@ -440,7 +484,7 @@ class Ajax_Handler {
 				}
 				
 				$file_extension = $ext;
-				$filename       = wp_unique_filename( $uploads_dir, wp_hash( $file['name'] . time() ) . '.' . $file_extension );
+				$filename       = wp_unique_filename( $uploads_dir, wp_hash( $this->get_upload_name_seed( $file['name'] ) ) . '.' . $file_extension );
 				$filename       = sanitize_file_name( $filename );
 				$new_file       = trailingslashit( $uploads_dir ) . $filename;
 				// --- END SECURITY PATCH ---
@@ -477,6 +521,23 @@ class Ajax_Handler {
 		}
 
 		return $this;
+	}
+
+	/**
+	 * Text hashed into an upload's file name. Forms with Create Post or a Calculated field add
+	 * a random part, so parallel requests never share a file; other forms keep the old name.
+	 *
+	 * @param string $name Original file name.
+	 * @return string
+	 */
+	private function get_upload_name_seed( $name ) {
+		$seed = $name . time();
+
+		if ( Submission_Guard::applies( $this->form['settings'] ) ) {
+			$seed .= wp_generate_password( 20, false );
+		}
+
+		return $seed;
 	}
 
 	/**

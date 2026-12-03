@@ -332,7 +332,11 @@ class Module extends Module_Base {
 		}
 
 		foreach ( $templates as $id ) {
-			$this->get_all_fragments( $id, $all_fragments );
+			if ( ! \JupiterX_Core\Raven\Utils::can_render_post( $id ) ) {
+				continue;
+			}
+
+			$this->get_all_fragments( absint( $id ), $all_fragments );
 		}
 
 		wp_send_json( [ 'fragments' => $all_fragments ] );

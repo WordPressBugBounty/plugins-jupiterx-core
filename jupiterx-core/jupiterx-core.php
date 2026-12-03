@@ -4,7 +4,7 @@
  * Plugin Name: Jupiter X Core
  * Plugin URI: https://jupiterx.com
  * Description: Adds core functionality to the Jupiter X theme.
- * Version: 4.62.0
+ * Version: 4.65.0
  * Author: Artbees
  * Author URI: https://artbees.net
  * Text Domain: jupiterx-core
@@ -250,6 +250,8 @@ if (! class_exists('JupiterX_Core')) {
 				'post-type/custom-icons',
 				'icons',
 				'custom-fields/title-bar',
+				'seo/class-seo',
+				'custom-fields/acf-field-types/load',
 				'updater/functions',
 				'widget-area/functions',
 				'templates/class',
@@ -258,6 +260,7 @@ if (! class_exists('JupiterX_Core')) {
 				'woocommerce/product-gallery-video',
 				'utilities/load',
 				'condition/class-condition-manager',
+				'compatibility/wp-rocket',
 			]);
 
 			if (! $this->check_default_settings()) {

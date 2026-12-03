@@ -387,6 +387,21 @@ class Testimonial_Carousel extends Base {
 		);
 
 		$this->add_control(
+			'keep_template_styles',
+			[
+				'label' => esc_html__( 'Keep Template Styles', 'jupiterx-core' ),
+				'type' => 'switcher',
+				'separator' => 'after',
+				'description' => esc_html__( 'Slides with Saved Template content keep the template\'s own text styles and spacing.', 'jupiterx-core' ),
+				'selectors' => [
+					'{{WRAPPER}} .raven-testimonial .raven-testimonial__text.raven-testimonial-content-template' => 'color: inherit; font-size: inherit; font-style: inherit; font-weight: inherit; line-height: inherit;',
+					// Only a footer with no image and no name, so it adds no empty space.
+					'{{WRAPPER}} .raven-testimonial .raven-testimonial__footer.raven-testimonial-content-template-footer:not(:has(*))' => 'margin: 0; padding: 0;',
+				],
+			]
+		);
+
+		$this->add_control(
 			'content_color',
 			[
 				'label' => esc_html__( 'Text Color', 'jupiterx-core' ),
@@ -1020,6 +1035,10 @@ class Testimonial_Carousel extends Base {
 		}
 
 		$id = (int) $slide['template_id'];
+
+		if ( ! RavenUtils::can_render_post( $id ) ) {
+			return '';
+		}
 
 		return Plugin::$instance->frontend->get_builder_content_for_display( $id, true );
 	}

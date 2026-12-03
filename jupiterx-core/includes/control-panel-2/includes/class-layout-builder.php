@@ -155,7 +155,30 @@ class JupiterX_Core_Control_Panel_Layout_Builder
 			wp_send_json_error('You do not have access to this section.', 'jupiterx-core');
 		}
 
-		$action = filter_var($_REQUEST['sub_action'], FILTER_SANITIZE_FULL_SPECIAL_CHARS); // phpcs:ignore
+		$action = isset($_REQUEST['sub_action']) ? filter_var($_REQUEST['sub_action'], FILTER_SANITIZE_FULL_SPECIAL_CHARS) : ''; // phpcs:ignore
+
+		// Only sub actions sent by the control panel and the Elementor editor conditions UI.
+		$allowed_actions = [
+			'get_posts',
+			'create_post',
+			'rename_post',
+			'remove_post',
+			'delete_post_permanently',
+			'restore_post',
+			'export',
+			'import',
+			'active_elementor_import_security',
+			'get_default_options',
+			'check_templates_meta_conditions',
+			'change_post_template_part',
+			'remove_templates_meta_conditions',
+			'get_saved_library_templates',
+			'get_saved_library_create_url',
+		];
+
+		if (! in_array($action, $allowed_actions, true)) {
+			wp_send_json_error(__('Invalid action.', 'jupiterx-core'));
+		}
 
 		call_user_func([$this, $action]);
 	}

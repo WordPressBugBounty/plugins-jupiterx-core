@@ -84,11 +84,11 @@ class Module extends BaseModule {
 	 * @return mixed Content.
 	 */
 	public function register_shortcode( $atts ) {
-		if ( empty( $atts['id'] ) ) {
+		if ( empty( $atts['id'] ) || ! \JupiterX_Core\Raven\Utils::can_render_post( $atts['id'] ) ) {
 			return;
 		}
 
-		$content = \Elementor\Plugin::instance()->frontend->get_builder_content_for_display( $atts['id'] );
+		$content = \Elementor\Plugin::instance()->frontend->get_builder_content_for_display( absint( $atts['id'] ) );
 
 		return $content;
 	}

@@ -255,13 +255,17 @@ class Module extends Module_Base {
 			$settings = self::get_current_settings();
 
 			// Fallback: if still no settings and we have post/model IDs, fetch them
-			if ( empty( $settings ) && self::$post_id && self::$model_id ) {
-				$widget_data     = Elementor::$instance->documents->get( self::$post_id )->get_elements_data();
-				$widget          = Utils::find_element_recursive( $widget_data, self::$model_id );
-				$widget_instance = Elementor::$instance->elements_manager->create_element_instance( $widget );
-				$settings        = $widget_instance->get_settings_for_display();
+			$document = ( empty( $settings ) && self::$post_id && self::$model_id && Utils::can_render_post( self::$post_id ) ) ? Elementor::$instance->documents->get( absint( self::$post_id ) ) : null;
 
-				self::add_custom_ordering_count( $settings );
+			if ( ! empty( $document ) ) {
+				$widget          = Utils::find_element_recursive( $document->get_elements_data(), self::$model_id );
+				$widget_instance = empty( $widget ) ? null : Elementor::$instance->elements_manager->create_element_instance( $widget );
+
+				if ( ! empty( $widget_instance ) ) {
+					$settings = $widget_instance->get_settings_for_display();
+
+					self::add_custom_ordering_count( $settings );
+				}
 			}
 		}
 
@@ -517,9 +521,19 @@ class Module extends Module_Base {
 		}
 
 		// Widget.
-		$widget_data     = Elementor::$instance->documents->get( $post_id )->get_elements_data();
-		$widget          = Utils::find_element_recursive( $widget_data, $model_id );
-		$widget_instance = Elementor::$instance->elements_manager->create_element_instance( $widget );
+		$document = Utils::can_render_post( $post_id ) ? Elementor::$instance->documents->get( absint( $post_id ) ) : null;
+
+		if ( empty( $document ) ) {
+			wp_send_json_error();
+		}
+
+		$widget          = Utils::find_element_recursive( $document->get_elements_data(), $model_id );
+		$widget_instance = empty( $widget ) ? null : Elementor::$instance->elements_manager->create_element_instance( $widget );
+
+		if ( empty( $widget_instance ) ) {
+			wp_send_json_error();
+		}
+
 		$widget_settings = $widget_instance->get_settings_for_display();
 
 		$widget_settings['page']          = $paged;

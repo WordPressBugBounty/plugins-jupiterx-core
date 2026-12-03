@@ -183,9 +183,9 @@ class Walker {
 				}
 
 				$template_id   = 'section' === $content_type ? $subitem_data['section_template'] : $subitem_data['widget_template'];
-				$translated_id = apply_filters( 'wpml_object_id', $template_id, 'post', true );
+				$translated_id = absint( apply_filters( 'wpml_object_id', $template_id, 'post', true ) );
 
-				if ( empty( $translated_id ) ) {
+				if ( empty( $translated_id ) || ! \JupiterX_Core\Raven\Utils::can_render_post( $translated_id ) ) {
 					continue;
 				}
 

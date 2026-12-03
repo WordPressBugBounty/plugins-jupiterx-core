@@ -47,12 +47,12 @@ class Render_Helper {
 		<div class="raven-pricing-table__header">
 		<?php if ( ! empty( $settings['heading'] ) ) : ?>
 			<?php echo '<' . $heading_tag . ' ' . $heading_attr . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-			<?php $this->widget->print_unescaped_setting( 'heading' ); ?>
+			<?php echo wp_kses_post( $settings['heading'] ); ?>
 			</<?php Utils::print_validated_html_tag( $heading_tag ); ?>>
 		<?php endif; ?>
 		<?php if ( ! empty( $settings['sub_heading'] ) ) : ?>
 			<span <?php $this->widget->print_render_attribute_string( 'sub_heading' ); ?>>
-				<?php $this->widget->print_unescaped_setting( 'sub_heading' ); ?>
+				<?php echo wp_kses_post( $settings['sub_heading'] ); ?>
 			</span>
 		<?php endif; ?>
 		</div>
@@ -69,7 +69,9 @@ class Render_Helper {
 	public function show_price( $settings ) {
 		$currency_format = empty( $settings['currency_format'] ) ? '.' : $settings['currency_format'];
 		$currency_symbol = empty( $settings['currency_symbol'] ) ? '$' : $settings['currency_symbol'];
-		$price           = explode( $currency_format, $settings['price'] );
+		$price           = (string) $settings['price'];
+		// A formatted price (e.g. <del>) is printed whole; splitting it on the separator would break its tags.
+		$price           = false !== strpos( $price, '<' ) ? [ $price ] : explode( $currency_format, $price );
 		$intpart         = $price[0] ?? '';
 		$fraction        = 2 === count( $price ) ? $price[1] : '';
 		$symbol          = 'custom' !== $currency_symbol ? $this->get_currency_symbol( $currency_symbol ) : $settings['currency_symbol_custom'];
@@ -139,7 +141,7 @@ class Render_Helper {
 		<div class="raven-pricing-table__original-price raven-typo-excluded">
 			<?php
 			$this->render_currency_symbol( $symbol, 'before' );
-			$this->widget->print_unescaped_setting( 'original_price' );
+			echo wp_kses_post( $settings['original_price'] );
 			$this->render_currency_symbol( $symbol, 'after' );
 			?>
 		</div>
@@ -174,7 +176,7 @@ class Render_Helper {
 		if ( $intpart || 0 <= $intpart ) :
 			?>
 			<span class="raven-pricing-table__integer-part">
-				<?php echo esc_html( $intpart ); ?>
+				<?php echo wp_kses_post( $intpart ); ?>
 			</span>
 			<?php
 		endif;
@@ -226,7 +228,7 @@ class Render_Helper {
 
 			<?php if ( ! empty( $settings['footer_additional_info'] ) ) : ?>
 				<div <?php $this->widget->print_render_attribute_string( 'footer_additional_info' ); ?>>
-					<?php $this->widget->print_unescaped_setting( 'footer_additional_info' ); ?>
+					<?php echo wp_kses_post( $settings['footer_additional_info'] ); ?>
 				</div>
 			<?php endif; ?>
 		</div>
@@ -256,7 +258,7 @@ class Render_Helper {
 		?>
 		<div <?php $this->widget->print_render_attribute_string( 'ribbon-wrapper' ); ?>>
 			<div <?php $this->widget->print_render_attribute_string( 'ribbon_title' ); ?>>
-				<?php $this->widget->print_unescaped_setting( 'ribbon_title' ); ?>
+				<?php echo wp_kses_post( $settings['ribbon_title'] ); ?>
 			</div>
 		</div>
 		<?php

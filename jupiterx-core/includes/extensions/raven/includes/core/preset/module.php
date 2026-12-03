@@ -89,13 +89,21 @@ class Module {
 	 * @return void
 	 */
 	public function get_element_presets() {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_send_json_error( 'You do not have access to this section.' );
+		}
+
 		// phpcs:ignore WordPress.Security
 		if ( empty( $_POST['raven_element'] ) ) {
 			wp_send_json_error( 'raven_element field is missing' );
 		}
 
 		// phpcs:ignore WordPress.Security
-		$raven_element = sanitize_text_field( wp_unslash( $_POST['raven_element'] ) );
+		$raven_element = sanitize_key( wp_unslash( $_POST['raven_element'] ) );
+
+		if ( empty( $raven_element ) ) {
+			wp_send_json_error( 'raven_element field is missing' );
+		}
 		$url           = 'https://jupiterx.artbees.net/library/wp-json/jupiterx/v1/presets/' . $raven_element;
 		$presets       = get_transient( 'raven_preset_' . $raven_element );
 

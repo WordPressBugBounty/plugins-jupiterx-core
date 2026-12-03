@@ -33,7 +33,7 @@ class Form extends Base_Widget {
 	}
 
 	public function get_style_depends() {
-		return [
+		$styles = [
 			'e-animation-grow',
 			'e-animation-shrink',
 			'e-animation-pulse',
@@ -42,6 +42,38 @@ class Form extends Base_Widget {
 			'e-animation-wobble-skew',
 			'e-animation-buzz-out',
 		];
+
+		return Utils::add_hover_animation_style( $styles, $this, 'hover_effect' );
+	}
+
+	/**
+	 * The Calculated field's script (live totals, number field checks), only for forms with a
+	 * Calculated field or the Create Post action (always in the editor, where they can be added
+	 * later).
+	 *
+	 * @return array
+	 */
+	public function get_script_depends() {
+		$depends = parent::get_script_depends();
+
+		if ( Elementor::$instance->preview->is_preview_mode() || $this->has_guarded_fields() ) {
+			$depends[] = \JupiterX_Core\Raven\Modules\Forms\Fields\Calculated::SCRIPT_HANDLE;
+		}
+
+		return $depends;
+	}
+
+	/**
+	 * @return bool
+	 */
+	private function has_guarded_fields() {
+		// Widget type instances (no element data, no ID) are asked for their scripts too.
+		if ( ! $this->get_id() ) {
+			return false;
+		}
+
+		// Forms with Create Post or a Calculated field: live totals and number field checks.
+		return \JupiterX_Core\Raven\Modules\Forms\Classes\Submission_Guard::applies_to_widget( $this );
 	}
 
 	protected function register_controls() {
@@ -60,6 +92,7 @@ class Form extends Base_Widget {
 		$this->register_section_select();
 		$this->register_section_checkbox();
 		$this->register_section_radio();
+		$this->register_section_option_cards();
 		$this->register_section_button();
 		$this->register_message_style();
 		$this->register_section_steps_indicator();
@@ -185,6 +218,33 @@ class Form extends Base_Widget {
 		);
 
 		$repeater->add_control(
+			'option_layout',
+			[
+				'name' => 'option_layout',
+				'label' => esc_html__( 'Layout', 'jupiterx-core' ),
+				'type' => 'select',
+				'options' => [
+					'' => esc_html__( 'List', 'jupiterx-core' ),
+					'cards' => esc_html__( 'Cards', 'jupiterx-core' ),
+				],
+				'default' => '',
+				'description' => esc_html__( 'Cards: each option can add a description and an icon after its value, as Label|value|Description|icon, e.g. Website|website|Pages and online store|fas fa-desktop. The icon is a Font Awesome class or an emoji. Style them in Style > Option Cards.', 'jupiterx-core' ),
+				'conditions' => [
+					'terms' => [
+						[
+							'name' => 'type',
+							'operator' => 'in',
+							'value' => [
+								'checkbox',
+								'radio',
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$repeater->add_control(
 			'inline_list',
 			[
 				'name' => 'inline_list',
@@ -201,6 +261,11 @@ class Form extends Base_Widget {
 								'checkbox',
 								'radio',
 							],
+						],
+						[
+							'name' => 'option_layout',
+							'operator' => '!==',
+							'value' => 'cards',
 						],
 					],
 				],
@@ -1890,6 +1955,315 @@ class Form extends Base_Widget {
 		$this->end_controls_section();
 	}
 
+	/**
+	 * Style of checkbox and radio fields that use the Cards layout.
+	 *
+	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+	 */
+	public function register_section_option_cards() {
+		$card    = '{{WRAPPER}} .raven-field-cards .raven-field-option > .raven-field + .raven-field-label.raven-field-card';
+		$hover   = '{{WRAPPER}} .raven-field-cards .raven-field-option > .raven-field + .raven-field-label.raven-field-card:hover';
+		$checked = '{{WRAPPER}} .raven-field-cards .raven-field-option > .raven-field:checked + .raven-field-label.raven-field-card';
+
+		$this->start_controls_section(
+			'section_style_option_cards',
+			[
+				'label' => esc_html__( 'Option Cards', 'jupiterx-core' ),
+				'tab' => 'style',
+			]
+		);
+
+		$this->add_control(
+			'option_cards_note',
+			[
+				'type' => 'raw_html',
+				'raw' => esc_html__( 'For checkbox and radio fields with Layout set to Cards.', 'jupiterx-core' ),
+				'content_classes' => 'elementor-descriptor',
+			]
+		);
+
+		$this->add_responsive_control(
+			'option_cards_columns',
+			[
+				'label' => esc_html__( 'Columns', 'jupiterx-core' ),
+				'type' => 'select',
+				'options' => [
+					'' => esc_html__( 'Default', 'jupiterx-core' ),
+					'1' => '1',
+					'2' => '2',
+					'3' => '3',
+					'4' => '4',
+					'5' => '5',
+					'6' => '6',
+				],
+				// Written at the site's own breakpoints. Phones get one column unless Mobile is set; see
+				// Option_Cards::add_mobile_column_default().
+				'selectors' => [
+					'{{WRAPPER}} .raven-form .raven-field-subgroup.raven-field-cards' => 'grid-template-columns: repeat({{VALUE}}, minmax(0, 1fr));',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'option_cards_column_gap',
+			[
+				'label' => esc_html__( 'Columns Gap', 'jupiterx-core' ),
+				'type' => 'slider',
+				'size_units' => [ 'px', 'em' ],
+				'range' => [
+					'px' => [
+						'max' => 60,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .raven-field-subgroup.raven-field-cards' => 'column-gap: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'option_cards_row_gap',
+			[
+				'label' => esc_html__( 'Rows Gap', 'jupiterx-core' ),
+				'type' => 'slider',
+				'size_units' => [ 'px', 'em' ],
+				'range' => [
+					'px' => [
+						'max' => 60,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .raven-field-subgroup.raven-field-cards' => 'row-gap: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'option_cards_padding',
+			[
+				'label' => esc_html__( 'Padding', 'jupiterx-core' ),
+				'type' => 'dimensions',
+				'size_units' => [ 'px', 'em' ],
+				'selectors' => [
+					$card => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			'border',
+			[
+				'name' => 'option_cards_border',
+				'selector' => $card,
+			]
+		);
+
+		$this->add_responsive_control(
+			'option_cards_border_radius',
+			[
+				'label' => esc_html__( 'Border Radius', 'jupiterx-core' ),
+				'type' => 'dimensions',
+				'size_units' => [ 'px', '%', 'em' ],
+				'selectors' => [
+					$card => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			'typography',
+			[
+				'name' => 'option_cards_title_typography',
+				'label' => esc_html__( 'Title Typography', 'jupiterx-core' ),
+				'selector' => '{{WRAPPER}} .raven-field-cards .raven-field-card-title',
+			]
+		);
+
+		$this->add_group_control(
+			'typography',
+			[
+				'name' => 'option_cards_description_typography',
+				'label' => esc_html__( 'Description Typography', 'jupiterx-core' ),
+				'selector' => '{{WRAPPER}} .raven-field-cards .raven-field-card-description',
+			]
+		);
+
+		$this->add_responsive_control(
+			'option_cards_icon_size',
+			[
+				'label' => esc_html__( 'Icon Size', 'jupiterx-core' ),
+				'type' => 'slider',
+				'size_units' => [ 'px', 'em' ],
+				'range' => [
+					'px' => [
+						'min' => 8,
+						'max' => 80,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .raven-field-cards .raven-field-card-icon' => 'font-size: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'option_cards_indicator_position',
+			[
+				'label' => esc_html__( 'Box / Dot', 'jupiterx-core' ),
+				'type' => 'select',
+				'options' => [
+					'' => esc_html__( 'Start', 'jupiterx-core' ),
+					'end' => esc_html__( 'End', 'jupiterx-core' ),
+					'corner' => esc_html__( 'Top Corner', 'jupiterx-core' ),
+					'hidden' => esc_html__( 'Hidden', 'jupiterx-core' ),
+				],
+				'prefix_class' => 'raven-form-cards-indicator-',
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_responsive_control(
+			'option_cards_indicator_size',
+			[
+				'label' => esc_html__( 'Box / Dot Size', 'jupiterx-core' ),
+				'type' => 'slider',
+				'range' => [
+					'px' => [
+						'min' => 10,
+						'max' => 40,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .raven-field-cards .raven-field-card-indicator' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
+				],
+				'condition' => [
+					'option_cards_indicator_position!' => 'hidden',
+				],
+			]
+		);
+
+		$this->start_controls_tabs( 'option_cards_tabs' );
+
+		foreach ( [ 'normal', 'hover', 'checked' ] as $state ) {
+			$selectors = [
+				'normal' => $card,
+				'hover' => $hover,
+				'checked' => $checked,
+			];
+			$labels    = [
+				'normal' => esc_html__( 'Normal', 'jupiterx-core' ),
+				'hover' => esc_html__( 'Hover', 'jupiterx-core' ),
+				'checked' => esc_html__( 'Checked', 'jupiterx-core' ),
+			];
+			$selector  = $selectors[ $state ];
+
+			$this->start_controls_tab(
+				'option_cards_tab_' . $state,
+				[
+					'label' => $labels[ $state ],
+				]
+			);
+
+			$this->add_control(
+				'option_cards_background_' . $state,
+				[
+					'label' => esc_html__( 'Background Color', 'jupiterx-core' ),
+					'type' => 'color',
+					'selectors' => [
+						$selector => 'background-color: {{VALUE}};',
+					],
+				]
+			);
+
+			if ( 'normal' !== $state ) {
+				$this->add_control(
+					'option_cards_border_color_' . $state,
+					[
+						'label' => esc_html__( 'Border Color', 'jupiterx-core' ),
+						'type' => 'color',
+						'selectors' => [
+							$selector => 'border-color: {{VALUE}};',
+						],
+					]
+				);
+			}
+
+			$this->add_control(
+				'option_cards_text_color_' . $state,
+				[
+					'label' => esc_html__( 'Text Color', 'jupiterx-core' ),
+					'type' => 'color',
+					'selectors' => [
+						$selector => 'color: {{VALUE}};',
+					],
+				]
+			);
+
+			$this->add_control(
+				'option_cards_description_color_' . $state,
+				[
+					'label' => esc_html__( 'Description Color', 'jupiterx-core' ),
+					'type' => 'color',
+					'selectors' => [
+						$selector . ' .raven-field-card-description' => 'color: {{VALUE}}; opacity: 1;',
+					],
+				]
+			);
+
+			$this->add_control(
+				'option_cards_icon_color_' . $state,
+				[
+					'label' => esc_html__( 'Icon Color', 'jupiterx-core' ),
+					'type' => 'color',
+					'selectors' => [
+						$selector . ' .raven-field-card-icon' => 'color: {{VALUE}};',
+					],
+				]
+			);
+
+			$this->add_control(
+				'option_cards_indicator_color_' . $state,
+				[
+					'label' => 'checked' === $state ? esc_html__( 'Box / Dot Fill', 'jupiterx-core' ) : esc_html__( 'Box / Dot Border', 'jupiterx-core' ),
+					'type' => 'color',
+					'selectors' => [
+						$selector . ' .raven-field-card-indicator' => 'checked' === $state ? 'border-color: {{VALUE}}; --raven-field-card-indicator-fill: {{VALUE}};' : 'border-color: {{VALUE}};',
+					],
+					'condition' => [
+						'option_cards_indicator_position!' => 'hidden',
+					],
+				]
+			);
+
+			$this->add_group_control(
+				'box-shadow',
+				[
+					'name' => 'option_cards_box_shadow_' . $state,
+					'selector' => $selector,
+				]
+			);
+
+			$this->end_controls_tab();
+		}
+
+		$this->end_controls_tabs();
+
+		$this->add_control(
+			'option_cards_focus_color',
+			[
+				'label' => esc_html__( 'Focus Ring Color', 'jupiterx-core' ),
+				'type' => 'color',
+				'separator' => 'before',
+				'description' => esc_html__( 'Shown around a card when it is reached with the keyboard.', 'jupiterx-core' ),
+				'selectors' => [
+					'{{WRAPPER}} .raven-field-cards .raven-field-option > .raven-field:focus-visible + .raven-field-label.raven-field-card' => 'outline-color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+	}
+
 	/** * @SuppressWarnings(PHPMD) */
 	public function register_section_button() {
 		$this->start_controls_section(
@@ -2956,6 +3330,8 @@ class Form extends Base_Widget {
 			<input type="hidden" name="post_id" value="<?php echo esc_attr( Utils::get_current_post_id() ); ?>" />
 			<input type="hidden" name="form_id" value="<?php echo esc_attr( $this->get_id() ); ?>" />
 			<?php
+			// Forms with Create Post or a Calculated field: honeypot and signature inputs.
+			\JupiterX_Core\Raven\Modules\Forms\Classes\Submission_Guard::render_inputs( $this, $settings );
 
 			// Steps disabled scenario (seperated for backward compatibilty).
 			if ( ! $is_step ) {
@@ -3530,7 +3906,7 @@ class Form extends Base_Widget {
 		}
 
 		// 3: Otherwise, when the user has used upload svg option.
-		return '<object type="image/svg+xml" data="' . esc_attr( $icon_svg_url ) . '"></object>';
+		return '<object type="image/svg+xml" data="' . esc_url( $icon_svg_url ) . '"></object>';
 	}
 
 	/**

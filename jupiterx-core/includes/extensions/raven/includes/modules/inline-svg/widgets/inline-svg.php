@@ -262,25 +262,22 @@ class Inline_Svg extends Base_Widget {
 			}
 		}
 
-		// Security check: Validate URL and file extension
-		if ( ! filter_var( $svg['url'], FILTER_VALIDATE_URL ) || pathinfo( $svg['url'], PATHINFO_EXTENSION ) !== 'svg' ) {
-			return;
-		}
-
-		// Security check: Get file content safely
-		$response = wp_remote_get( $svg['url'] );
-		if ( is_wp_error( $response ) ) {
-			return;
-		}
-
-		$svg_content = wp_remote_retrieve_body( $response );
+		$svg_content = $this->get_svg_content( $svg );
 
 		if ( ! $svg_content ) {
 			return;
 		}
 
-		// Sanitize SVG content
-		$svg_content = jupiterx_svg_sanitizer( $svg_content );
+		// Sanitize SVG content. A file that can't be parsed renders nothing.
+		try {
+			$svg_content = jupiterx_svg_sanitizer( $svg_content );
+		} catch ( \Throwable $e ) {
+			return;
+		}
+
+		if ( empty( $svg_content ) || ! is_string( $svg_content ) ) {
+			return;
+		}
 
 		$classes = [ 'svg-wrapper' ];
 
@@ -327,6 +324,67 @@ class Inline_Svg extends Base_Widget {
 	}
 
 	/**
+	 * Raw SVG markup: read from disk for media library files, otherwise
+	 * downloaded. Empty when it can't be read or isn't an SVG.
+	 *
+	 * Reading attachments from disk avoids an HTTP request back to the site,
+	 * which fails behind HTTP authentication or when loopback requests are blocked.
+	 *
+	 * @param array $svg SVG control value (id, url).
+	 * @return string
+	 * @since 4.63.1
+	 */
+	private function get_svg_content( $svg ) {
+		if ( ! empty( $svg['id'] ) ) {
+			$file = get_attached_file( $svg['id'] );
+
+			if ( $file && 'svg' === strtolower( pathinfo( $file, PATHINFO_EXTENSION ) ) && is_readable( $file ) ) {
+				$content = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+
+				if ( $content && $this->is_svg( $content ) ) {
+					return $content;
+				}
+			}
+		}
+
+		// Security check: Validate URL and file extension
+		if ( ! filter_var( $svg['url'], FILTER_VALIDATE_URL ) || pathinfo( (string) wp_parse_url( $svg['url'], PHP_URL_PATH ), PATHINFO_EXTENSION ) !== 'svg' ) {
+			return '';
+		}
+
+		// Security check: Get file content safely (blocks internal hosts, also on redirects).
+		$response = wp_safe_remote_get( $svg['url'], [
+			'timeout' => 5,
+		] );
+
+		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+			return '';
+		}
+
+		$content = wp_remote_retrieve_body( $response );
+
+		return $this->is_svg( $content ) ? $content : '';
+	}
+
+	/**
+	 * Whether the content is SVG markup (not an HTML error or login page): after
+	 * an optional XML declaration, comments and doctype, it starts with <svg>.
+	 *
+	 * @param string $content Content.
+	 * @return boolean
+	 * @since 4.63.1
+	 */
+	private function is_svg( $content ) {
+		if ( ! is_string( $content ) ) {
+			return false;
+		}
+
+		$head = preg_replace( '/^(?:\xEF\xBB\xBF|\s+|<\?xml.*?\?>|<!--.*?-->|<!DOCTYPE[^>\[]*(?:\[.*?\])?\s*>)*/is', '', substr( $content, 0, 65536 ) );
+
+		return is_string( $head ) && 1 === preg_match( '/^<svg[\s>]/i', $head );
+	}
+
+	/**
 	 * Checks if svg tag has a default width attribute.
 	 *
 	 * @param string $svg SVG html.
@@ -338,7 +396,12 @@ class Inline_Svg extends Base_Widget {
 			return $classes;
 		}
 
-		$svg_       = simplexml_load_string( $svg );
+		$svg_ = simplexml_load_string( $svg );
+
+		if ( false === $svg_ ) {
+			return $classes;
+		}
+
 		$attributes = $svg_->attributes();
 
 		if ( empty( (string) $attributes->width ) ) {

@@ -85,7 +85,7 @@ class Fontello extends Base {
 			return false; //Missing name.
 		}
 
-		return $config->name;
+		return wp_basename( (string) $config->name );
 	}
 
 	protected function get_stylesheet() {

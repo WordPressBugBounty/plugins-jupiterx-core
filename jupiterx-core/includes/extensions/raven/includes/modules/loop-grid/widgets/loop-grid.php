@@ -563,13 +563,14 @@ class Loop_Grid extends Base_Widget
 			[
 				'name'      => 'query',
 				'post_type' => $this->get_loop_post_type_options(),
-				'exclude' => [ 'taxonomies' ],
 				'condition' => [
 					'is_archive_template' => '',
 					'loop_source'         => 'posts',
 				],
 			]
 		);
+
+		$this->register_meta_query_controls();
 
 		$this->add_control(
 			'enable_empty_message',
@@ -624,6 +625,201 @@ class Loop_Grid extends Base_Widget
 		);
 
 		$this->end_controls_section();
+	}
+
+	/**
+	 * Custom field (meta) query controls. Empty by default, so existing grids query the same posts.
+	 */
+	protected function register_meta_query_controls()
+	{
+		$repeater = new Repeater();
+
+		$repeater->add_control(
+			'key',
+			[
+				'label'       => esc_html__('Field name', 'jupiterx-core'),
+				'description' => esc_html__('The ACF field name or meta key.', 'jupiterx-core'),
+				'type'        => Controls_Manager::TEXT,
+				'label_block' => true,
+			]
+		);
+
+		$repeater->add_control(
+			'compare',
+			[
+				'label'   => esc_html__('Compare', 'jupiterx-core'),
+				'type'    => Controls_Manager::SELECT,
+				'default' => '=',
+				'options' => [
+					'='          => esc_html__('Is equal to', 'jupiterx-core'),
+					'!='         => esc_html__('Is not equal to', 'jupiterx-core'),
+					'>'          => esc_html__('Greater than', 'jupiterx-core'),
+					'>='         => esc_html__('Greater than or equal', 'jupiterx-core'),
+					'<'          => esc_html__('Less than', 'jupiterx-core'),
+					'<='         => esc_html__('Less than or equal', 'jupiterx-core'),
+					'LIKE'       => esc_html__('Contains', 'jupiterx-core'),
+					'NOT LIKE'   => esc_html__('Does not contain', 'jupiterx-core'),
+					'IN'         => esc_html__('In list', 'jupiterx-core'),
+					'NOT IN'     => esc_html__('Not in list', 'jupiterx-core'),
+					'BETWEEN'    => esc_html__('Between', 'jupiterx-core'),
+					'EXISTS'     => esc_html__('Exists', 'jupiterx-core'),
+					'NOT EXISTS' => esc_html__('Does not exist', 'jupiterx-core'),
+				],
+			]
+		);
+
+		$repeater->add_control(
+			'value',
+			[
+				'label'       => esc_html__('Value', 'jupiterx-core'),
+				'description' => esc_html__('For lists and Between, separate values with commas. Use {today} for the current date (Ymd).', 'jupiterx-core'),
+				'type'        => Controls_Manager::TEXT,
+				'label_block' => true,
+				'condition'   => [
+					'compare!' => ['EXISTS', 'NOT EXISTS'],
+				],
+			]
+		);
+
+		$repeater->add_control(
+			'type',
+			[
+				'label'   => esc_html__('Value type', 'jupiterx-core'),
+				'type'    => Controls_Manager::SELECT,
+				'default' => 'CHAR',
+				'options' => [
+					'CHAR'     => esc_html__('Text', 'jupiterx-core'),
+					'NUMERIC'  => esc_html__('Number', 'jupiterx-core'),
+					'DECIMAL'  => esc_html__('Decimal', 'jupiterx-core'),
+					'DATE'     => esc_html__('Date', 'jupiterx-core'),
+					'DATETIME' => esc_html__('Date and time', 'jupiterx-core'),
+					'TIME'     => esc_html__('Time', 'jupiterx-core'),
+				],
+			]
+		);
+
+		$this->add_control(
+			'query_meta_query',
+			[
+				'label'         => esc_html__('Custom field query', 'jupiterx-core'),
+				'type'          => Controls_Manager::REPEATER,
+				'fields'        => $repeater->get_controls(),
+				'default'       => [],
+				'title_field'   => '{{{ key }}} {{{ compare }}} {{{ value }}}',
+				'prevent_empty' => false,
+				'separator'     => 'before',
+				'condition'     => [
+					'is_archive_template' => '',
+					'loop_source'         => 'posts',
+				],
+			]
+		);
+
+		$this->add_control(
+			'query_meta_relation',
+			[
+				'label'     => esc_html__('Match', 'jupiterx-core'),
+				'type'      => Controls_Manager::SELECT,
+				'default'   => 'AND',
+				'options'   => [
+					'AND' => esc_html__('All conditions', 'jupiterx-core'),
+					'OR'  => esc_html__('Any condition', 'jupiterx-core'),
+				],
+				'condition' => [
+					'is_archive_template' => '',
+					'loop_source'         => 'posts',
+				],
+			]
+		);
+	}
+
+	/**
+	 * Build a meta_query from the Custom field query repeater.
+	 *
+	 * @param array<string, mixed> $settings Widget settings.
+	 * @return array<int|string, mixed>
+	 */
+	protected function get_meta_query_from_settings(array $settings)
+	{
+		if (empty($settings['query_meta_query']) || ! is_array($settings['query_meta_query'])) {
+			return [];
+		}
+
+		$meta_query = [];
+		$list_compares = ['IN', 'NOT IN', 'BETWEEN'];
+
+		foreach ($settings['query_meta_query'] as $row) {
+			$key = isset($row['key']) ? trim(wp_strip_all_tags($row['key'])) : '';
+
+			if ('' === $key) {
+				continue;
+			}
+
+			$compare = ! empty($row['compare']) ? strtoupper($row['compare']) : '=';
+			$clause  = [
+				'key'     => $key,
+				'compare' => $compare,
+			];
+
+			if (! in_array($compare, ['EXISTS', 'NOT EXISTS'], true)) {
+				$value = isset($row['value']) ? str_replace('{today}', current_time('Ymd'), (string) $row['value']) : '';
+
+				if (in_array($compare, $list_compares, true)) {
+					$value = array_map('trim', explode(',', $value));
+				}
+
+				// Between needs two values: with only one side set, compare against that side.
+				if ('BETWEEN' === $compare) {
+					$clause = $this->get_meta_between_clause($clause, $value);
+
+					if (null === $clause) {
+						continue;
+					}
+
+					$value = $clause['value'];
+				}
+
+				$clause['value'] = $value;
+				$clause['type']  = ! empty($row['type']) ? sanitize_key($row['type']) : 'CHAR';
+				$clause['type']  = strtoupper($clause['type']);
+			}
+
+			$meta_query[] = $clause;
+		}
+
+		if (count($meta_query) > 1) {
+			$meta_query['relation'] = ! empty($settings['query_meta_relation']) && 'OR' === $settings['query_meta_relation'] ? 'OR' : 'AND';
+		}
+
+		return $meta_query;
+	}
+
+	/**
+	 * Between clause of the Custom field query; one empty side becomes >= or <=.
+	 *
+	 * @param array<string, mixed> $clause Clause with key and compare.
+	 * @param string[]             $values Values split on commas.
+	 * @return array<string, mixed>|null Null when both sides are empty.
+	 */
+	protected function get_meta_between_clause(array $clause, array $values)
+	{
+		$from = isset($values[0]) ? $values[0] : '';
+		$to   = isset($values[1]) ? $values[1] : '';
+
+		if ('' === $from && '' === $to) {
+			return null;
+		}
+
+		if ('' === $from || '' === $to) {
+			$clause['compare'] = '' === $from ? '<=' : '>=';
+			$clause['value']   = '' === $from ? $to : $from;
+
+			return $clause;
+		}
+
+		$clause['value'] = [$from, $to];
+
+		return $clause;
 	}
 
 	protected function register_query_advanced_controls()
@@ -1630,6 +1826,12 @@ class Loop_Grid extends Base_Widget
 			$args['tax_query'] = $tax_query;
 		}
 
+		$meta_query = $this->get_meta_query_from_settings($settings);
+
+		if (! empty($meta_query)) {
+			$args['meta_query'] = $meta_query;
+		}
+
 		return $args;
 	}
 
@@ -2341,8 +2543,10 @@ class Loop_Grid extends Base_Widget
 			echo '<article class="' . esc_attr(implode(' ', $item_classes)) . '"' . $style . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			Loop_Grid_Module::enter_embedded_loop_item_render();
 			try {
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				echo $frontend->get_builder_content_for_display($item_template_id, true);
+				if (Utils::can_render_post($item_template_id)) {
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					echo $frontend->get_builder_content_for_display($item_template_id, true);
+				}
 			} finally {
 				Loop_Grid_Module::leave_embedded_loop_item_render();
 			}
@@ -2431,8 +2635,10 @@ class Loop_Grid extends Base_Widget
 
 		Loop_Grid_Module::enter_embedded_loop_item_render();
 		try {
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			echo \Elementor\Plugin::$instance->frontend->get_builder_content_for_display($template_id, true);
+			if (Utils::can_render_post($template_id)) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo \Elementor\Plugin::$instance->frontend->get_builder_content_for_display($template_id, true);
+			}
 		} finally {
 			Loop_Grid_Module::leave_embedded_loop_item_render();
 		}
@@ -2595,6 +2801,14 @@ class Loop_Grid extends Base_Widget
 				'maxPages'    => max(1, $max_pages),
 			];
 
+			/**
+			 * Filters the Load More / Infinite Scroll settings printed for the front end.
+			 *
+			 * @param array $config Pagination settings.
+			 * @param self  $widget Widget instance.
+			 */
+			$config = apply_filters('jupiterx_core_raven_loop_grid_pagination_config', $config, $this);
+
 			if ('load_more' === $type) {
 				echo '<div class="jupiterx-loop-grid__load-more" data-settings="' . esc_attr(wp_json_encode($config)) . '">';
 				echo '<button type="button" class="jupiterx-loop-grid__load-more-button">';
@@ -2610,7 +2824,8 @@ class Loop_Grid extends Base_Widget
 
 		$show_prev = in_array($type, ['prev_next', 'numbers_and_prev_next'], true);
 		$show_nums = in_array($type, ['numbers', 'numbers_and_prev_next'], true);
-		$base      = esc_url_raw(str_replace(PHP_INT_MAX, '%#%', get_pagenum_link(PHP_INT_MAX)));
+		// Unescaped link: an &#038; in the base makes paginate_links() repeat the query args.
+		$base      = esc_url_raw(str_replace(PHP_INT_MAX, '%#%', get_pagenum_link(PHP_INT_MAX, false)));
 		$current   = max(1, get_query_var('paged'), get_query_var('page'));
 		$visible   = ! empty($settings['pagination_pages_visible']) ? absint($settings['pagination_pages_visible']) : 7;
 		$end_size  = $show_nums && $visible > 1 ? 1 : 0;

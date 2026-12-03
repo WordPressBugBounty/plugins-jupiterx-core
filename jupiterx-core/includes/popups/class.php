@@ -515,6 +515,12 @@ final class JupiterX_Popups {
 	 * @return array|\WP_Error
 	 */
 	public function popup_export_data( $popup_id ) {
+		$popup_id = absint( $popup_id );
+
+		if ( self::POST_TYPE !== get_post_type( $popup_id ) || ! current_user_can( 'edit_post', $popup_id ) ) {
+			return new \WP_Error( 'not_allowed', 'You are not allowed to export this template.' );
+		}
+
 		$content    = Plugin::$instance->documents->get( $popup_id )->get_elements_raw_data( null, true );
 		$popup_data = [];
 
@@ -745,7 +751,7 @@ final class JupiterX_Popups {
 			'jupiterx-popups-animation',
 			jupiterx_core()->plugin_url() . 'includes/extensions/raven/assets/lib/animate/animate' . $suffix . '.css',
 			[],
-			JUPITERX_VERSION
+			jupiterx_core()->version()
 		);
 
 		if ( is_singular( self::POST_TYPE ) ) {
@@ -753,7 +759,7 @@ final class JupiterX_Popups {
 				'jupiterx-popups-preview',
 				jupiterx_core()->plugin_url() . 'includes/extensions/raven/assets/css/popup-preview' . $rtl . $suffix . '.css',
 				[],
-				JUPITERX_VERSION
+				jupiterx_core()->version()
 			);
 
 			return;
@@ -763,7 +769,7 @@ final class JupiterX_Popups {
 			'jupiterx-popups-frontend',
 			jupiterx_core()->plugin_url() . 'includes/extensions/raven/assets/css/popup-frontend' . $rtl . $suffix . '.css',
 			[],
-			JUPITERX_VERSION
+			jupiterx_core()->version()
 		);
 
 		if ( empty( $this->get_popups_by_condition() ) ) {

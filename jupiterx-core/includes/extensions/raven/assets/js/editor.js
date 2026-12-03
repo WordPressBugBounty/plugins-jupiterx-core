@@ -493,7 +493,7 @@ const JupiterxConditionManager = function () {
 };
 var _default = exports.default = JupiterxConditionManager();
 
-},{"@wordpress/i18n":90}],2:[function(require,module,exports){
+},{"@wordpress/i18n":91}],2:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -733,7 +733,7 @@ const sellkitPreview = function () {
 };
 var _default = exports.default = sellkitPreview();
 
-},{"@wordpress/i18n":90}],6:[function(require,module,exports){
+},{"@wordpress/i18n":91}],6:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -892,7 +892,7 @@ const Templates = function () {
 };
 var _default = exports.default = Templates();
 
-},{"@wordpress/i18n":90}],7:[function(require,module,exports){
+},{"@wordpress/i18n":91}],7:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -1058,6 +1058,45 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
+// A select whose option labels follow another setting of the same element or
+// repeater item (`context_setting`), using `context_options`. Values don't
+// change, so saved settings keep working. Labels are escaped HTML, printed
+// like Elementor prints select options.
+const Select = elementor.modules.controls.Select;
+const ContextualSelect = Select.extend({
+  onReady() {
+    Select.prototype.onReady.apply(this, arguments);
+    this.updateLabels();
+  },
+  onAfterChange(settings) {
+    Select.prototype.onAfterChange.apply(this, arguments);
+    if (settings && settings.changed && undefined !== settings.changed[this.model.get('context_setting')]) {
+      this.updateLabels();
+    }
+  },
+  updateLabels() {
+    const settings = this.container ? this.container.settings : this.elementSettingsModel,
+      context = settings ? settings.get(this.model.get('context_setting')) : '',
+      labels = Object.assign({}, this.model.get('options'), (this.model.get('context_options') || {})[context]);
+    if (!this.ui.select || !this.ui.select.length) {
+      return;
+    }
+    this.ui.select.find('option').each((index, option) => {
+      if (undefined !== labels[option.value]) {
+        option.innerHTML = labels[option.value];
+      }
+    });
+  }
+});
+var _default = exports.default = ContextualSelect;
+
+},{}],10:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.default = void 0;
 const FileUploader = elementor.modules.controls.BaseMultiple.extend({
   ui() {
     const ui = elementor.modules.controls.BaseMultiple.prototype.ui.apply(this, arguments);
@@ -1174,7 +1213,7 @@ const FileUploader = elementor.modules.controls.BaseMultiple.extend({
 });
 var _default = exports.default = FileUploader;
 
-},{}],10:[function(require,module,exports){
+},{}],11:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -1224,7 +1263,7 @@ const Media = elementor.modules.controls.Media.extend({
 });
 var _default = exports.default = Media;
 
-},{}],11:[function(require,module,exports){
+},{}],12:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -1360,7 +1399,7 @@ const Presets = elementor.modules.controls.BaseData.extend({
 });
 var _default = exports.default = Presets;
 
-},{}],12:[function(require,module,exports){
+},{}],13:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -1516,7 +1555,7 @@ const Query = elementor.modules.controls.Select2.extend({
 });
 var _default = exports.default = Query;
 
-},{}],13:[function(require,module,exports){
+},{}],14:[function(require,module,exports){
 (function ($, window) {
   const RavenEditor = function () {
     const self = this;
@@ -1546,7 +1585,8 @@ var _default = exports.default = Query;
         checkbox: require('./controls/checkbox').default,
         file_uploader: require('./controls/file-uploader').default,
         presets: require('./controls/presets').default,
-        query: require('./controls/query').default
+        query: require('./controls/query').default,
+        contextual_select: require('./controls/contextual-select').default
       };
       for (const control in self.controls) {
         elementor.addControlView(`raven_${control}`, self.controls[control]);
@@ -1769,7 +1809,7 @@ var _default = exports.default = Query;
   window.ravenEditor = new RavenEditor();
 })(jQuery, window);
 
-},{"./components/conditions":1,"./components/custom-css":3,"./components/custom-css-widget":2,"./components/preview-settings":4,"./components/sellkit-preview":5,"./components/templates":6,"./components/woocommerce-settings":7,"./controls/checkbox":8,"./controls/file-uploader":9,"./controls/media":10,"./controls/presets":11,"./controls/query":12,"./global-widget/global-widget":20,"./utils/form/form":36,"./utils/module":41,"./utils/video-playlist/video-playlist":45,"./widgets/advanced-nav-menu":46,"./widgets/categories":47,"./widgets/flip-box":48,"./widgets/form":49,"./widgets/media-gallery":64,"./widgets/my-account":65,"./widgets/posts":66,"./widgets/product-stock-status":67,"./widgets/register":68,"./widgets/shopping-cart":69,"./widgets/site-logo":70,"./widgets/stripe-button":71}],14:[function(require,module,exports){
+},{"./components/conditions":1,"./components/custom-css":3,"./components/custom-css-widget":2,"./components/preview-settings":4,"./components/sellkit-preview":5,"./components/templates":6,"./components/woocommerce-settings":7,"./controls/checkbox":8,"./controls/contextual-select":9,"./controls/file-uploader":10,"./controls/media":11,"./controls/presets":12,"./controls/query":13,"./global-widget/global-widget":21,"./utils/form/form":37,"./utils/module":42,"./utils/video-playlist/video-playlist":46,"./widgets/advanced-nav-menu":47,"./widgets/categories":48,"./widgets/flip-box":49,"./widgets/form":50,"./widgets/media-gallery":65,"./widgets/my-account":66,"./widgets/posts":67,"./widgets/product-stock-status":68,"./widgets/register":69,"./widgets/shopping-cart":70,"./widgets/site-logo":71,"./widgets/stripe-button":72}],15:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -1790,7 +1830,7 @@ class Templates extends window.$e.modules.CommandData {
 exports.Templates = Templates;
 var _default = exports.default = Templates;
 
-},{}],15:[function(require,module,exports){
+},{}],16:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -1862,7 +1902,7 @@ class SaveTemplates extends window.$e.modules.CommandInternalBase {
 exports.SaveTemplates = SaveTemplates;
 var _default = exports.default = SaveTemplates;
 
-},{}],16:[function(require,module,exports){
+},{}],17:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -1883,7 +1923,7 @@ Object.defineProperty(exports, "Unlink", {
 var _link = require("./link");
 var _unlink = require("./unlink");
 
-},{"./link":17,"./unlink":18}],17:[function(require,module,exports){
+},{"./link":18,"./unlink":19}],18:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -1951,7 +1991,7 @@ class Link extends window.$e.modules.editor.document.CommandHistoryBase {
 exports.Link = Link;
 var _default = exports.default = Link;
 
-},{"../../global-widget":20,"@wordpress/i18n":90}],18:[function(require,module,exports){
+},{"../../global-widget":21,"@wordpress/i18n":91}],19:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2010,7 +2050,7 @@ class Unlink extends window.$e.modules.editor.document.CommandHistoryBase {
 exports.Unlink = Unlink;
 var _default = exports.default = Unlink;
 
-},{"../../global-widget":20,"@wordpress/i18n":90}],19:[function(require,module,exports){
+},{"../../global-widget":21,"@wordpress/i18n":91}],20:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2084,7 +2124,7 @@ class Component extends window.$e.modules.ComponentBase {
 exports.Component = Component;
 var _default = exports.default = Component;
 
-},{"./commands/commands-data/templates":14,"./commands/commands-internal/save-templates":15,"./commands/commands/":16,"./hooks/":28}],20:[function(require,module,exports){
+},{"./commands/commands-data/templates":15,"./commands/commands-internal/save-templates":16,"./commands/commands/":17,"./hooks/":29}],21:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2237,7 +2277,7 @@ const GlobalWidget = elementorModules.editor.utils.Module.extend({
 const globalWidgetObject = new GlobalWidget();
 var _default = exports.default = globalWidgetObject;
 
-},{"./component":19,"./views/global-templates-view":30,"./views/panel-page":32,"./widget/model":33,"./widget/view":34,"@wordpress/i18n":90}],21:[function(require,module,exports){
+},{"./component":20,"./views/global-templates-view":31,"./views/panel-page":33,"./widget/model":34,"./widget/view":35,"@wordpress/i18n":91}],22:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2278,7 +2318,7 @@ class BaseGlobalWidgetPrepareUpdate extends window.$e.modules.hookData.After {
 exports.BaseGlobalWidgetPrepareUpdate = BaseGlobalWidgetPrepareUpdate;
 var _default = exports.default = BaseGlobalWidgetPrepareUpdate;
 
-},{}],22:[function(require,module,exports){
+},{}],23:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2331,7 +2371,7 @@ class GlobalWidgetLoadTemplates extends window.$e.modules.hookData.After {
 exports.GlobalWidgetLoadTemplates = GlobalWidgetLoadTemplates;
 var _default = exports.default = GlobalWidgetLoadTemplates;
 
-},{"../../../../global-widget":20}],23:[function(require,module,exports){
+},{"../../../../global-widget":21}],24:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2350,7 +2390,7 @@ class GlobalWidgetPrepareUpdateElementSetSettings extends _baseGlobalWidgetPrepa
 }
 exports.GlobalWidgetPrepareUpdateElementSetSettings = GlobalWidgetPrepareUpdateElementSetSettings;
 
-},{"../../../base-global-widget-prepare-update":21}],24:[function(require,module,exports){
+},{"../../../base-global-widget-prepare-update":22}],25:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2378,7 +2418,7 @@ class GlobalWidgetDoUpdate extends window.$e.modules.hookData.After {
 }
 exports.GlobalWidgetDoUpdate = GlobalWidgetDoUpdate;
 
-},{}],25:[function(require,module,exports){
+},{}],26:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2397,7 +2437,7 @@ class GlobalWidgetPrepareUpdateRepeaterInsert extends _baseGlobalWidgetPrepareUp
 }
 exports.GlobalWidgetPrepareUpdateRepeaterInsert = GlobalWidgetPrepareUpdateRepeaterInsert;
 
-},{"../../../base-global-widget-prepare-update":21}],26:[function(require,module,exports){
+},{"../../../base-global-widget-prepare-update":22}],27:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2416,7 +2456,7 @@ class GlobalWidgetPrepareUpdateRepeaterRemove extends _baseGlobalWidgetPrepareUp
 }
 exports.GlobalWidgetPrepareUpdateRepeaterRemove = GlobalWidgetPrepareUpdateRepeaterRemove;
 
-},{"../../../base-global-widget-prepare-update":21}],27:[function(require,module,exports){
+},{"../../../base-global-widget-prepare-update":22}],28:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2445,7 +2485,7 @@ class GlobalWidgetSaveTemplates extends window.$e.modules.hookData.After {
 }
 exports.GlobalWidgetSaveTemplates = GlobalWidgetSaveTemplates;
 
-},{}],28:[function(require,module,exports){
+},{}],29:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2501,7 +2541,7 @@ var _globalWidgetPrepareUpdateRepeaterInsert = require("./data/document/repeater
 var _globalWidgetPrepareUpdateRepeaterRemove = require("./data/document/repeater/remove/global-widget-prepare-update-repeater-remove");
 var _globalWidgetSaveTemplates = require("./data/document/save/global-widget-save-templates");
 
-},{"./data/document/attach-preview/global-widget-load-templates":22,"./data/document/elements/set-setting/global-widget-prepare-update-element-set-settings":23,"./data/document/history/end-log/global-widget-do-update":24,"./data/document/repeater/insert/global-widget-prepare-update-repeater-insert":25,"./data/document/repeater/remove/global-widget-prepare-update-repeater-remove":26,"./data/document/save/global-widget-save-templates":27,"./ui/elements/set-settings/global-widget-history-update":29}],29:[function(require,module,exports){
+},{"./data/document/attach-preview/global-widget-load-templates":23,"./data/document/elements/set-setting/global-widget-prepare-update-element-set-settings":24,"./data/document/history/end-log/global-widget-do-update":25,"./data/document/repeater/insert/global-widget-prepare-update-repeater-insert":26,"./data/document/repeater/remove/global-widget-prepare-update-repeater-remove":27,"./data/document/save/global-widget-save-templates":28,"./ui/elements/set-settings/global-widget-history-update":30}],30:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2537,7 +2577,7 @@ class GlobalWidgetHistoryUpdate extends window.$e.modules.hookUI.After {
 }
 exports.GlobalWidgetHistoryUpdate = GlobalWidgetHistoryUpdate;
 
-},{}],30:[function(require,module,exports){
+},{}],31:[function(require,module,exports){
 module.exports = elementor.modules.layouts.panel.pages.elements.views.Elements.extend({
   id: 'raven-global-templates',
   getEmptyView() {
@@ -2549,7 +2589,7 @@ module.exports = elementor.modules.layouts.panel.pages.elements.views.Elements.e
   onFilterEmpty() {}
 });
 
-},{"./no-templates":31}],31:[function(require,module,exports){
+},{"./no-templates":32}],32:[function(require,module,exports){
 const GlobalWidgetsView = elementor.modules.layouts.panel.pages.elements.views.Global;
 module.exports = GlobalWidgetsView.extend({
   template: '#tmpl-raven-panel-global-widget-no-templates',
@@ -2557,7 +2597,7 @@ module.exports = GlobalWidgetsView.extend({
   className: 'raven-nerd-box raven-panel-nerd-box raven-responsive-panel-stretch'
 });
 
-},{}],32:[function(require,module,exports){
+},{}],33:[function(require,module,exports){
 "use strict";
 
 var _i18n = require("@wordpress/i18n");
@@ -2619,7 +2659,7 @@ module.exports = window.Marionette.ItemView.extend({
   }
 });
 
-},{"@wordpress/i18n":90}],33:[function(require,module,exports){
+},{"@wordpress/i18n":91}],34:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2653,7 +2693,7 @@ class Model extends elementor.modules.elements.models.Element {
 exports.Model = Model;
 var _default = exports.default = Model;
 
-},{"../global-widget":20}],34:[function(require,module,exports){
+},{"../global-widget":21}],35:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2703,7 +2743,7 @@ class View extends elementor.modules.elements.views.Widget {
 exports.View = View;
 var _default = exports.default = View;
 
-},{}],35:[function(require,module,exports){
+},{}],36:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2723,7 +2763,7 @@ class Component extends window.$e.modules.ComponentBase {
 exports.Component = Component;
 var _default = exports.default = Component;
 
-},{"./hooks/":39}],36:[function(require,module,exports){
+},{"./hooks/":40}],37:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2832,7 +2872,7 @@ const Form = _module.default.extend({
 });
 var _default = exports.default = Form;
 
-},{"../module":41,"./component":35}],37:[function(require,module,exports){
+},{"../module":42,"./component":36}],38:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2877,7 +2917,7 @@ class FormFieldsSanitizeCustomId extends window.$e.modules.hookData.Dependency {
 exports.FormFieldsSanitizeCustomId = FormFieldsSanitizeCustomId;
 var _default = exports.default = FormFieldsSanitizeCustomId;
 
-},{}],38:[function(require,module,exports){
+},{}],39:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2929,7 +2969,7 @@ class FormFieldsSetCustomId extends window.$e.modules.hookData.After {
 exports.FormFieldsSetCustomId = FormFieldsSetCustomId;
 var _default = exports.default = FormFieldsSetCustomId;
 
-},{}],39:[function(require,module,exports){
+},{}],40:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2957,7 +2997,7 @@ var _formFieldsSanitizeCustomId = require("./data/form-fields-sanitize-custom-id
 var _formFieldsSetCustomId = require("./data/form-fields-set-custom-id");
 var _formFieldsUpdateShortcode = require("./ui/form-fields-update-shortcode");
 
-},{"./data/form-fields-sanitize-custom-id":37,"./data/form-fields-set-custom-id":38,"./ui/form-fields-update-shortcode":40}],40:[function(require,module,exports){
+},{"./data/form-fields-sanitize-custom-id":38,"./data/form-fields-set-custom-id":39,"./ui/form-fields-update-shortcode":41}],41:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3018,7 +3058,7 @@ class FormFieldsUpdateShortCode extends window.$e.modules.hookUI.After {
 exports.FormFieldsUpdateShortCode = FormFieldsUpdateShortCode;
 var _default = exports.default = FormFieldsUpdateShortCode;
 
-},{}],41:[function(require,module,exports){
+},{}],42:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3071,7 +3111,7 @@ const Module = elementorModules.editor.utils.Module.extend({
 });
 var _default = exports.default = Module;
 
-},{}],42:[function(require,module,exports){
+},{}],43:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3091,7 +3131,7 @@ class Component extends window.$e.modules.ComponentBase {
 exports.Component = Component;
 var _default = exports.default = Component;
 
-},{"./hooks/":43}],43:[function(require,module,exports){
+},{"./hooks/":44}],44:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3105,7 +3145,7 @@ Object.defineProperty(exports, "ActiveTab", {
 });
 var _activeTab = require("./ui/document/elements/settings/active-tab");
 
-},{"./ui/document/elements/settings/active-tab":44}],44:[function(require,module,exports){
+},{"./ui/document/elements/settings/active-tab":45}],45:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3136,7 +3176,7 @@ class ActiveTab extends window.$e.modules.hookData.After {
 exports.ActiveTab = ActiveTab;
 var _default = exports.default = ActiveTab;
 
-},{}],45:[function(require,module,exports){
+},{}],46:[function(require,module,exports){
 "use strict";
 
 var _module = _interopRequireDefault(require("../module"));
@@ -3177,7 +3217,7 @@ const VideoPlaylist = _module.default.extend({
 });
 new VideoPlaylist();
 
-},{"../module":41,"./component":42}],46:[function(require,module,exports){
+},{"../module":42,"./component":43}],47:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3387,7 +3427,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../utils/module":41,"@wordpress/i18n":90}],47:[function(require,module,exports){
+},{"../utils/module":42,"@wordpress/i18n":91}],48:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3446,7 +3486,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../utils/module":41}],48:[function(require,module,exports){
+},{"../utils/module":42}],49:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3486,7 +3526,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../utils/module":41}],49:[function(require,module,exports){
+},{"../utils/module":42}],50:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3516,7 +3556,7 @@ function _default(panel, model, view) {
   }
 }
 
-},{"./forms/activecampaign":50,"./forms/convertkit":51,"./forms/discord":53,"./forms/drip":54,"./forms/email":55,"./forms/email2":56,"./forms/form-shortcode-live-sync":57,"./forms/getresponse":58,"./forms/hubspot":59,"./forms/mailchimp":60,"./forms/mailerlite":61,"./forms/steps":62,"./forms/tel-field":63}],50:[function(require,module,exports){
+},{"./forms/activecampaign":51,"./forms/convertkit":52,"./forms/discord":54,"./forms/drip":55,"./forms/email":56,"./forms/email2":57,"./forms/form-shortcode-live-sync":58,"./forms/getresponse":59,"./forms/hubspot":60,"./forms/mailchimp":61,"./forms/mailerlite":62,"./forms/steps":63,"./forms/tel-field":64}],51:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3627,7 +3667,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../../utils/form/form":36}],51:[function(require,module,exports){
+},{"../../utils/form/form":37}],52:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3655,7 +3695,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"./crm/crm-base":52}],52:[function(require,module,exports){
+},{"./crm/crm-base":53}],53:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3931,7 +3971,7 @@ var _default = exports.default = _module.default.extend({
   updateAdditionalControls() {}
 });
 
-},{"../../../utils/module":41,"@wordpress/i18n":90}],53:[function(require,module,exports){
+},{"../../../utils/module":42,"@wordpress/i18n":91}],54:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3983,7 +4023,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../../utils/form/form":36}],54:[function(require,module,exports){
+},{"../../utils/form/form":37}],55:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4011,7 +4051,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"./crm/crm-base":52}],55:[function(require,module,exports){
+},{"./crm/crm-base":53}],56:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4050,7 +4090,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../../utils/form/form":36}],56:[function(require,module,exports){
+},{"../../utils/form/form":37}],57:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4089,7 +4129,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../../utils/form/form":36}],57:[function(require,module,exports){
+},{"../../utils/form/form":37}],58:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4138,7 +4178,7 @@ function formShortcodeLiveSync() {
   });
 }
 
-},{}],58:[function(require,module,exports){
+},{}],59:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4166,7 +4206,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"./crm/crm-base":52}],59:[function(require,module,exports){
+},{"./crm/crm-base":53}],60:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4229,7 +4269,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"./../../utils/module":41}],60:[function(require,module,exports){
+},{"./../../utils/module":42}],61:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4379,7 +4419,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../../utils/form/form":36}],61:[function(require,module,exports){
+},{"../../utils/form/form":37}],62:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4399,7 +4439,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"./crm/crm-base":52}],62:[function(require,module,exports){
+},{"./crm/crm-base":53}],63:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4519,7 +4559,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../../utils/form/form":36}],63:[function(require,module,exports){
+},{"../../utils/form/form":37}],64:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4577,7 +4617,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../../utils/form/form":36,"intl-tel-input":93}],64:[function(require,module,exports){
+},{"../../utils/form/form":37,"intl-tel-input":94}],65:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4697,7 +4737,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../utils/module":41}],65:[function(require,module,exports){
+},{"../utils/module":42}],66:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4833,7 +4873,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../utils/module":41}],66:[function(require,module,exports){
+},{"../utils/module":42}],67:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4868,7 +4908,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../utils/module":41}],67:[function(require,module,exports){
+},{"../utils/module":42}],68:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4919,7 +4959,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{}],68:[function(require,module,exports){
+},{}],69:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -5046,7 +5086,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../utils/form/component":35,"../utils/module":41}],69:[function(require,module,exports){
+},{"../utils/form/component":36,"../utils/module":42}],70:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -5083,7 +5123,7 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../utils/module":41}],70:[function(require,module,exports){
+},{"../utils/module":42}],71:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -5210,7 +5250,7 @@ function _default(panel, model) {
   }
 }
 
-},{}],71:[function(require,module,exports){
+},{}],72:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -5266,14 +5306,14 @@ function _default(panel, model, view) {
   });
 }
 
-},{"../utils/module":41}],72:[function(require,module,exports){
+},{"../utils/module":42}],73:[function(require,module,exports){
 function _interopRequireDefault(e) {
   return e && e.__esModule ? e : {
     "default": e
   };
 }
 module.exports = _interopRequireDefault, module.exports.__esModule = true, module.exports["default"] = module.exports;
-},{}],73:[function(require,module,exports){
+},{}],74:[function(require,module,exports){
 'use strict';
 
 function _interopDefault (ex) { return (ex && (typeof ex === 'object') && 'default' in ex) ? ex['default'] : ex; }
@@ -5310,7 +5350,7 @@ function compile( expression ) {
 
 module.exports = compile;
 
-},{"@tannin/evaluate":74,"@tannin/postfix":76}],74:[function(require,module,exports){
+},{"@tannin/evaluate":75,"@tannin/postfix":77}],75:[function(require,module,exports){
 'use strict';
 
 /**
@@ -5426,7 +5466,7 @@ function evaluate( postfix, variables ) {
 
 module.exports = evaluate;
 
-},{}],75:[function(require,module,exports){
+},{}],76:[function(require,module,exports){
 'use strict';
 
 function _interopDefault (ex) { return (ex && (typeof ex === 'object') && 'default' in ex) ? ex['default'] : ex; }
@@ -5452,7 +5492,7 @@ function pluralForms( expression ) {
 
 module.exports = pluralForms;
 
-},{"@tannin/compile":73}],76:[function(require,module,exports){
+},{"@tannin/compile":74}],77:[function(require,module,exports){
 'use strict';
 
 var PRECEDENCE, OPENERS, TERMINATORS, PATTERN;
@@ -5582,7 +5622,7 @@ function postfix( expression ) {
 
 module.exports = postfix;
 
-},{}],77:[function(require,module,exports){
+},{}],78:[function(require,module,exports){
 "use strict";
 
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
@@ -5683,7 +5723,7 @@ function createAddHook(hooks, storeKey) {
 }
 var _default = exports.default = createAddHook;
 
-},{"./validateHookName.js":86,"./validateNamespace.js":87,"@babel/runtime/helpers/interopRequireDefault":72}],78:[function(require,module,exports){
+},{"./validateHookName.js":87,"./validateNamespace.js":88,"@babel/runtime/helpers/interopRequireDefault":73}],79:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -5709,7 +5749,7 @@ function createCurrentHook(hooks, storeKey) {
 }
 var _default = exports.default = createCurrentHook;
 
-},{}],79:[function(require,module,exports){
+},{}],80:[function(require,module,exports){
 "use strict";
 
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
@@ -5752,7 +5792,7 @@ function createDidHook(hooks, storeKey) {
 }
 var _default = exports.default = createDidHook;
 
-},{"./validateHookName.js":86,"@babel/runtime/helpers/interopRequireDefault":72}],80:[function(require,module,exports){
+},{"./validateHookName.js":87,"@babel/runtime/helpers/interopRequireDefault":73}],81:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -5794,7 +5834,7 @@ function createDoingHook(hooks, storeKey) {
 }
 var _default = exports.default = createDoingHook;
 
-},{}],81:[function(require,module,exports){
+},{}],82:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -5835,7 +5875,7 @@ function createHasHook(hooks, storeKey) {
 }
 var _default = exports.default = createHasHook;
 
-},{}],82:[function(require,module,exports){
+},{}],83:[function(require,module,exports){
 "use strict";
 
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
@@ -5902,7 +5942,7 @@ function createHooks() {
 }
 var _default = exports.default = createHooks;
 
-},{"./createAddHook":77,"./createCurrentHook":78,"./createDidHook":79,"./createDoingHook":80,"./createHasHook":81,"./createRemoveHook":83,"./createRunHook":84,"@babel/runtime/helpers/interopRequireDefault":72}],83:[function(require,module,exports){
+},{"./createAddHook":78,"./createCurrentHook":79,"./createDidHook":80,"./createDoingHook":81,"./createHasHook":82,"./createRemoveHook":84,"./createRunHook":85,"@babel/runtime/helpers/interopRequireDefault":73}],84:[function(require,module,exports){
 "use strict";
 
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
@@ -5989,7 +6029,7 @@ function createRemoveHook(hooks, storeKey, removeAll = false) {
 }
 var _default = exports.default = createRemoveHook;
 
-},{"./validateHookName.js":86,"./validateNamespace.js":87,"@babel/runtime/helpers/interopRequireDefault":72}],84:[function(require,module,exports){
+},{"./validateHookName.js":87,"./validateNamespace.js":88,"@babel/runtime/helpers/interopRequireDefault":73}],85:[function(require,module,exports){
 (function (process){(function (){
 "use strict";
 
@@ -6054,7 +6094,7 @@ function createRunHook(hooks, storeKey, returnFirstArg = false) {
 var _default = exports.default = createRunHook;
 
 }).call(this)}).call(this,require('_process'))
-},{"_process":95}],85:[function(require,module,exports){
+},{"_process":96}],86:[function(require,module,exports){
 "use strict";
 
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
@@ -6147,7 +6187,7 @@ exports.removeAction = removeAction;
 exports.addFilter = addFilter;
 exports.addAction = addAction;
 
-},{"./createHooks":82,"@babel/runtime/helpers/interopRequireDefault":72}],86:[function(require,module,exports){
+},{"./createHooks":83,"@babel/runtime/helpers/interopRequireDefault":73}],87:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -6183,7 +6223,7 @@ function validateHookName(hookName) {
 }
 var _default = exports.default = validateHookName;
 
-},{}],87:[function(require,module,exports){
+},{}],88:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -6213,7 +6253,7 @@ function validateNamespace(namespace) {
 }
 var _default = exports.default = validateNamespace;
 
-},{}],88:[function(require,module,exports){
+},{}],89:[function(require,module,exports){
 "use strict";
 
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
@@ -6622,7 +6662,7 @@ const createI18n = (initialData, initialDomain, hooks) => {
 };
 exports.createI18n = createI18n;
 
-},{"@babel/runtime/helpers/interopRequireDefault":72,"tannin":97}],89:[function(require,module,exports){
+},{"@babel/runtime/helpers/interopRequireDefault":73,"tannin":98}],90:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -6774,7 +6814,7 @@ const isRTL = exports.isRTL = i18n.isRTL.bind(i18n);
  */
 const hasTranslation = exports.hasTranslation = i18n.hasTranslation.bind(i18n);
 
-},{"./create-i18n":88,"@wordpress/hooks":85}],90:[function(require,module,exports){
+},{"./create-i18n":89,"@wordpress/hooks":86}],91:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -6906,7 +6946,7 @@ function _interopRequireWildcard(e, r) {
   return n.default = e, t && t.set(e, n), n;
 }
 
-},{"./create-i18n":88,"./default-i18n":89,"./sprintf":91}],91:[function(require,module,exports){
+},{"./create-i18n":89,"./default-i18n":90,"./sprintf":92}],92:[function(require,module,exports){
 "use strict";
 
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
@@ -6951,7 +6991,7 @@ function sprintf(format, ...args) {
   }
 }
 
-},{"@babel/runtime/helpers/interopRequireDefault":72,"memize":94,"sprintf-js":96}],92:[function(require,module,exports){
+},{"@babel/runtime/helpers/interopRequireDefault":73,"memize":95,"sprintf-js":97}],93:[function(require,module,exports){
 /*
  * International Telephone Input v17.0.21
  * https://github.com/jackocnr/intl-tel-input.git
@@ -8305,13 +8345,13 @@ function sprintf(format, ...args) {
         };
     }();
 });
-},{}],93:[function(require,module,exports){
+},{}],94:[function(require,module,exports){
 /**
  * Exposing intl-tel-input as a component
  */
 module.exports = require("./build/js/intlTelInput");
 
-},{"./build/js/intlTelInput":92}],94:[function(require,module,exports){
+},{"./build/js/intlTelInput":93}],95:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -8472,7 +8512,7 @@ function memize(fn, options) {
   return memoized;
 }
 
-},{}],95:[function(require,module,exports){
+},{}],96:[function(require,module,exports){
 // shim for using process in browser
 var process = module.exports = {};
 
@@ -8658,7 +8698,7 @@ process.chdir = function (dir) {
 };
 process.umask = function() { return 0; };
 
-},{}],96:[function(require,module,exports){
+},{}],97:[function(require,module,exports){
 /* global window, exports, define */
 
 !function() {
@@ -8891,7 +8931,7 @@ process.umask = function() { return 0; };
     /* eslint-enable quote-props */
 }(); // eslint-disable-line
 
-},{}],97:[function(require,module,exports){
+},{}],98:[function(require,module,exports){
 'use strict';
 
 function _interopDefault (ex) { return (ex && (typeof ex === 'object') && 'default' in ex) ? ex['default'] : ex; }
@@ -9112,4 +9152,4 @@ Tannin.prototype.dcnpgettext = function( domain, context, singular, plural, n ) 
 
 module.exports = Tannin;
 
-},{"@tannin/plural-forms":75}]},{},[13]);
+},{"@tannin/plural-forms":76}]},{},[14]);

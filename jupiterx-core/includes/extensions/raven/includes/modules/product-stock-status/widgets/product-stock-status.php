@@ -644,7 +644,7 @@ class Product_Stock_Status extends Base_Widget {
 
 		// Editor + "Always": output both badges so each style tab has a live target (visibility handled by `.elementor-editor-active` CSS + prefix class).
 		if ( $this->is_elementor_editor_preview() && 'both' === $visibility ) {
-			$preview_state = isset( $settings['editor_preview_state'] ) ? $settings['editor_preview_state'] : 'in_stock';
+			$preview_state = ( isset( $settings['editor_preview_state'] ) && 'out_of_stock' === $settings['editor_preview_state'] ) ? 'out_of_stock' : 'in_stock';
 			$this->add_render_attribute(
 				'wrapper',
 				[
@@ -701,7 +701,7 @@ class Product_Stock_Status extends Base_Widget {
 		?>
 		<#
 		var mode = settings.visibility_mode || 'both';
-		var preview = settings.editor_preview_state || 'in_stock';
+		var preview = ( 'out_of_stock' === settings.editor_preview_state ) ? 'out_of_stock' : 'in_stock';
 		var defIn = <?php echo wp_json_encode( esc_html__( 'In stock', 'jupiterx-core' ) ); ?>;
 		var defOut = <?php echo wp_json_encode( esc_html__( 'Out of stock', 'jupiterx-core' ) ); ?>;
 		var rootExtraClass = ('both' === mode) ? ' raven-product-stock-status--editor-dual' : '';

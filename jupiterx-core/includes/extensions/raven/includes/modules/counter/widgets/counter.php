@@ -524,7 +524,7 @@ class Counter extends Base_Widget {
 							if ( ( ! item.icon || migrated ) && iconsHTML[ index ] && iconsHTML[ index ].rendered ) { #>
 								{{{ iconsHTML[ index ].value }}}
 							<# } else { #>
-								<i class="{{{ item.icon }}}" aria-hidden="true"></i>
+								<i class="{{ item.icon }}" aria-hidden="true"></i>
 							<# }
 						#>
 					</div>

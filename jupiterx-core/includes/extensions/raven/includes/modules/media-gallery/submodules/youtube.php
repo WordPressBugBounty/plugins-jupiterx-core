@@ -30,7 +30,7 @@ class YouTube extends Base {
 		ob_start();
 		?>
 		<a class="gallery-item"
-			href="<?php echo esc_attr( $data['youtube_poster']['url'] ); ?>"
+			href="<?php echo esc_url( $data['youtube_poster']['url'] ); ?>"
 			data-elementor-open-lightbox="yes"
 			data-elementor-lightbox-slideshow="<?php echo esc_attr( $data['lightbox_id'] ); ?>"
 			data-elementor-lightbox-video="<?php echo esc_attr( esc_url( $url ) ); ?>"

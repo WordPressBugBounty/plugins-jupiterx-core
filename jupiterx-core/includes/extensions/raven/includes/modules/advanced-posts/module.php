@@ -38,12 +38,12 @@ class Module extends Module_Base {
 		$rendered_posts = filter_input( INPUT_POST, 'renderedPosts' );
 
 		if ( $rendered_posts ) {
-			$rendered_posts = json_decode( $rendered_posts, true );
+			$rendered_posts = $this->sanitize_rendered_posts( json_decode( $rendered_posts, true ) );
 		}
 
 		if ( ! empty( $archive_query ) ) {
-			$archive_query          = json_decode( $archive_query, true );
-			$archive_query['paged'] = $paged;
+			$archive_query          = \JupiterX_Core\Raven\Modules\Posts\Module::sanitize_archive_query( json_decode( $archive_query, true ) );
+			$archive_query['paged'] = absint( $paged );
 		}
 
 		if ( empty( $post_id ) ) {
@@ -56,7 +56,13 @@ class Module extends Module_Base {
 
 		$elementor = \Elementor\Plugin::$instance;
 
-		$meta = $elementor->documents->get( $post_id )->get_elements_data();
+		$document = Utils::can_render_post( $post_id ) ? $elementor->documents->get( absint( $post_id ) ) : null;
+
+		if ( empty( $document ) ) {
+			wp_send_json_error();
+		}
+
+		$meta = $document->get_elements_data();
 
 		$posts_data = Utils::find_element_recursive( $meta, $model_id );
 
@@ -109,6 +115,34 @@ class Module extends Module_Base {
 		}
 
 		wp_send_json_success( $queried_posts );
+	}
+
+	/**
+	 * Keep only the expected [ { page, ids[] } ] shape of the rendered posts list.
+	 *
+	 * @param mixed $rendered_posts Decoded rendered posts.
+	 *
+	 * @return array
+	 */
+	private function sanitize_rendered_posts( $rendered_posts ) {
+		if ( ! is_array( $rendered_posts ) ) {
+			return [];
+		}
+
+		$sanitized = [];
+
+		foreach ( $rendered_posts as $item ) {
+			if ( ! is_array( $item ) || ! isset( $item['page'] ) || ! is_scalar( $item['page'] ) ) {
+				continue;
+			}
+
+			$sanitized[] = [
+				'page' => $item['page'],
+				'ids'  => isset( $item['ids'] ) && is_array( $item['ids'] ) ? array_values( array_map( 'absint', $item['ids'] ) ) : [],
+			];
+		}
+
+		return $sanitized;
 	}
 
 	public function fix_query_offset( &$query ) {

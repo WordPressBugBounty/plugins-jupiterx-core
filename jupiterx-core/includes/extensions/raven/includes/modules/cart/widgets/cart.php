@@ -3240,6 +3240,33 @@ class Cart extends Base_Widget {
 		echo ob_get_clean(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
+	/**
+	 * The value of a cart item's variation attribute as shoppers should read it.
+	 *
+	 * The cart stores global attributes as term slugs (`city-sole`); this returns the term
+	 * name (`City sole`) the same way WooCommerce's own cart item data does
+	 * (`wc_get_formatted_cart_item_data()`), and passes custom attribute values through
+	 * the `woocommerce_variation_option_name` filter like WooCommerce.
+	 *
+	 * @since 4.65.0
+	 *
+	 * @param string $attribute Variation key, e.g. `attribute_pa_sole`.
+	 * @param string $value     Stored value, a term slug for global attributes.
+	 * @param array  $cart_item Cart item.
+	 * @return string
+	 */
+	private function get_variation_display_value( $attribute, $value, $cart_item ) {
+		$taxonomy = wc_attribute_taxonomy_name( str_replace( 'attribute_pa_', '', urldecode( $attribute ) ) );
+
+		if ( taxonomy_exists( $taxonomy ) ) {
+			$term = get_term_by( 'slug', $value, $taxonomy );
+
+			return ( ! is_wp_error( $term ) && $term && $term->name ) ? $term->name : $value;
+		}
+
+		return apply_filters( 'woocommerce_variation_option_name', $value, null, $taxonomy, $cart_item['data'] );
+	}
+
 	public function product_item( $item_name, $cart_item, $cart_item_key ) {
 		$product = wc_get_product( $cart_item['product_id'] );
 
@@ -3258,7 +3285,7 @@ class Cart extends Base_Widget {
 				$attribute_name = wc_attribute_label( str_replace( 'attribute_', '', $attribute ), $product );
 
 				// Add variation data to display string.
-				$variation_display .= '<div class="variation-' . esc_attr( $attribute ) . '"><span>' . esc_html( $attribute_name ) . ':</span> ' . wp_kses_post( $value ) . '</div>';
+				$variation_display .= '<div class="variation-' . esc_attr( $attribute ) . '"><span>' . esc_html( $attribute_name ) . ':</span> ' . wp_kses_post( $this->get_variation_display_value( $attribute, $value, $cart_item ) ) . '</div>';
 			}
 
 			// Add variations display after item name.

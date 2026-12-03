@@ -275,9 +275,22 @@ if ( ! class_exists( 'JupiterX_Templates' ) ) :
 		}
 
 		/**
+		 * Stop the request if the current user can not manage options.
+		 *
+		 * @since 4.62.1
+		 */
+		private function check_permission() {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( esc_html__( 'You do not have access to this section', 'jupiterx-core' ) );
+			}
+		}
+
+		/**
 		 * Import template.
 		 */
 		public function import_template() {
+			$this->check_permission();
+
 			$templates_manager = new JupiterX_Control_Panel_Install_Template();
 
 			// Install template function.
@@ -288,6 +301,8 @@ if ( ! class_exists( 'JupiterX_Templates' ) ) :
 		 * Import template content.
 		 */
 		public function import_template_content() {
+			$this->check_permission();
+
 			$templates_manager = new JupiterX_Control_Panel_Install_Template();
 
 			// Import template content.
@@ -298,6 +313,8 @@ if ( ! class_exists( 'JupiterX_Templates' ) ) :
 		 * Get template PSD link.
 		 */
 		public function get_template_psd() {
+			$this->check_permission();
+
 			$api_key = jupiterx_get_option( 'api_key' );
 
 			if ( empty( $api_key ) ) {
@@ -317,6 +334,8 @@ if ( ! class_exists( 'JupiterX_Templates' ) ) :
 		 * Get template SKETCH link.
 		 */
 		public function get_template_sketch() {
+			$this->check_permission();
+
 			$api_key = jupiterx_get_option( 'api_key' );
 
 			if ( empty( $api_key ) ) {
@@ -336,6 +355,8 @@ if ( ! class_exists( 'JupiterX_Templates' ) ) :
 		 * Get templates.
 		 */
 		public function get_templates() {
+			$this->check_permission();
+
 			$filters = filter_input( INPUT_POST, 'filters', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
 
 			if ( ! $filters ) {

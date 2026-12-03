@@ -60,6 +60,6 @@ function jupiterx_wc_track_product_view() {
  * @return void
  */
 function jupiterx_wc_scripts_method() {
-	wp_enqueue_script( 'jupiterx-wc-quickview', jupiterx_core()->plugin_url() . 'includes/woocommerce/wc-quick-view.js', [ 'jquery' ], JUPITERX_VERSION, true );
+	wp_enqueue_script( 'jupiterx-wc-quickview', jupiterx_core()->plugin_url() . 'includes/woocommerce/wc-quick-view.js', [ 'jquery' ], jupiterx_core()->version(), true );
 }
 

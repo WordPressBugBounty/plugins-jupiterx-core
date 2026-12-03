@@ -65,9 +65,15 @@ class Query extends Control_Select2 {
 	 * @return array
 	 */
 	public static function query_autocomplete( $request ) {
-		if ( empty( $request['source'] ) || empty( $request['query'] ) ) {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			return new \WP_Error( 'ControlQueryAutocomplete', 'Access denied' );
+		}
+
+		if ( empty( $request['source'] ) || empty( $request['query'] ) || ! is_array( $request['query'] ) ) {
 			return new \WP_Error( 'ControlQueryAutocomplete', 'Empty or incomplete data' );
 		}
+
+		$request['query'] = self::sanitize_autocomplete_query( $request['source'], $request['query'] );
 
 		add_filter( 'posts_search', [ self::class, 'search_by_title_only' ], 10, 2 );
 
@@ -139,6 +145,120 @@ class Query extends Control_Select2 {
 	}
 
 	/**
+	 * Keep only the query args the editor control legitimately sends.
+	 *
+	 * @since 4.62.1
+	 *
+	 * @param string $source Query source.
+	 * @param array  $query  Query args from the request.
+	 *
+	 * @return array
+	 */
+	private static function sanitize_autocomplete_query( $source, $query ) {
+		$allowed = [ 's', 'include', 'exclude' ];
+
+		if ( in_array( $source, [ self::QUERY_SOURCE_POST, self::QUERY_SOURCE_PAGE ], true ) ) {
+			$allowed = array_merge( $allowed, [ 'post_type', 'post_status', 'meta_query', 'model_name' ] );
+		}
+
+		if ( self::QUERY_SOURCE_TAX === $source ) {
+			$allowed[] = 'taxonomy';
+		}
+
+		if ( self::QUERY_SOURCE_TEMPLATE === $source ) {
+			$allowed[] = 'template_types';
+		}
+
+		$query = array_intersect_key( $query, array_flip( $allowed ) );
+
+		if ( isset( $query['s'] ) ) {
+			$query['s'] = is_scalar( $query['s'] ) ? sanitize_text_field( (string) $query['s'] ) : '';
+		}
+
+		foreach ( [ 'include', 'exclude' ] as $key ) {
+			if ( isset( $query[ $key ] ) ) {
+				$query[ $key ] = array_values( array_filter( array_map( 'absint', (array) $query[ $key ] ) ) );
+			}
+		}
+
+		// Only the editor's template type filter is accepted as a meta query.
+		if ( isset( $query['meta_query'] ) ) {
+			$meta_query = [];
+
+			foreach ( (array) $query['meta_query'] as $clause ) {
+				if ( is_array( $clause ) && isset( $clause['key'], $clause['value'] ) && '_elementor_template_type' === $clause['key'] && is_scalar( $clause['value'] ) ) {
+					$meta_query[] = [
+						'key'   => '_elementor_template_type',
+						'value' => sanitize_key( $clause['value'] ),
+					];
+				}
+			}
+
+			$query['meta_query'] = $meta_query; // phpcs:ignore WordPress.DB.SlowDBQuery
+		}
+
+		if ( isset( $query['post_type'] ) ) {
+			$query['post_type'] = self::sanitize_autocomplete_post_type( $query['post_type'] );
+
+			if ( empty( $query['post_type'] ) ) {
+				$query['post_type'] = 'post';
+			}
+		}
+
+		// Users who can't edit others' posts only search published content.
+		$edit_others_cap = self::QUERY_SOURCE_PAGE === $source ? 'edit_others_pages' : 'edit_others_posts';
+
+		if ( in_array( $source, [ self::QUERY_SOURCE_POST, self::QUERY_SOURCE_PAGE ], true ) && ! current_user_can( $edit_others_cap ) ) {
+			$query['post_status'] = 'publish';
+		}
+
+		$woocommerce_pages = [
+			'woocommerce_cart_page_id',
+			'woocommerce_checkout_page_id',
+			'woocommerce_myaccount_page_id',
+			'woocommerce_terms_page_id',
+			'woocommerce_shop_page_id',
+		];
+
+		if ( isset( $query['model_name'] ) && ! in_array( $query['model_name'], $woocommerce_pages, true ) ) {
+			unset( $query['model_name'] );
+		}
+
+		return $query;
+	}
+
+	/**
+	 * Keep only post types the editor controls offer: `any`, viewable post types and Elementor/popup templates.
+	 *
+	 * @since 4.62.1
+	 *
+	 * @param string|array $post_type Requested post type(s).
+	 *
+	 * @return string|array
+	 */
+	private static function sanitize_autocomplete_post_type( $post_type ) {
+		$post_types = array_filter( (array) $post_type, function( $type ) {
+			if ( ! is_string( $type ) ) {
+				return false;
+			}
+
+			if ( 'any' === $type || in_array( $type, [ 'elementor_library', 'jupiterx-popups' ], true ) ) {
+				return true;
+			}
+
+			$object = get_post_type_object( $type );
+
+			return ! empty( $object ) && is_post_type_viewable( $object );
+		} );
+
+		if ( ! is_array( $post_type ) ) {
+			return empty( $post_types ) ? '' : reset( $post_types );
+		}
+
+		return array_values( $post_types );
+	}
+
+	/**
 	 * Get post query.
 	 *
 	 * @since 1.10.0
@@ -182,8 +302,9 @@ class Query extends Control_Select2 {
 			'fields'         => [ 'ID', 'display_name' ],
 			'search_columns' => [ 'user_login', 'user_nicename' ],
 			'count_total'    => false,
+			'capability'     => 'edit_posts',
 		], $query );
-		if ( $query['s'] ) {
+		if ( ! empty( $query['s'] ) ) {
 			$query['search'] = "*{$query['s']}*";
 			unset( $query['s'] );
 		}

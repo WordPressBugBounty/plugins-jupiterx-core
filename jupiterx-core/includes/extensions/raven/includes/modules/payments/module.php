@@ -263,12 +263,24 @@ class Module extends Module_Base {
 		$widget_id        = ! empty( $_POST['data']['widgetId'] ) ? sanitize_text_field( $_POST['data']['widgetId'] ) : null; // phpcs:disable
 		$args['page_url'] = ! empty( $_POST['data']['pageUrl'] ) ? sanitize_url( $_POST['data']['pageUrl'] ) : null; // phpcs:disable
 
+		if ( empty( $_POST['data']['postId'] ) || ! \JupiterX_Core\Raven\Utils::can_render_post( $_POST['data']['postId'] ) ) { // phpcs:disable
+			$this->error_handler( 403, esc_html__( 'Something went wrong, please refresh the page.', 'jupiterx-core' ) );
+			die();
+		}
+
 		Plugin::$instance->db->switch_to_post( $_POST['data']['postId'] ); // phpcs:disable
 		$document = Plugin::$instance->documents->get( $_POST['data']['postId'] ); // phpcs:disable
 
+		$widget = $document ? self::find_element_recursive( $document->get_elements_data(), $widget_id ) : false;
+
+		// The widget must be a Stripe button stored on this post.
+		if ( empty( $widget['widgetType'] ) || 'raven-stripe-button' !== $widget['widgetType'] ) {
+			$this->error_handler( 400, esc_html__( 'Something went wrong, please refresh the page.', 'jupiterx-core' ) );
+			die();
+		}
+
 		// Retrieve data from widget document
 		if ( $document ) {
-			$widget          = self::find_element_recursive( $document->get_elements_data(), $widget_id );
 			$widget_instance = Plugin::$instance->elements_manager->create_element_instance( $widget );
 			$widget_settings = $widget_instance->get_settings_for_display();
 
@@ -375,8 +387,29 @@ class Module extends Module_Base {
 	 */
 	public function execute_post_request_to_stripe_api( $headers, $body ) {
 		$response = $this->stripe_handler->post( $headers, $body, self::STRIPE_CHECKOUT_URL_EXT );
+		$code     = (int) wp_remote_retrieve_response_code( $response );
+		$result   = json_decode( wp_remote_retrieve_body( $response ), true );
+		$body     = [];
 
-		if ( 200 !== $response['response']['code'] ) {
+		// Only return what the frontend needs.
+		if ( is_array( $result ) && ! empty( $result['url'] ) ) {
+			$body['url'] = $result['url'];
+		}
+
+		if ( is_array( $result ) && ! empty( $result['error']['message'] ) ) {
+			$body['error'] = [ 'message' => $result['error']['message'] ];
+		}
+
+		if ( 200 !== $code && empty( $body['error'] ) ) {
+			$body['error'] = [ 'message' => esc_html__( 'Something went wrong, please refresh the page.', 'jupiterx-core' ) ];
+		}
+
+		$response = [
+			'response' => [ 'code' => $code ],
+			'body'     => wp_json_encode( $body ),
+		];
+
+		if ( 200 !== $code ) {
 			wp_send_json_error( $response );
 		}
 

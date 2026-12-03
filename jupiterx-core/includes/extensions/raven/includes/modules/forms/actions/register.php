@@ -262,7 +262,12 @@ class Register extends Action_Base {
 				$meta_id = $field['meta_id'];
 				$value   = $form['fields'][ $field_id ];
 
-				update_user_meta( $user_id, $meta_id, $value );
+				if ( ! self::is_allowed_meta_key( $meta_id ) ) {
+					continue;
+				}
+
+				// Submitted by visitors: store plain text only (e.g. the "description" bio is shown on the front end).
+				update_user_meta( $user_id, $meta_id, wp_slash( map_deep( wp_unslash( $value ), 'sanitize_textarea_field' ) ) );
 			}
 		}
 
@@ -274,5 +279,28 @@ class Register extends Action_Base {
 		return $ajax_handler
 			->set_success( true )
 			->add_response( 'message', $success_msg );
+	}
+
+	/**
+	 * Check whether a custom meta key may be written on the new user.
+	 *
+	 * Blocks protected keys and keys that control roles, capabilities or sessions.
+	 *
+	 * @param string $meta_key Meta key.
+	 * @return boolean
+	 * @since 4.62.1
+	 */
+	private static function is_allowed_meta_key( $meta_key ) {
+		global $wpdb;
+
+		if ( empty( $meta_key ) || ! is_string( $meta_key ) || is_protected_meta( $meta_key, 'user' ) ) {
+			return false;
+		}
+
+		if ( in_array( $meta_key, [ 'session_tokens', 'user_level', 'capabilities' ], true ) ) {
+			return false;
+		}
+
+		return ! preg_match( '/^' . preg_quote( $wpdb->base_prefix, '/' ) . '(\\d+_)?(capabilities|user_level)$/i', $meta_key );
 	}
 }

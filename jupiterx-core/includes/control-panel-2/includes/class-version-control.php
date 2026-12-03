@@ -221,8 +221,10 @@ class JupiterX_Core_Control_Panel_Version_Control {
 		}
 
 		if ( empty( $product['selected_version']['name'] ) ) {
-			wp_send_json_error( esc_html__( 'The selected version is missing.', 'jupiterx-core' ) );
+			wp_send_json_error( esc_html__( 'This version is not available to install yet. Click Check for updates, then try again.', 'jupiterx-core' ) );
 		}
+
+		$this->validate_product( $product );
 
 		if ( 'wp-repo' !== $product['source'] && empty( $product['selected_version']['url'] ) ) {
 			$product = $this->get_hosted_package( $product );
@@ -230,6 +232,48 @@ class JupiterX_Core_Control_Panel_Version_Control {
 
 		$this->apply_package( $product );
 		$this->upgrade( $product );
+	}
+
+	/**
+	 * Make sure the product is an installed plugin/theme the current user may replace.
+	 *
+	 * Installing a package replaces the code, so the install and update capabilities are required
+	 * (denied under DISALLOW_FILE_MODS and limited to super admins on multisite).
+	 *
+	 * @param array $product Product data.
+	 */
+	private function validate_product( $product ) {
+		$type = isset( $product['type'] ) ? $product['type'] : '';
+
+		if ( 'plugin' === $type ) {
+			if ( ! current_user_can( 'update_plugins' ) || ! current_user_can( 'install_plugins' ) ) {
+				wp_send_json_error( esc_html__( 'You do not have access to this section.', 'jupiterx-core' ) );
+			}
+
+			if ( ! function_exists( 'get_plugins' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+
+			if ( empty( $product['basename'] ) || ! is_string( $product['basename'] ) || ! array_key_exists( $product['basename'], get_plugins() ) ) {
+				wp_send_json_error( esc_html__( 'The product is not installed.', 'jupiterx-core' ) );
+			}
+
+			return;
+		}
+
+		if ( 'theme' === $type ) {
+			if ( ! current_user_can( 'update_themes' ) || ! current_user_can( 'install_themes' ) ) {
+				wp_send_json_error( esc_html__( 'You do not have access to this section.', 'jupiterx-core' ) );
+			}
+
+			if ( empty( $product['slug'] ) || ! is_string( $product['slug'] ) || ! wp_get_theme( $product['slug'] )->exists() ) {
+				wp_send_json_error( esc_html__( 'The product is not installed.', 'jupiterx-core' ) );
+			}
+
+			return;
+		}
+
+		wp_send_json_error( esc_html__( 'The product type is not valid.', 'jupiterx-core' ) );
 	}
 
 	/**

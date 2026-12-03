@@ -197,14 +197,14 @@ class Slack extends Action_Base {
 
 		if (
 			empty( $settings['slack_webhook_url'] ) ||
-			false === strpos( $settings['slack_webhook_url'], 'https://hooks.slack.com/services/' )
+			0 !== strpos( $settings['slack_webhook_url'], 'https://hooks.slack.com/services/' )
 		) {
 			return;
 		}
 
 		$payload = self::get_payload( $ajax_handler, $settings );
 
-		$response = wp_remote_post(
+		$response = wp_safe_remote_post(
 			$settings['slack_webhook_url'],
 			[
 				'headers' => [

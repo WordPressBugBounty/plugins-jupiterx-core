@@ -230,13 +230,13 @@ class JupiterX_Core_Control_Panel_Logs {
 
 		foreach ( $matches[1] as $key => $summery ) {
 			if ( empty( $matches[2][ $key ] ) ) {
-				$html .= '<div> ' . $summery . '</div>';
+				$html .= '<div> ' . esc_html( $summery ) . '</div>';
 				continue;
 			}
 
 			$html .= '<details>
-				<summary>' . $summery . '</summary>
-				<pre>' . $matches[2][ $key ] . '</pre>
+				<summary>' . esc_html( $summery ) . '</summary>
+				<pre>' . esc_html( $matches[2][ $key ] ) . '</pre>
 			</details>';
 		}
 

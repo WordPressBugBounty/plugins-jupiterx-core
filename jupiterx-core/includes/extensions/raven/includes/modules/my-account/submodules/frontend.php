@@ -136,8 +136,8 @@ class Frontend {
 			$id = (int) explode( '-', $id )[0];
 		}
 
-		if ( $id ) {
-			echo do_shortcode( sprintf( '[elementor-template id="%s"]', $id ) );
+		if ( $id && \JupiterX_Core\Raven\Utils::can_render_post( $id ) ) {
+			echo do_shortcode( sprintf( '[elementor-template id="%d"]', $id ) );
 
 			if ( $permalink_integration ) {
 				$script  = 'document.querySelector( ".woocommerce-MyAccount-navigation-link--dashboard" ).classList.remove("is-active");';
@@ -202,8 +202,10 @@ class Frontend {
 
 		// Custom template.
 		if ( 'yes' === $default_settings['custom_template_enabled'] ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor renders template HTML for display.
-			echo Elementor::instance()->frontend->get_builder_content_for_display( $default_settings['custom_template'], true );
+			if ( \JupiterX_Core\Raven\Utils::can_render_post( $default_settings['custom_template'] ) ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor renders template HTML for display.
+				echo Elementor::instance()->frontend->get_builder_content_for_display( $default_settings['custom_template'], true );
+			}
 			$script = 'document.querySelector( ".woocommerce-MyAccount-navigation-link--' . esc_js( $default_active ) . '" ).classList.add("is-active");';
 			wp_add_inline_script( 'jupiterx-core-raven-frontend', $script );
 			return;

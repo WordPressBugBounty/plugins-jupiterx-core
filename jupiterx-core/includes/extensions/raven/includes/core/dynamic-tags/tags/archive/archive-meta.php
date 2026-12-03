@@ -37,8 +37,16 @@ class Archive_Meta extends Tag {
 		$value = '';
 
 		if ( is_category() || is_tax() ) {
+			if ( is_protected_meta( $key, 'term' ) && ! current_user_can( 'edit_term', get_queried_object_id() ) ) {
+				return;
+			}
+
 			$value = get_term_meta( get_queried_object_id(), $key, true );
 		} elseif ( is_author() ) {
+			if ( \JupiterX_Core\Raven\Core\Dynamic_Tags\Module::is_sensitive_user_meta_key( $key ) ) {
+				return;
+			}
+
 			$value = get_user_meta( get_queried_object_id(), $key, true );
 		}
 

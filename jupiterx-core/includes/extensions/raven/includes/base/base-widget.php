@@ -110,27 +110,16 @@ abstract class Base_Widget extends Widget_Base {
 	 * @return array
 	 */
 	private function get_link_custom_attributes( $custom_attributes ) {
-		$extracted_attributes = explode( ',', $custom_attributes );
-
-		if ( ! is_array( $extracted_attributes ) ) {
+		if ( ! is_string( $custom_attributes ) ) {
 			return [];
 		}
 
-		$extracted_custom_attributes = [];
+		// Elementor's parser drops invalid keys, `on*` event handlers and `href`.
+		$extracted_attributes = \Elementor\Utils::parse_custom_attributes( $custom_attributes );
 
-		foreach ( $extracted_attributes as $item ) {
-			$extracted_key_value = explode( '|', $item );
-
-			if ( ! empty( $extracted_key_value[0] ) && ! empty( $extracted_key_value[1] ) ) {
-				$extracted_custom_attributes[ $extracted_key_value[0] ] = $extracted_key_value[1];
-			}
-		}
-
-		if ( count( $extracted_custom_attributes ) === 0 ) {
-			return [];
-		}
-
-		return $extracted_custom_attributes;
+		return array_filter( $extracted_attributes, function( $value ) {
+			return '' !== $value;
+		} );
 	}
 
 	public function show_in_panel() {

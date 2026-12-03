@@ -904,8 +904,9 @@ class Post_Meta extends Base_Widget {
 	protected function get_custom_meta_data( $repeater_item ) {
 		$item_data = [];
 
-		$item_data['text']     = $repeater_item['custom_text'];
-		$item_data['icon_new'] = [
+		$item_data['text']       = $repeater_item['custom_text'];
+		$item_data['allow_html'] = $this->is_listing_field_text( $repeater_item );
+		$item_data['icon_new']   = [
 			'value' => 'fas fa-info-circle',
 			'library' => 'fa-solid',
 		];
@@ -994,7 +995,7 @@ class Post_Meta extends Base_Widget {
 			$has_link = true;
 
 			$url = $item_data['url'];
-			$this->add_render_attribute( $link_key, 'href', $url['url'] );
+			$this->add_render_attribute( $link_key, 'href', esc_url( $url['url'] ) );
 
 			if ( ! empty( $url['is_external'] ) ) {
 				$this->add_render_attribute( $link_key, 'target', '_blank' );
@@ -1117,18 +1118,43 @@ class Post_Meta extends Base_Widget {
 				?>
 				</span>
 			<?php else : ?>
-				<?php
-				echo wp_kses( $item_data['text'], [
-					'a' => [
-						'href' => [],
-						'title' => [],
-						'rel' => [],
-					],
-				] );
-				?>
+				<?php $this->print_item_text( $item_data ); ?>
 			<?php endif; ?>
 		</span>
 		<?php
+	}
+
+	/**
+	 * Print the text of a meta item. Text from the Listing Field tag keeps the HTML of its
+	 * Text format (the tag already filters it with wp_kses_post()); other text allows links only.
+	 *
+	 * @param array $item_data Item data.
+	 */
+	private function print_item_text( $item_data ) {
+		if ( ! empty( $item_data['allow_html'] ) ) {
+			echo wp_kses_post( $item_data['text'] );
+			return;
+		}
+
+		echo wp_kses( $item_data['text'], [
+			'a' => [
+				'href' => [],
+				'title' => [],
+				'rel' => [],
+			],
+		] );
+	}
+
+	/**
+	 * Whether a Custom item's text comes from the Listing Field dynamic tag.
+	 *
+	 * @param array $repeater_item Item settings.
+	 * @return bool
+	 */
+	private function is_listing_field_text( $repeater_item ) {
+		$tag = isset( $repeater_item['__dynamic__']['custom_text'] ) ? (string) $repeater_item['__dynamic__']['custom_text'] : '';
+
+		return false !== strpos( $tag, 'name="jupiterx-listing-field"' );
 	}
 
 	protected function render() {

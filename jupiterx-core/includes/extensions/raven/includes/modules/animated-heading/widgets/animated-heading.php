@@ -542,7 +542,7 @@ class Animated_Heading extends Base_Widget {
 		if ( settings.link.url ) { #>
 			<a href="#">
 		<# } #>
-			<{{{ tag }}} class="{{{ headingClasses }}}">
+			<{{{ tag }}} class="{{ headingClasses }}">
 				<# if ( settings.before_text ) { #>
 					<span class="raven-heading-plain-text raven-heading-text-wrapper">{{{ settings.before_text }}}</span>
 				<# } #>

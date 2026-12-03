@@ -10,6 +10,7 @@ defined( 'ABSPATH' ) || die();
 
 class Heading extends Base_Widget {
 
+
 	public function get_name() {
 		return 'raven-heading';
 	}
@@ -26,6 +27,8 @@ class Heading extends Base_Widget {
 		$this->register_section_content();
 		$this->register_section_settings();
 		$this->register_section_heading();
+		$this->register_section_first_part();
+		$this->register_section_second_part();
 		$this->register_section_ornaments();
 	}
 
@@ -44,6 +47,22 @@ class Heading extends Base_Widget {
 				'type' => 'textarea',
 				'placeholder' => __( 'Enter your title', 'jupiterx-core' ),
 				'default' => __( 'Add your text heading here', 'jupiterx-core' ),
+				'dynamic' => [
+					'active' => true,
+				],
+			]
+		);
+
+		// Two-tone heading. Empty by default, so existing headings render as before.
+		$this->add_control(
+			'title_second',
+			[
+				'label' => __( 'Second Part', 'jupiterx-core' ),
+				'description' => __( 'Optional. Shown after the title with its own style, for two-tone headings.', 'jupiterx-core' ),
+				'type' => 'textarea',
+				'rows' => 2,
+				'placeholder' => __( 'Enter the second part', 'jupiterx-core' ),
+				'default' => '',
 				'dynamic' => [
 					'active' => true,
 				],
@@ -92,6 +111,42 @@ class Heading extends Base_Widget {
 					'div' => 'div',
 					'span' => 'span',
 					'p' => 'p',
+				],
+			]
+		);
+
+		$this->add_control(
+			'title_parts_layout',
+			[
+				'label' => __( 'Parts Layout', 'jupiterx-core' ),
+				'type' => 'select',
+				'default' => 'inline',
+				'options' => [
+					'inline' => __( 'Inline', 'jupiterx-core' ),
+					'block' => __( 'Stacked', 'jupiterx-core' ),
+				],
+				'selectors' => [
+					'{{WRAPPER}} .raven-heading-title, {{WRAPPER}} .raven-heading-title-inner, {{WRAPPER}} .raven-heading-title-second' => 'display: {{VALUE}};',
+				],
+				// The render reads it (and Space Between Parts depends on it), so Elementor must not drop it as a style-only control on the frontend.
+				'render_type' => 'template',
+				'condition' => [
+					'title_second!' => '',
+				],
+			]
+		);
+
+		$this->add_control(
+			'title_parts_space',
+			[
+				'label' => __( 'Space Between Parts', 'jupiterx-core' ),
+				'type' => 'switcher',
+				'label_off' => __( 'No', 'jupiterx-core' ),
+				'label_on' => __( 'Yes', 'jupiterx-core' ),
+				'default' => 'yes',
+				'condition' => [
+					'title_second!' => '',
+					'title_parts_layout' => 'inline',
 				],
 			]
 		);
@@ -212,6 +267,172 @@ class Heading extends Base_Widget {
 		$this->end_controls_section();
 	}
 
+	private function register_section_first_part() {
+		$this->start_controls_section(
+			'section_first_part',
+			[
+				'label' => __( 'First Part', 'jupiterx-core' ),
+				'tab' => 'style',
+				'condition' => [
+					'title_second!' => '',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			'background',
+			[
+				'name' => 'first_background',
+				'types' => [ 'classic', 'gradient' ],
+				'exclude' => [ 'image' ],
+				'selector' => '{{WRAPPER}} .raven-heading-has-second .raven-heading-title',
+			]
+		);
+
+		$this->add_responsive_control(
+			'first_padding',
+			[
+				'label' => __( 'Padding', 'jupiterx-core' ),
+				'type' => 'dimensions',
+				'size_units' => [ 'px', 'em', '%' ],
+				'selectors' => [
+					'{{WRAPPER}} .raven-heading-has-second .raven-heading-title' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'first_margin',
+			[
+				'label' => __( 'Margin', 'jupiterx-core' ),
+				'type' => 'dimensions',
+				'size_units' => [ 'px', 'em', '%' ],
+				'selectors' => [
+					'{{WRAPPER}} .raven-heading-has-second .raven-heading-title' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			'border',
+			[
+				'name' => 'first_border',
+				'selector' => '{{WRAPPER}} .raven-heading-has-second .raven-heading-title',
+			]
+		);
+
+		$this->add_responsive_control(
+			'first_border_radius',
+			[
+				'label' => __( 'Border Radius', 'jupiterx-core' ),
+				'type' => 'dimensions',
+				'size_units' => [ 'px', '%' ],
+				'selectors' => [
+					'{{WRAPPER}} .raven-heading-has-second .raven-heading-title' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+	}
+
+	private function register_section_second_part() {
+		$this->start_controls_section(
+			'section_second_part',
+			[
+				'label' => __( 'Second Part', 'jupiterx-core' ),
+				'tab' => 'style',
+				'condition' => [
+					'title_second!' => '',
+				],
+			]
+		);
+
+		$this->add_control(
+			'second_color',
+			[
+				'label' => __( 'Color', 'jupiterx-core' ),
+				'type' => 'color',
+				'selectors' => [
+					'{{WRAPPER}} .raven-heading-title-second' => 'color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			'typography',
+			[
+				'name' => 'second_typography',
+				'selector' => '{{WRAPPER}} .raven-heading .raven-heading-title-second',
+			]
+		);
+
+		$this->add_group_control(
+			'text-shadow',
+			[
+				'name' => 'second_text_shadow',
+				'selector' => '{{WRAPPER}} .raven-heading-title-second',
+			]
+		);
+
+		$this->add_group_control(
+			'background',
+			[
+				'name' => 'second_background',
+				'types' => [ 'classic', 'gradient' ],
+				'exclude' => [ 'image' ],
+				'selector' => '{{WRAPPER}} .raven-heading-title-second',
+			]
+		);
+
+		$this->add_responsive_control(
+			'second_padding',
+			[
+				'label' => __( 'Padding', 'jupiterx-core' ),
+				'type' => 'dimensions',
+				'size_units' => [ 'px', 'em', '%' ],
+				'selectors' => [
+					'{{WRAPPER}} .raven-heading-title-second' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'second_margin',
+			[
+				'label' => __( 'Margin', 'jupiterx-core' ),
+				'type' => 'dimensions',
+				'size_units' => [ 'px', 'em', '%' ],
+				'allowed_dimensions' => 'all',
+				'selectors' => [
+					'{{WRAPPER}} .raven-heading-title-second' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			'border',
+			[
+				'name' => 'second_border',
+				'selector' => '{{WRAPPER}} .raven-heading-title-second',
+			]
+		);
+
+		$this->add_responsive_control(
+			'second_border_radius',
+			[
+				'label' => __( 'Border Radius', 'jupiterx-core' ),
+				'type' => 'dimensions',
+				'size_units' => [ 'px', '%' ],
+				'selectors' => [
+					'{{WRAPPER}} .raven-heading-title-second' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->end_controls_section();
+	}
+
 	private function register_section_ornaments() {
 		$this->start_controls_section(
 			'section_ornaments',
@@ -266,6 +487,12 @@ class Heading extends Base_Widget {
 					'{{WRAPPER}} .raven-heading-title' => 'border-width: {{SIZE}}{{UNIT}};',
 					'{{WRAPPER}} .raven-heading-title:before' => 'width: {{SIZE}}{{UNIT}};',
 					'{{WRAPPER}} .raven-heading-title:after' => 'width: {{SIZE}}{{UNIT}};',
+					// Two-tone headings: the ornament is on the parts wrapper.
+					'{{WRAPPER}} .raven-heading-parts' => 'border-width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .raven-heading-parts:before' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .raven-heading-parts:after' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .raven-heading-lemo-double .raven-heading-parts:before' => 'width: 100%; height: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .raven-heading-lemo-double .raven-heading-parts:after' => 'width: 100%; height: {{SIZE}}{{UNIT}};',
 				],
 				// @codingStandardsIgnoreEnd
 			]
@@ -284,6 +511,9 @@ class Heading extends Base_Widget {
 					'{{WRAPPER}} .raven-heading-title' => 'border-color: {{VALUE}};',
 					'{{WRAPPER}} .raven-heading-title:before' => 'background-color: {{VALUE}};',
 					'{{WRAPPER}} .raven-heading-title:after' => 'background-color: {{VALUE}};',
+					'{{WRAPPER}} .raven-heading-parts' => 'border-color: {{VALUE}};',
+					'{{WRAPPER}} .raven-heading-parts:before' => 'background-color: {{VALUE}};',
+					'{{WRAPPER}} .raven-heading-parts:after' => 'background-color: {{VALUE}};',
 				],
 				// @codingStandardsIgnoreEnd
 			]
@@ -360,7 +590,7 @@ class Heading extends Base_Widget {
 			$this->add_render_attribute( 'heading', 'class', 'raven-heading-' . $settings['ornament_type'] );
 		}
 
-		$title_html = $settings['title'];
+		$title_html = $this->get_title_part( $settings['title'] );
 
 		if ( isset( $settings['title_color_background'] ) && 'gradient' === $settings['title_color_background'] ) {
 			$this->add_render_attribute( 'title-inner', 'class', 'raven-heading-title-inner elementor-inline-editing ' . $raven_animated_gradient );
@@ -376,8 +606,32 @@ class Heading extends Base_Widget {
 
 		$title_html = '<span ' . $this->get_render_attribute_string( 'title' ) . '>' . $title_html . '</span>';
 
+		if ( ! empty( $settings['title_second'] ) ) {
+			$this->add_render_attribute( 'heading', 'class', 'raven-heading-has-second' );
+			$this->add_render_attribute( 'title_second', 'class', 'raven-heading-title-second' );
+			$this->add_inline_editing_attributes( 'title_second', 'none' );
+
+			// Animated Gradient covers the whole heading, so the second part gets it
+			// too, unless it has its own colour, background or text shadow.
+			if ( ! empty( $raven_animated_gradient ) && ! $this->is_second_part_styled( $settings ) ) {
+				$this->add_render_attribute( 'title_second', 'class', $raven_animated_gradient );
+			}
+
+			$parts_layout = isset( $settings['title_parts_layout'] ) ? $settings['title_parts_layout'] : 'inline';
+			$parts_space  = isset( $settings['title_parts_space'] ) ? $settings['title_parts_space'] : 'yes';
+
+			if ( 'inline' === $parts_layout && 'yes' === $parts_space ) {
+				$title_html .= ' ';
+			}
+
+			$title_html .= '<span ' . $this->get_render_attribute_string( 'title_second' ) . '>' . $this->get_title_part( $settings['title_second'] ) . '</span>';
+
+			// One wrapper for both parts, so ornaments wrap the whole heading.
+			$title_html = '<span class="raven-heading-parts">' . $title_html . '</span>';
+		}
+
 		if ( ! empty( $settings['link']['url'] ) ) {
-			$this->add_render_attribute( 'url', 'href', $settings['link']['url'] );
+			$this->add_render_attribute( 'url', 'href', esc_url( $settings['link']['url'], array_merge( wp_allowed_protocols(), [ 'skype', 'viber' ] ) ) );
 
 			$this->render_link_properties( $this, $settings['link'], 'url' );
 
@@ -397,6 +651,43 @@ class Heading extends Base_Widget {
 		?>
 		<div class="raven-widget-wrapper"><?php ElementorUtils::print_unescaped_internal_string( $heading_html ); ?></div>
 		<?php
+	}
+
+	/**
+	 * Whether the Second Part has its own colour, background or text shadow,
+	 * which Animated Gradient would cover.
+	 *
+	 * @param array $settings Widget settings.
+	 * @return bool
+	 */
+	private function is_second_part_styled( $settings ) {
+		$globals    = isset( $settings['__globals__'] ) && is_array( $settings['__globals__'] ) ? $settings['__globals__'] : [];
+		$background = isset( $settings['second_background_background'] ) ? $settings['second_background_background'] : '';
+
+		if ( ! empty( $settings['second_color'] ) || ! empty( $globals['second_color'] ) ) {
+			return true;
+		}
+
+		if ( 'gradient' === $background || ( 'classic' === $background && ( ! empty( $settings['second_background_color'] ) || ! empty( $globals['second_background_color'] ) ) ) ) {
+			return true;
+		}
+
+		return isset( $settings['second_text_shadow_text_shadow_type'] ) && 'yes' === $settings['second_text_shadow_text_shadow_type'];
+	}
+
+	/**
+	 * A title part as saved. Elementor runs wp_kses_post on saved data for users without
+	 * unfiltered_html since 2.6.0; on older versions the title is sanitized here instead.
+	 *
+	 * @param string $value Title part.
+	 * @return string
+	 */
+	private function get_title_part( $value ) {
+		if ( version_compare( ELEMENTOR_VERSION, '2.6.0', '<' ) ) {
+			return wp_kses_post( $value );
+		}
+
+		return $value;
 	}
 
 	protected function content_template() {
@@ -470,7 +761,7 @@ class Heading extends Base_Widget {
 			view.addRenderAttribute( 'heading', 'class', 'raven-heading-' + settings.ornament_type );
 		}
 
-		var title_html = settings.title
+		var title_html = settings.title;
 
 		if ( 'gradient' === settings.title_color_background ) {
 			view.addRenderAttribute( 'title-inner', 'class', 'raven-heading-title-inner elementor-inline-editing ' + raven_animated_gradient );
@@ -486,14 +777,42 @@ class Heading extends Base_Widget {
 
 		title_html = '<span ' + view.getRenderAttributeString( 'title' ) + '>' + title_html + '</span>';
 
-		if ( '' !== settings.link.url ) {
-			title_html = '<a href="' + settings.link.url + '">' + title_html + '</a>';
+		if ( settings.title_second ) {
+			view.addRenderAttribute( 'heading', 'class', 'raven-heading-has-second' );
+			view.addRenderAttribute( 'title_second', 'class', 'raven-heading-title-second' );
+			view.addInlineEditingAttributes( 'title_second', 'none' );
+
+			var ravenGlobals = settings.__globals__ || {},
+				ravenSecondStyled = !! ( settings.second_color || ravenGlobals.second_color ) ||
+					'gradient' === settings.second_background_background ||
+					( 'classic' === settings.second_background_background && !! ( settings.second_background_color || ravenGlobals.second_background_color ) ) ||
+					'yes' === settings.second_text_shadow_text_shadow_type;
+
+			if ( raven_animated_gradient && ! ravenSecondStyled ) {
+				view.addRenderAttribute( 'title_second', 'class', raven_animated_gradient );
+			}
+
+			if ( 'block' !== settings.title_parts_layout && 'no' !== settings.title_parts_space && '' !== settings.title_parts_space ) {
+				title_html += ' ';
+			}
+
+			title_html += '<span ' + view.getRenderAttributeString( 'title_second' ) + '>' + settings.title_second + '</span>';
+
+			title_html = '<span class="raven-heading-parts">' + title_html + '</span>';
 		}
 
+		if ( '' !== settings.link.url ) {
+			var link_url = elementor.helpers.sanitizeUrl ? elementor.helpers.sanitizeUrl( settings.link.url ) : settings.link.url;
+
+			title_html = '<a href="' + _.escape( link_url ) + '">' + title_html + '</a>';
+		}
+
+		var html_tag = _.contains( [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span', 'p' ], settings.html_tag ) ? settings.html_tag : 'h2';
+
 		var heading_html = '<div class="raven-widget-wrap">' +
-			'<' + settings.html_tag  + ' ' + view.getRenderAttributeString( 'heading' ) + '>' +
+			'<' + html_tag  + ' ' + view.getRenderAttributeString( 'heading' ) + '>' +
 			title_html +
-			'</' + settings.html_tag + '>' +
+			'</' + html_tag + '>' +
 			'</div>';
 
 		print( heading_html );

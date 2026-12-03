@@ -104,6 +104,10 @@ class JupiterX_Core_Control_Panel_Templates {
 	 * @since 1.18.0
 	 */
 	public function get_template_psd() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( __( 'You do not have access to this section.', 'jupiterx-core' ) );
+		}
+
 		$api_key = jupiterx_get_option( 'api_key' );
 
 		if ( empty( $api_key ) ) {
@@ -122,6 +126,10 @@ class JupiterX_Core_Control_Panel_Templates {
 	 * @since 1.18.0
 	 */
 	public function get_template_sketch() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( __( 'You do not have access to this section.', 'jupiterx-core' ) );
+		}
+
 		$api_key = jupiterx_get_option( 'api_key' );
 
 		if ( empty( $api_key ) ) {

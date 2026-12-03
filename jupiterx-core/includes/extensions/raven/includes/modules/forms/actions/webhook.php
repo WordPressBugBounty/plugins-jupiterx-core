@@ -122,7 +122,7 @@ class Webhook extends Action_Base {
 			'body' => $body,
 		];
 
-		$response = wp_remote_post( $settings['webhook_url'], $args );
+		$response = wp_safe_remote_post( $settings['webhook_url'], $args );
 
 		if ( 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
 			$ajax_handler->add_response( 'admin_errors', __( 'Webhook Action: Webhook Error.', 'jupiterx-core' ) );
@@ -149,7 +149,8 @@ class Webhook extends Action_Base {
 				continue;
 			}
 
-			$field_value = $ajax_handler->record['fields'][ $field['_id'] ];
+			// The record holds the slashed $_POST values.
+			$field_value = isset( $ajax_handler->record['fields'][ $field['_id'] ] ) ? wp_unslash( $ajax_handler->record['fields'][ $field['_id'] ] ) : null;
 
 			if ( 'acceptance' === $field['type'] ) {
 				$field_value = empty( $field_value ) ? __( 'No', 'jupiterx-core' ) : __( 'Yes', 'jupiterx-core' );

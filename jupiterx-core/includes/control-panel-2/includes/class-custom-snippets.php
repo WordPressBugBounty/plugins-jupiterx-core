@@ -70,7 +70,10 @@ class JupiterX_Core_Control_Panel_Custom_Snippets {
 
 		$action = filter_input( INPUT_POST, 'sub_action', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
 
-		if ( ! empty( $action ) && method_exists( $this, $action ) ) {
+		// Only sub actions sent by the control panel.
+		$allowed_actions = [ 'save_post', 'remove_post', 'change_status', 'bulk_action' ];
+
+		if ( ! empty( $action ) && in_array( $action, $allowed_actions, true ) && method_exists( $this, $action ) ) {
 			call_user_func( [ $this, $action ] );
 		}
 	}
@@ -188,6 +191,11 @@ class JupiterX_Core_Control_Panel_Custom_Snippets {
 	 * @since 2.0.0
 	 */
 	public function save_post() {
+		// Snippets are printed unescaped on the frontend.
+		if ( ! current_user_can( 'unfiltered_html' ) ) {
+			wp_send_json_error( __( 'You do not have permission to add custom code.', 'jupiterx-core' ) );
+		}
+
 		$post       = filter_input( INPUT_POST, 'post', FILTER_DEFAULT, FILTER_FORCE_ARRAY );
 		$conditions = filter_input( INPUT_POST, 'conditions', FILTER_DEFAULT, FILTER_FORCE_ARRAY );
 
@@ -219,8 +227,13 @@ class JupiterX_Core_Control_Panel_Custom_Snippets {
 		];
 
 		// Check if it's update query or create
-		if ( '' !== $post['custom_snippets_submit_mode'] ) {
-			$post_data['ID'] = $post['custom_snippets_submit_mode'];
+		if ( ! empty( $post['custom_snippets_submit_mode'] ) ) {
+			$post_data['ID'] = absint( $post['custom_snippets_submit_mode'] );
+
+			// Only existing snippets can be updated here.
+			if ( 'jupiterx-codes' !== get_post_type( $post_data['ID'] ) ) {
+				wp_send_json_error( __( 'Invalid snippet.', 'jupiterx-core' ) );
+			}
 		}
 
 		$result = wp_insert_post( $post_data );

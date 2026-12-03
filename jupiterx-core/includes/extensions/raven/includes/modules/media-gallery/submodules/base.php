@@ -85,7 +85,7 @@ abstract class Base {
 	public static function get_meta_data( $data, $poster_key ) {
 		$media_id = $data[ $poster_key ]['id'];
 
-		if ( empty( $media_id ) ) {
+		if ( empty( $media_id ) || 'attachment' !== get_post_type( $media_id ) ) {
 			return [];
 		}
 

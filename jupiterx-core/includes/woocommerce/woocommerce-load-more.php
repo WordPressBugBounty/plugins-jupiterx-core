@@ -53,7 +53,7 @@ function jupiterx_add_load_more() {
 function jupiterx_wc_load_more() {
 
 	global $wp_query;
-	wp_register_script( 'jupiterx-wc-loadmore', plugins_url( 'wc-load-more.js', __FILE__ ), [ 'jquery' ], JUPITERX_VERSION, true );
+	wp_register_script( 'jupiterx-wc-loadmore', plugins_url( 'wc-load-more.js', __FILE__ ), [ 'jquery' ], jupiterx_core()->version(), true );
 	wp_localize_script( 'jupiterx-wc-loadmore', 'jupiterx_wc_loadmore_params', [
 		'ajaxurl'              => admin_url( 'admin-ajax.php' ),
 		'action'               => 'jupiterx_loadmore_ajax_handler',
@@ -80,10 +80,11 @@ function jupiterx_wc_load_more() {
 function jupiterx_wc_loadmore_ajax_handler() {
 	$query               = sanitize_text_field( $_POST['query'] ); // phpcs:ignore WordPress.Security
 	$page                = sanitize_text_field( $_POST['page'] ); // phpcs:ignore WordPress.Security
-	$args                = json_decode( stripslashes( $query ), true );
+	$args                = jupiterx_wc_loadmore_sanitize_query( json_decode( stripslashes( $query ), true ) );
 	$order_by            = filter_input( INPUT_POST, 'orderby', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
 	$args['paged']       = intval( $page ) + 1; // phpcs:ignore WordPress.Security
 	$args['post_status'] = 'publish';
+	$args['post_type']   = 'product';
 
 	if ( ! check_ajax_referer( 'jupiterx_core_woo_load_more', 'security' ) ) {
 		wp_send_json_error( [ 'message' => __( 'Nonce can\'t be verified', 'jupiterx-core' ) ] );
@@ -146,6 +147,54 @@ function jupiterx_wc_loadmore_ajax_handler() {
 	woocommerce_reset_loop();
 
 	wp_send_json_success( $data );
+}
+
+/**
+ * Sanitize the shop archive query vars echoed back by the Load More button.
+ *
+ * Keeps public query vars (product taxonomies, search, ordering), the archive tax_query (product
+ * visibility) and pagination; drops everything else such as meta_query or post__in.
+ *
+ * @since 4.62.1
+ *
+ * @param mixed $query Decoded query vars.
+ *
+ * @return array
+ */
+function jupiterx_wc_loadmore_sanitize_query( $query ) {
+	global $wp;
+
+	if ( ! is_array( $query ) ) {
+		return [];
+	}
+
+	$public_vars = ( $wp instanceof WP ) ? apply_filters( 'query_vars', $wp->public_query_vars ) : []; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+	$allowed     = array_merge( $public_vars, [ 'posts_per_page', 'wc_query', 'tax_query' ] );
+	$query       = array_intersect_key( $query, array_flip( $allowed ) );
+
+	if ( isset( $query['tax_query'] ) ) {
+		$tax_query = [];
+
+		foreach ( (array) $query['tax_query'] as $key => $clause ) {
+			if ( 'relation' === $key ) {
+				$tax_query['relation'] = 'OR' === strtoupper( (string) $clause ) ? 'OR' : 'AND';
+				continue;
+			}
+
+			if ( is_array( $clause ) && isset( $clause['taxonomy'] ) && is_string( $clause['taxonomy'] ) && taxonomy_exists( $clause['taxonomy'] ) && ( 'product_visibility' === $clause['taxonomy'] || is_taxonomy_viewable( $clause['taxonomy'] ) ) ) {
+				$tax_query[] = array_intersect_key( $clause, array_flip( [ 'taxonomy', 'field', 'terms', 'operator', 'include_children' ] ) );
+			}
+		}
+
+		$query['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery
+	}
+
+	$posts_per_page          = isset( $query['posts_per_page'] ) ? intval( $query['posts_per_page'] ) : 0;
+	$shop_per_page           = function_exists( 'wc_get_default_products_per_row' ) ? wc_get_default_products_per_row() * wc_get_default_product_rows_per_page() : 0;
+	$max_per_page            = max( 100, absint( apply_filters( 'loop_shop_per_page', $shop_per_page ) ) );
+	$query['posts_per_page'] = ( $posts_per_page < 1 || $posts_per_page > $max_per_page ) ? absint( get_option( 'posts_per_page' ) ) : $posts_per_page;
+
+	return $query;
 }
 
 add_action( 'wp_ajax_jupiterx_loadmore_ajax_handler', 'jupiterx_wc_loadmore_ajax_handler' );

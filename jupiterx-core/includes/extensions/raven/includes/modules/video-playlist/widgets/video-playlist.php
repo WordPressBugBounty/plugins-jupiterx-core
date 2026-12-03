@@ -411,7 +411,7 @@ class Video_Playlist extends Base_Widget {
 					],
 				],
 				'frontend_available' => true,
-				'title_field' => '{{{ title }}}',
+				'title_field' => '{{{ elementor.helpers.sanitize ? elementor.helpers.sanitize( title ) : _.escape( title ) }}}',
 				'separator' => 'before',
 			]
 		);
@@ -2048,7 +2048,7 @@ class Video_Playlist extends Base_Widget {
 				<div class="raven-tabs-wrapper">
 					<div class="raven-tabs-header">
 						<<?php Utils::print_validated_html_tag( $playlist_object->playlist_title_tag ); ?> class="raven-video-playlist-tabs-title"><?php
-							echo esc_html( $playlist_object->playlist_name );
+							echo wp_kses_post( $playlist_object->playlist_name );
 						?></<?php Utils::print_validated_html_tag( $playlist_object->playlist_title_tag ); ?>>
 						<div class="raven-tabs-header-right-side">
 							<?php if ( $playlist_object->is_show_video_count ) : ?>
@@ -2077,14 +2077,14 @@ class Video_Playlist extends Base_Widget {
 							foreach ( $playlist_object->playlist_items as $item ) : ?>
 								<?php if ( 'section' === $item->type ) : ?>
 									<<?php Utils::print_validated_html_tag( $item->section_html_tag ); ?> class="e-section-title"><?php
-										echo esc_html( $item->section_title );
+										echo wp_kses_post( $item->section_title );
 									?></<?php Utils::print_validated_html_tag( $item->section_html_tag ); ?>>
 								<?php else : ?>
 									<div <?php Utils::print_html_attributes( $item->html_attributes_title->attributes ); ?>>
 										<?php if ( $playlist_object->show_thumbnails ) : ?>
 											<div class="raven-tab-thumbnail">
 												<?php if ( $item->video_thumbnail ) : ?>
-													<img src="<?php echo esc_url( $item->video_thumbnail ); ?>" alt="<?php echo esc_attr( $item->video_title ); ?>" loading="lazy" />
+													<img src="<?php echo esc_url( $item->video_thumbnail ); ?>" alt="<?php echo esc_attr( wp_strip_all_tags( $item->video_title ) ); ?>" loading="lazy" />
 												<?php endif; ?>
 												<span class="icon-play"><?php Icons_Manager::render_icon( $playlist_object->play_icon, [ 'aria-hidden' => 'true' ] ); ?></span>
 												<span class="icon-watched"><?php Icons_Manager::render_icon( $playlist_object->watched_icon, [ 'aria-hidden' => 'true' ] ); ?></span>
@@ -2095,7 +2095,7 @@ class Video_Playlist extends Base_Widget {
 										<?php endif; ?>
 										<<?php Utils::print_validated_html_tag( $item->video_html_tag ); ?> class="raven-tab-title-text">
 											<a tabindex="0"><?php
-												echo esc_html( $item->video_title );
+												echo wp_kses_post( $item->video_title );
 											?></a>
 										</<?php Utils::print_validated_html_tag( $item->video_html_tag ); ?>>
 										<?php if ( $item->video_duration ) : ?>
@@ -2138,7 +2138,7 @@ class Video_Playlist extends Base_Widget {
 									<?php foreach ( $item->tabs as $tab ) :
 										if ( $tab->tab_content ) { ?>
 											<div class="raven-inner-tab-title <?php Utils::print_unescaped_internal_string( $tab->tab_class ); ?>">
-												<a class="raven-inner-tab-title-text" tabindex="0"><?php Utils::print_unescaped_internal_string( $tab->tab_title ); ?></a>
+												<a class="raven-inner-tab-title-text" tabindex="0"><?php echo wp_kses_post( $tab->tab_title ); ?></a>
 											</div>
 										<?php } ?>
 									<?php endforeach; ?>
@@ -2147,7 +2147,7 @@ class Video_Playlist extends Base_Widget {
 									<?php foreach ( $item->tabs as $tab ) :
 										if ( $tab->tab_content ) { ?>
 											<div class="raven-inner-tab-title raven-tab-mobile-title <?php Utils::print_unescaped_internal_string( $tab->tab_class ); ?>">
-												<?php echo esc_html( $tab->tab_title ); ?>
+												<?php echo wp_kses_post( $tab->tab_title ); ?>
 											</div>
 											<div <?php Utils::print_unescaped_internal_string( $tab->tab_attribute ); ?> class="raven-inner-tab-content <?php Utils::print_unescaped_internal_string( $tab->tab_class ); ?> <?php echo esc_attr( $item->tab_collapsible ); ?>">
 												<div class="raven-inner-tab-text">
@@ -2181,7 +2181,12 @@ class Video_Playlist extends Base_Widget {
 		?>
 		<#
 
-		function createPlaylistItemTabsArray( playlistItem, playlistItemIndex, tab1Title, tab2Title ) {
+		// Titles may contain inline formatting; DOMPurify (Elementor's sanitize helper) strips scripts, on* handlers and javascript: URLs.
+		function ravenSanitize( value ) {
+			return elementor.helpers.sanitize ? elementor.helpers.sanitize( value || '' ) : _.escape( value );
+		}
+
+		function createPlaylistItemTabsArray(playlistItem, playlistItemIndex, tab1Title, tab2Title ) {
 			var playlistItemTabsArray = [];
 			var isAlreadyActivatedTab = false;
 
@@ -2391,11 +2396,11 @@ class Video_Playlist extends Base_Widget {
 				<div class="raven-tabs-wrapper">
 					<div class="raven-tabs-header">
 						<{{ playlistObject.playlistNameHTMLTag }} class="raven-video-playlist-tabs-title">
-							{{{ playlistObject.playlistName }}}
+							{{{ ravenSanitize( playlistObject.playlistName ) }}}
 						</{{ playlistObject.playlistNameHTMLTag }}>
 						<div class="raven-tabs-header-right-side">
 							<# if ( playlistObject.isShowVideoCount ) { #>
-								<span class="raven-tabs-videos-count">{{{ playlistObject.videoCount }}} Videos</span>
+								<span class="raven-tabs-videos-count">{{ playlistObject.videoCount }} Videos</span>
 							<# } #>
 							<i class="raven-tabs-toggle-videos-display-button eicon-caret-down rotate-down" aria-hidden="true"></i>
 						</div>
@@ -2405,7 +2410,7 @@ class Video_Playlist extends Base_Widget {
 							<# _.each( playlistObject.playlistItems, function( item, index ) { #>
 								<# if ( 'section' === item.type ) { #>
 									<{{ item.sectionHtmlTag }} class="e-section-title">
-										{{{ item.sectionTitle }}}
+										{{{ ravenSanitize( item.sectionTitle ) }}}
 									</{{ item.sectionHtmlTag }}>
 								<# } else { #>
 									<#
@@ -2426,10 +2431,10 @@ class Video_Playlist extends Base_Widget {
 										<span class="icon-watched">{{{ watchedIconHTML.value }}}</span>
 										<# } #>
 										<{{ item.videoHtmlTag }} class="raven-tab-title-text">
-											<a tabindex="0">{{{ item.videoTitle }}}</a>
+											<a tabindex="0">{{{ ravenSanitize( item.videoTitle ) }}}</a>
 										</{{ item.videoHtmlTag }}>
 										<# if ( item.videoDuration ) { #>
-										<span class="raven-tab-duration">{{{ item.videoDuration }}}</span>
+										<span class="raven-tab-duration">{{ item.videoDuration }}</span>
 										<# } #>
 									</div>
 								<# } #>
@@ -2442,7 +2447,7 @@ class Video_Playlist extends Base_Widget {
 
 				<div class="raven-tabs-content-wrapper">
 					<# _.each( playlistObject.playlistItems, function( item, index ) { #>
-					<div class="raven-tab-title raven-tab-mobile-title" role="tab">{{{ item.title }}}</div>
+					<div class="raven-tab-title raven-tab-mobile-title" role="tab">{{ item.title }}</div>
 					<#
 						var tabContentKey = view.getRepeaterSettingKey( 'tab_content', 'tabs', index );
 						view.addRenderAttribute(tabContentKey, item.htmlAttributesVideo.attributes);
@@ -2476,7 +2481,7 @@ class Video_Playlist extends Base_Widget {
 									<# _.each( item.tabs, function( tab ) { #>
 										<# if ( tab.tab_content ) { #>
 											<div class="raven-inner-tab-title {{{ tab.tabClass }}}">
-												<a class="raven-inner-tab-title-text" tabindex="0"> {{{ tab.tab_title }}} </a>
+												<a class="raven-inner-tab-title-text" tabindex="0"> {{{ ravenSanitize( tab.tab_title ) }}} </a>
 											</div>
 										<# } #>
 									<# }); #>
@@ -2484,9 +2489,9 @@ class Video_Playlist extends Base_Widget {
 								<div class="raven-inner-tabs-content-wrapper">
 									<# _.each( item.tabs, function( tab ) { #>
 										<div class="raven-inner-tab-title raven-tab-mobile-title {{{ tab.tabClass }}}">
-											{{{ tab.tab_title }}}
+											{{{ ravenSanitize( tab.tab_title ) }}}
 										</div>
-										<div {{{ tab.tabAttribute }}} class="raven-inner-tab-content {{{ tab.tabClass }}} {{{ item.tabCollapsible }}}">
+										<div {{{ tab.tabAttribute }}} class="raven-inner-tab-content {{{ tab.tabClass }}} {{ item.tabCollapsible }}">
 											<div class="raven-inner-tab-text">
 												<# view.addInlineEditingAttributes( tab.tabContentSettingKey, 'advanced' ); #>
 												<div {{{ view.getRenderAttributeString( tab.tabContentSettingKey ) }}}>
@@ -2494,8 +2499,8 @@ class Video_Playlist extends Base_Widget {
 												</div>
 											</div>
 											<div class="raven-inner-tab-buttons">
-												<button class="show-button">{{{ item.readMoreLabel }}}</button>
-												<button>{{{ item.readLessLabel }}}</button>
+												<button class="show-button">{{ item.readMoreLabel }}</button>
+												<button>{{ item.readLessLabel }}</button>
 											</div>
 										</div>
 									<# } ); #>

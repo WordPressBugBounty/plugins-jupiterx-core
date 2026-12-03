@@ -24,6 +24,10 @@ class Module extends Module_Base {
 
 		$this->register_field_types();
 
+		// Option cards write "Label|value|description|icon" lines; tell value checks which part is the value.
+		add_filter( 'jupiterx_core_form_field_option_values', [ Fields\Checkbox::class, 'filter_card_option_values' ], 10, 2 );
+		add_action( 'elementor/element/parse_css', [ Fields\Checkbox::class, 'add_mobile_column_default' ], 10, 2 );
+
 		$this->register_action_types();
 
 		$this->set_messages();
@@ -33,6 +37,31 @@ class Module extends Module_Base {
 		add_action( 'admin_post_nopriv_raven_download_file', [ Utils::class, 'handle_file_download' ] );
 
 		new Ajax_Handler();
+
+		add_action( 'elementor/frontend/after_register_scripts', [ $this, 'register_scripts' ] );
+	}
+
+	/**
+	 * Scripts loaded only by the fields that need them.
+	 */
+	public function register_scripts() {
+		$suffix = \Elementor\Utils::is_script_debug() ? '' : '.min';
+
+		wp_register_script(
+			Fields\Calculated::SCRIPT_HANDLE,
+			\JupiterX_Core\Raven\Plugin::$plugin_assets_url . 'js/form-calculated' . $suffix . '.js',
+			[ 'jquery' ],
+			\JupiterX_Core\Raven\Plugin::$plugin_version,
+			true
+		);
+
+		wp_localize_script(
+			Fields\Calculated::SCRIPT_HANDLE,
+			'jupiterxRavenCalculated',
+			[
+				'useDot' => esc_html__( 'Enter a number. Use a dot (.) for decimals.', 'jupiterx-core' ),
+			]
+		);
 	}
 
 	public function get_widgets() {
@@ -113,6 +142,10 @@ class Module extends Module_Base {
 				'label'           => esc_html__( 'HTML', 'jupiterx-core' ),
 				'exclude_widgets' => [ 'reset-password', 'register' ],
 			],
+			'calculated' => [
+				'label'           => esc_html__( 'Calculated', 'jupiterx-core' ),
+				'exclude_widgets' => [ 'reset-password', 'register', 'login' ],
+			],
 		];
 
 		foreach ( $types as $key => $value ) {
@@ -172,6 +205,7 @@ class Module extends Module_Base {
 			'redirect',
 			'webhook',
 			'popup',
+			'create_post',
 			'reset_password',
 			'login',
 			'register',
@@ -199,7 +233,31 @@ class Module extends Module_Base {
 	}
 
 	public static function render_field( $widget, $field ) {
+		$field['type'] = self::get_registered_field_type( isset( $field['type'] ) ? $field['type'] : '' );
+
 		self::$field_types[ $field['type'] ]->render( $widget, $field );
+	}
+
+	/**
+	 * Registered type of a saved field. A type Raven doesn't have (e.g. "url" in a form imported
+	 * from another builder or Core version) falls back to Text instead of breaking the page.
+	 *
+	 * @param string $type Saved field type.
+	 * @return string
+	 */
+	public static function get_registered_field_type( $type ) {
+		$type = empty( $type ) ? 'text' : (string) $type;
+
+		if ( isset( self::$field_types[ $type ] ) ) {
+			return $type;
+		}
+
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug notice only.
+			error_log( sprintf( 'Jupiter X Raven Form: unknown field type "%s", shown as a Text field.', $type ) );
+		}
+
+		return 'text';
 	}
 
 	public static function find_element_recursive( $elements, $form_id ) {

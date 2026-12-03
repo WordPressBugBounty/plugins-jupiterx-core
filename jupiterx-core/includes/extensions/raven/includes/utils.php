@@ -466,6 +466,41 @@ class Utils {
 	}
 
 	/**
+	 * Check whether the current user may see the rendered content of a post.
+	 *
+	 * Used before rendering a post/template by ID taken from a request or from
+	 * widget settings. Published, non password-protected posts are allowed for
+	 * everyone; private posts need `read_post`, anything else needs `edit_post`.
+	 *
+	 * @since 4.62.1
+	 * @access public
+	 * @static
+	 *
+	 * @param int $post_id Post ID.
+	 *
+	 * @return boolean
+	 */
+	public static function can_render_post( $post_id ) {
+		$post_id = absint( $post_id );
+		$post    = $post_id ? get_post( $post_id ) : null;
+
+		if ( empty( $post ) ) {
+			return false;
+		}
+
+		if ( 'publish' === $post->post_status && ! post_password_required( $post ) ) {
+			return true;
+		}
+
+		// Private posts are readable by users who can read them (e.g. `read_private_pages`).
+		if ( 'private' === $post->post_status ) {
+			return current_user_can( 'read_post', $post->ID );
+		}
+
+		return current_user_can( 'edit_post', $post->ID );
+	}
+
+	/**
 	 * Get Client IP Address.
 	 *
 	 * @since 1.2.0
@@ -505,32 +540,41 @@ class Utils {
 		$file  = filter_input( INPUT_GET, 'file' );
 		$nonce = filter_input( INPUT_GET, '_wpnonce' );
 
-		// Validate nonce.
-		if ( empty( $nonce ) || ! wp_verify_nonce( $nonce ) ) {
+		if ( empty( $file ) || empty( $nonce ) ) {
+			wp_die( '<script>window.close();</script>' );
+		}
+
+		$file = base64_decode( $file ); // phpcs:ignore
+
+		// Validate nonce, bound to this exact file.
+		if ( empty( $file ) || ! wp_verify_nonce( $nonce, 'raven_download_file_' . md5( $file ) ) ) {
 			wp_die( '<script>window.close();</script>' );
 		}
 
 		$upload_dir = wp_get_upload_dir();
-		$root_path  = wp_normalize_path( $upload_dir['basedir'] );
+		$root_path  = realpath( $upload_dir['basedir'] );
 
-		$file = base64_decode($file); // phpcs:ignore
+		if ( false === $root_path ) {
+			wp_die( '<script>window.close();</script>' );
+		}
+
+		$root_path = trailingslashit( wp_normalize_path( $root_path ) );
+
+		// Reject stream wrappers (e.g. `phar://`) before touching the file system.
+		if ( false !== strpos( $file, '://' ) ) {
+			wp_die( '<script>window.close();</script>' );
+		}
+
+		// Ensure the file exists and is within the upload directory.
+		$file = realpath( $file );
+
+		if ( false === $file || ! is_file( $file ) ) {
+			wp_die( '<script>window.close();</script>' );
+		}
+
 		$file = wp_normalize_path( $file );
 
-		if ( strpos( wp_normalize_path( $file ), $root_path ) !== 0 ) {
-			wp_die( '<script>window.close();</script>' );
-		}
-
-		// Make sure file exists.
-		if ( empty( $file ) || ! file_exists( $file ) ) {
-			wp_die( '<script>window.close();</script>' );
-		}
-
-		// Ensure the file is within the root path
-		$real_file_path = realpath( $file );
-		if (
-			false === $real_file_path ||
-			strpos( wp_normalize_path( $real_file_path ), $root_path ) !== 0
-		) {
+		if ( strpos( $file, $root_path ) !== 0 ) {
 			wp_die( '<script>window.close();</script>' );
 		}
 
@@ -540,22 +584,6 @@ class Utils {
 
 		// Validate file extension and MIME type.
 		if ( empty( $file_info['ext'] ) || empty( $file_info['type'] ) ) {
-			wp_die( '<script>window.close();</script>' );
-		}
-
-		// Validate file path.
-		if (
-			strpos( $file, wp_normalize_path( WP_CONTENT_DIR . '/uploads/' ) ) === false ||
-			strpos( $file, wp_normalize_path( WP_CONTENT_DIR . '/uploads/' ) ) !== 0
-		) {
-			wp_die( '<script>window.close();</script>' );
-		}
-
-		// Restrict the download to WP upload directory.
-		if (
-			strpos( $file, $root_path ) === false ||
-			strpos( $file, $root_path ) !== 0
-		) {
 			wp_die( '<script>window.close();</script>' );
 		}
 
@@ -1029,18 +1057,15 @@ class Utils {
 
 		// Process custom attributes
 		if ( ! empty( $settings['custom_attributes'] ) ) {
-			$custom_attrs = explode( ',', $settings['custom_attributes'] );
+			$custom_attrs = \Elementor\Utils::parse_custom_attributes( $settings['custom_attributes'] );
 
-			foreach ( $custom_attrs as $attr ) {
-				$parts = explode( '|', $attr );
-					if ( count( $parts ) === 2 ) {
-					$attributes[] = $parts[0] . '="' . $parts[1] . '"';
-				}
+			foreach ( $custom_attrs as $attr_key => $attr_value ) {
+				$attributes[] = $attr_key . '="' . esc_attr( $attr_value ) . '"';
 			}
 		}
 
 		// Build the final link
-		$link = '<a href="' . esc_html( $url ) . esc_html( self::create_slug( $value ) ) . '/"';
+		$link = '<a href="' . esc_url( $url . self::create_slug( $value ) . '/' ) . '"';
 		if ( ! empty( $attributes ) ) {
 			$link .= ' ' . implode( ' ', $attributes );
 		}
@@ -1078,5 +1103,52 @@ class Utils {
 			}
 		}
 		return $term_list;
+	}
+
+	/**
+	 * Add the stylesheet of a saved hover animation to a widget's style dependencies.
+	 *
+	 * Elementor loads each hover animation's CSS (`e-animation-{name}`) only when a widget
+	 * asks for it. Widgets that store the animation in their own setting (Raven Button,
+	 * Raven Form, Pricing Table) call this from `get_style_depends()` so the animation
+	 * they use always loads, not only the ones they list by default.
+	 *
+	 * Elementor also calls `get_style_depends()` on the widget type itself (the editor and
+	 * the widgets list), which has no settings. Reading settings there throws a TypeError,
+	 * so a type instance keeps the default styles.
+	 *
+	 * @since 4.65.0
+	 *
+	 * @param array                   $styles  Style handles the widget already depends on.
+	 * @param \Elementor\Element_Base $widget  The widget.
+	 * @param string                  $setting Setting that holds the hover animation, e.g. `hover_effect`.
+	 * @return array
+	 */
+	public static function add_hover_animation_style( array $styles, $widget, $setting ) {
+		if (
+			! $widget instanceof \Elementor\Element_Base ||
+			( method_exists( $widget, 'is_type_instance' ) && $widget->is_type_instance() ) ||
+			! class_exists( '\Elementor\Control_Hover_Animation' )
+		) {
+			return $styles;
+		}
+
+		$animation = $widget->get_settings( $setting );
+
+		if (
+			empty( $animation ) ||
+			! is_string( $animation ) ||
+			! array_key_exists( $animation, \Elementor\Control_Hover_Animation::get_animations() )
+		) {
+			return $styles;
+		}
+
+		$handle = 'e-animation-' . $animation;
+
+		if ( ! in_array( $handle, $styles, true ) ) {
+			$styles[] = $handle;
+		}
+
+		return $styles;
 	}
 }

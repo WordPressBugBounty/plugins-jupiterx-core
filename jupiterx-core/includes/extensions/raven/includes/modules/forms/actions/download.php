@@ -163,7 +163,7 @@ class Download extends Action_Base {
 			return;
 		}
 
-		if ( ! filter_var( $value['url'], FILTER_VALIDATE_URL ) ) {
+		if ( ! filter_var( $value['url'], FILTER_VALIDATE_URL ) || ! in_array( strtolower( (string) wp_parse_url( $value['url'], PHP_URL_SCHEME ) ), [ 'http', 'https' ], true ) ) {
 			$admin_error = __( 'Download Action: The "Download URL" value is not a valid URL.', 'jupiterx-core' );
 		}
 
@@ -192,15 +192,44 @@ class Download extends Action_Base {
 
 		$value = $value['files'][0];
 
-		if ( ! file_exists( $value['path'] ) ) {
+		if ( ! self::is_upload_file( isset( $value['path'] ) ? $value['path'] : '' ) ) {
 			$admin_error = __( 'Download Action: The "Download File" doesn\'t exist anymore.', 'jupiterx-core' );
 		}
 
 		if ( empty( $admin_error ) ) {
-			$url = admin_url( 'admin-post.php?action=raven_download_file&file=' . base64_encode( $value['path'] ) . '&_wpnonce=' . wp_create_nonce() ); // phpcs:ignore
+			$url = admin_url( 'admin-post.php?action=raven_download_file&file=' . rawurlencode( base64_encode( $value['path'] ) ) . '&_wpnonce=' . wp_create_nonce( 'raven_download_file_' . md5( $value['path'] ) ) ); // phpcs:ignore
 			return $ajax_handler->add_response( 'download_url', $url );
 		}
 
 		$ajax_handler->add_response( 'admin_errors', $admin_error );
+	}
+
+	/**
+	 * Check that a path is an existing file inside the uploads directory.
+	 *
+	 * Stream wrappers (e.g. `phar://`) are rejected before touching the file system.
+	 *
+	 * @since 4.62.1
+	 * @access private
+	 * @static
+	 *
+	 * @param string $path File path.
+	 *
+	 * @return boolean
+	 */
+	private static function is_upload_file( $path ) {
+		if ( empty( $path ) || ! is_string( $path ) || false !== strpos( $path, '://' ) ) {
+			return false;
+		}
+
+		$upload_dir = wp_get_upload_dir();
+		$root_path  = realpath( $upload_dir['basedir'] );
+		$path       = realpath( $path );
+
+		if ( false === $root_path || false === $path || ! is_file( $path ) ) {
+			return false;
+		}
+
+		return 0 === strpos( wp_normalize_path( $path ), trailingslashit( wp_normalize_path( $root_path ) ) );
 	}
 }

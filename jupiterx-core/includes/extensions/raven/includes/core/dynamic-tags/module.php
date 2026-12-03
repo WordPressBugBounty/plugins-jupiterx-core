@@ -19,6 +19,7 @@ class Module {
 	public function __construct() {
 		if ( defined( 'ELEMENTOR_PRO_PATH' ) && License_API::is_license_active() ) {
 			add_action( 'elementor/dynamic_tags/register', [ $this, 'register_custom_tag' ], 999 );
+			add_action( 'elementor/dynamic_tags/register', [ $this, 'register_listing_tags' ], 999 );
 
 			return;
 		}
@@ -120,6 +121,13 @@ class Module {
 			];
 		}
 
+		$tag_classes['listing'] = [
+			'title'   => esc_html__( 'Jupiter X Listings', 'jupiterx-core' ),
+			'classes' => [
+				'Listing_Field',
+			],
+		];
+
 		if ( class_exists( '\acf' ) ) {
 			$tag_classes['acf'] = [
 				'title'   => esc_html__( 'ACF', 'jupiterx-core' ),
@@ -182,6 +190,33 @@ class Module {
 	}
 
 	/**
+	 * Register the Jupiter X Listings tags when Elementor Pro is licensed.
+	 *
+	 * Elementor Pro provides the other tags itself, so only the listing group is added.
+	 *
+	 * @since NEXT
+	 * @access public
+	 *
+	 * @param Manager $dynamic_tags
+	 */
+	public function register_listing_tags( $dynamic_tags ) {
+		$structure = $this->get_tags_structure();
+		$group     = $structure['listing'];
+
+		$dynamic_tags->register_group( 'listing', [
+			'title' => $group['title'],
+		] );
+
+		foreach ( $group['classes'] as $class ) {
+			$class_name = __NAMESPACE__ . '\Tags\Listing\\' . $class;
+
+			if ( class_exists( $class_name ) ) {
+				$dynamic_tags->register( new $class_name() );
+			}
+		}
+	}
+
+	/**
 	 * Register tags.
 	 *
 	 * Add all the available dynamic tags.
@@ -206,5 +241,28 @@ class Module {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Check whether a user meta key must never be printed by a dynamic tag.
+	 *
+	 * @since 4.62.1
+	 *
+	 * @param string $key Meta key.
+	 *
+	 * @return boolean
+	 */
+	public static function is_sensitive_user_meta_key( $key ) {
+		global $wpdb;
+
+		if ( ! is_string( $key ) || is_protected_meta( $key, 'user' ) ) {
+			return true;
+		}
+
+		if ( in_array( $key, [ 'user_pass', 'user_activation_key', 'session_tokens' ], true ) ) {
+			return true;
+		}
+
+		return (bool) preg_match( '/^' . preg_quote( $wpdb->base_prefix, '/' ) . '(\\d+_)?(capabilities|user_level)$/i', $key );
 	}
 }

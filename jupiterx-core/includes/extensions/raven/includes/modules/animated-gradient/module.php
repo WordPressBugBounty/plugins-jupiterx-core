@@ -252,7 +252,7 @@ class Module extends Module_Base {
 				animationName = 'animation-name: ' + animation;
 			}
 			#>
-			<div class="raven-animated-gradient" data-angle="{{{ angle }}}" data-speed="{{{ speed }}}" data-color="{{{ color }}}" style="background-image : {{{ gradientColorEditor }}}; {{{ animationSpeedEditor }}}; {{{ backgroundSize }}}; {{{ animationName }}};"></div>
+			<div class="raven-animated-gradient" data-angle="{{ angle }}" data-speed="{{ speed }}" data-color="{{ color }}" style="background-image : {{ gradientColorEditor }}; {{ animationSpeedEditor }}; {{ backgroundSize }}; {{ animationName }};"></div>
 		<# } #>
 		<?php
 		$animated_gradient_content = ob_get_contents();

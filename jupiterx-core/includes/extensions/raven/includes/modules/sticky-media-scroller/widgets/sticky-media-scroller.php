@@ -1047,7 +1047,6 @@ class Sticky_Media_Scroller extends Base_Widget {
 		$tags['picture'] = [
 			'class' => true,
 		];
-		$tags['style']   = [];
 		$tags['a']       = array_merge(
 			[
 				'class' => true,
@@ -1366,10 +1365,15 @@ class Sticky_Media_Scroller extends Base_Widget {
 	 * @since 3.0.0
 	 */
 	private function render_template_content( $section ) {
-		$frontend = Plugin::instance()->frontend;
-		$template = $frontend->get_builder_content_for_display( (int) $section['custom_template'], true );
+		$template_id = absint( $section['custom_template'] );
+		$template    = '';
 
-		return '<div class="content-type-template template-' . $section['custom_template'] . '">' . $template . '</div>';
+		if ( ! empty( $template_id ) && \JupiterX_Core\Raven\Utils::can_render_post( $template_id ) ) {
+			$frontend = Plugin::instance()->frontend;
+			$template = $frontend->get_builder_content_for_display( $template_id, true );
+		}
+
+		return '<div class="content-type-template template-' . esc_attr( $template_id ) . '">' . $template . '</div>';
 	}
 
 	private function render_responsive_content_and_media() {
@@ -1432,10 +1436,9 @@ class Sticky_Media_Scroller extends Base_Widget {
 		}
 
 		foreach ( $custom_attributes as $attribute ) {
-			$attribute = explode( ',', $attribute );
-
-			foreach ( $attribute as $attr ) {
-				$separated[ explode( '|', $attr )[0] ] = true;
+			// Use Elementor's parser so event handlers (on*) and invalid keys are never allowed.
+			foreach ( array_keys( Utils::parse_custom_attributes( $attribute ) ) as $attr ) {
+				$separated[ $attr ] = true;
 			}
 		}
 

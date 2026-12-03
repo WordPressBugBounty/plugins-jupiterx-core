@@ -339,9 +339,9 @@ class Frontend {
 
 		return sprintf(
 			'<%1$s class="raven-post-title"><a class="raven-post-title-link" href="%2$s">%3$s</a></%1$s>',
-			$this->settings['post_title_tag'],
-			get_permalink(),
-			get_the_title()
+			\Elementor\Utils::validate_html_tag( $this->settings['post_title_tag'] ),
+			esc_url( get_permalink() ),
+			esc_html( get_the_title() )
 		);
 	}
 
@@ -873,6 +873,10 @@ class Frontend {
 	 */
 	public function render_pagination() {
 		if ( 'yes' !== $this->settings['show_pagination'] ) {
+			return;
+		}
+
+		if ( ! in_array( $this->settings['pagination_type'], [ 'page_based', 'load_more', 'infinite_load' ], true ) ) {
 			return;
 		}
 

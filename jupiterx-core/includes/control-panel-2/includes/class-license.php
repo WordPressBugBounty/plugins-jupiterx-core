@@ -114,17 +114,18 @@ class JupiterX_Core_Control_Panel_License
 
 		jupiterx_log(
 			"[Control Panel > Dashboard > License Settings] To register license, the following data is expected to be an array consisting of 'nonce', 'mode', 'api_key' and 'action'.",
-			$_POST
+			array_diff_key($_POST, array_flip(['nonce', 'api_key', 'purchase_code'])) // Never log license secrets.
 		);
 
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$api_key       = isset($_POST['api_key']) ? sanitize_text_field($_POST['api_key']) : '';
 		$email         = isset($_POST['email']) ? sanitize_email($_POST['email']) : '';
 		$purchase_code = isset($_POST['purchase_code']) ? sanitize_text_field($_POST['purchase_code']) : '';
+		$newsletter    = isset($_POST['newsletter']) && 'true' === $_POST['newsletter'];
 		$mode          = sanitize_text_field($_POST['mode']);
 
 		if ('purchase_code' === $mode) {
-			$verify = $this->verify_purchase_code($email, $purchase_code);
+			$verify = $this->verify_purchase_code($email, $purchase_code, $newsletter);
 		} else {
 			$verify = $this->verify_api_key($api_key);
 		}
@@ -172,7 +173,7 @@ class JupiterX_Core_Control_Panel_License
 
 		jupiterx_log(
 			"[Control Panel > Dashboard > License Settings] To register license via API Key, the following data is the received response from '" . static::ARTBEES_THEMES_API . "/verify/api_key' API.",
-			$request
+			is_wp_error($request) ? $request : wp_remote_retrieve_response_code($request) // Response body holds license secrets.
 		);
 
 		if (is_wp_error($request)) {
@@ -220,14 +221,15 @@ class JupiterX_Core_Control_Panel_License
 	 *
 	 * @param string $email User email.
 	 * @param string $purchase_code User purchase code.
+	 * @param bool   $newsletter    Whether the user opted in to the Artbees newsletter.
 	 *
 	 * @return array|WP_Error Returns verification status.
 	 */
-	public function verify_purchase_code($email, $purchase_code)
+	public function verify_purchase_code($email, $purchase_code, $newsletter = false)
 	{
 		jupiterx_log(
 			'[Control Panel > Dashboard > License Settings] To register license via Envato Purchase Code, the following data is expected to to a valid email and purchase code.',
-			[$email, $purchase_code]
+			[$email] // Never log license secrets.
 		);
 
 		if (! $purchase_code || $this->is_sha256($purchase_code)) {
@@ -249,13 +251,18 @@ class JupiterX_Core_Control_Panel_License
 		$data['email']         = $email;
 		$data['purchase_code'] = $purchase_code;
 
+		// my.artbees.net only records newsletter consent when this is 'on'.
+		if ($newsletter) {
+			$data['marketing_consent'] = 'on';
+		}
+
 		$request = wp_remote_post(self::ARTBEES_THEMES_API . '/register', [
 			'body' => $data,
 		]);
 
 		jupiterx_log(
 			"[Control Panel > Dashboard > License Settings] To register license via Envato Purchase Code, the following data is the received response from '" . static::ARTBEES_THEMES_API . "/register' API.",
-			$request
+			is_wp_error($request) ? $request : wp_remote_retrieve_response_code($request) // Response body holds license secrets.
 		);
 
 		if (is_wp_error($request)) {

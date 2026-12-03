@@ -30,7 +30,7 @@ class Button extends Base_Widget {
 	}
 
 	public function get_style_depends() {
-		return [
+		$styles = [
 			'e-animation-grow',
 			'e-animation-shrink',
 			'e-animation-pulse',
@@ -39,6 +39,8 @@ class Button extends Base_Widget {
 			'e-animation-wobble-skew',
 			'e-animation-buzz-out',
 		];
+
+		return Utils::add_hover_animation_style( $styles, $this, 'hover_effect' );
 	}
 
 	protected function register_controls() {

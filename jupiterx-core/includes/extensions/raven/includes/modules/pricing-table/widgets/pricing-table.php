@@ -6,6 +6,7 @@ use Elementor\Icons_Manager;
 use JupiterX_Core\Raven\Base\Base_Widget;
 use JupiterX_Core\Raven\Modules\Pricing_Table\Classes\Controls;
 use JupiterX_Core\Raven\Modules\Pricing_Table\Classes\Render_Helper;
+use JupiterX_Core\Raven\Utils;
 
 defined( 'ABSPATH' ) || die();
 
@@ -37,6 +38,10 @@ class Pricing_Table extends Base_Widget {
 
 	public function get_icon() {
 		return 'raven-element-icon raven-element-icon-pricing-table';
+	}
+
+	public function get_style_depends() {
+		return Utils::add_hover_animation_style( parent::get_style_depends(), $this, 'button_hover_animation' );
 	}
 
 	protected function register_controls() {
@@ -148,7 +153,7 @@ class Pricing_Table extends Base_Widget {
 							if ( ! empty( $item['item_text'] ) ) :
 								?>
 								<span <?php $this->print_render_attribute_string( $repeater_setting_key ); ?>>
-									<?php $this->print_unescaped_setting( 'item_text', 'features_list', $index ); ?>
+									<?php echo wp_kses_post( $item['item_text'] ); ?>
 								</span>
 								<?php
 							else :

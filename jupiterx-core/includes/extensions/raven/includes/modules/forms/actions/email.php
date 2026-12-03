@@ -295,17 +295,20 @@ class Email extends Action_Base {
 		// Build email body based on content
 		$body = self::build_email_body( $email_content, $form_settings['fields'], $ajax_handler->record['fields'], $content_type, $line_break );
 
+		// Header values (subject, names, addresses) use unslashed values: the record holds the slashed $_POST.
+		$unslashed_data = isset( $ajax_handler->record['fields'] ) ? wp_unslash( $ajax_handler->record['fields'] ) : [];
+
 		// Update reply-to name from form fields
 		foreach ( $form_settings['fields'] as $field ) {
-			if ( self::get_reply_to_name( $field, $ajax_handler->record['fields'][ $field['_id'] ] ?? '' ) && 'custom' !== $email_reply_to_options ) {
-				$name_reply_to = self::get_reply_to_name( $field, $ajax_handler->record['fields'][ $field['_id'] ] );
+			if ( self::get_reply_to_name( $field, $unslashed_data[ $field['_id'] ] ?? '' ) && 'custom' !== $email_reply_to_options ) {
+				$name_reply_to = self::get_reply_to_name( $field, $unslashed_data[ $field['_id'] ] );
 			}
 		}
 
 		// Replace shortcodes in other email fields
 		$email_fields = [ 'email_to', 'email_subject', 'email_name', 'email_from', 'email_reply_to', 'name_reply_to' ];
 		foreach ( $email_fields as $field ) {
-			${ $field } = trim( self::replace_setting_shortcodes( ${ $field }, $ajax_handler->record['fields'], $form_settings['fields'], $content_type, $line_break, false ) );
+			${ $field } = trim( self::replace_setting_shortcodes( ${ $field }, $unslashed_data, $form_settings['fields'], $content_type, $line_break, false ) );
 		}
 
 		//Get form meta data and attatch to $body
@@ -345,7 +348,7 @@ class Email extends Action_Base {
 		$headers[] = 'From: ' . $email_name . ' <' . $email_from . '>';
 
 		if ( 'custom' !== $email_reply_to_options ) {
-			$email_reply_to = $ajax_handler->record['fields'][ $email_reply_to_options ];
+			$email_reply_to = $unslashed_data[ $email_reply_to_options ];
 		}
 
 		if ( ! empty( $email_reply_to ) ) {
@@ -601,6 +604,11 @@ class Email extends Action_Base {
 			} else {
 				$content = __( 'No file uploaded', 'jupiterx-core' );
 			}
+		}
+
+		// Escape submitted values in HTML emails.
+		if ( 'html' === $content_type && 'upload' !== $field['type'] ) {
+			$content = esc_html( $content );
 		}
 
 		// Handle textarea formatting for HTML content

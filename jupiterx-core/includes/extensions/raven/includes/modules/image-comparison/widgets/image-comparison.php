@@ -1671,7 +1671,9 @@ class Image_Comparison extends Base_Widget {
 	 * @return string
 	 */
 	private function get_next_prev_icon( $class ) {
-		$icon = sprintf( '<i class="%s" aria-hidden="true"></i>', $class );
+		// The markup is later injected with innerHTML by juxtapose.js; allow class tokens only.
+		$class = implode( ' ', array_filter( array_map( 'sanitize_html_class', explode( ' ', (string) $class ) ) ) );
+		$icon  = sprintf( '<i class="%s" aria-hidden="true"></i>', esc_attr( $class ) );
 
 		return wp_kses_post( $icon );
 	}

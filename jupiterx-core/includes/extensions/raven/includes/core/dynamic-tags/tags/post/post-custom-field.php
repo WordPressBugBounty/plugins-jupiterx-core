@@ -69,6 +69,32 @@ class Post_Custom_Field extends Tag {
 			return;
 		}
 
+		// Common WooCommerce product display fields are public; other protected keys need edit rights.
+		$public_protected_keys = [
+			'_price',
+			'_regular_price',
+			'_sale_price',
+			'_sku',
+			'_stock',
+			'_stock_status',
+			'_weight',
+			'_length',
+			'_width',
+			'_height',
+			'_wc_average_rating',
+			'_wc_review_count',
+		];
+
+		if ( is_protected_meta( $key, 'post' ) ) {
+			$can_read = in_array( $key, $public_protected_keys, true ) ?
+				\JupiterX_Core\Raven\Utils::can_render_post( get_the_ID() ) :
+				current_user_can( 'edit_post', get_the_ID() );
+
+			if ( ! $can_read ) {
+				return;
+			}
+		}
+
 		$value = get_post_meta( get_the_ID(), $key, true );
 
 		echo wp_kses_post( $value );

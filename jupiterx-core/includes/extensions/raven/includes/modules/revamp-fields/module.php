@@ -29,6 +29,60 @@ class Module extends Module_Base {
 
 		// Add elementor settings to jupiterx header.
 		add_filter( 'jupiterx_header_settings', [ $this, 'add_header_settings' ] );
+
+		// Footer controls.
+		add_action( 'elementor/element/before_section_end', [ $this, 'add_footer_controls' ], 10, 2 );
+
+		// Apply elementor settings to jupiterx footer.
+		add_filter( 'jupiterx_footer_behavior', [ $this, 'add_footer_behavior' ] );
+		add_action( 'jupiterx_footer_before_markup', [ $this, 'add_footer_attributes' ] );
+	}
+
+	/**
+	 * Get the footer behavior of the footer template applied to the current page.
+	 *
+	 * @since 4.63.0
+	 * @return string Empty when no footer template or behavior is set.
+	 */
+	public function get_footer_behavior() {
+		$current_footer_id   = apply_filters( 'jupiterx_layout_builder_footer_id', 0 );
+		$current_footer_data = get_post_meta( $current_footer_id, '_elementor_page_settings', true );
+
+		if ( empty( $current_footer_data['footer_behavior'] ) ) {
+			return '';
+		}
+
+		return $current_footer_data['footer_behavior'];
+	}
+
+	/**
+	 * Apply footer template behavior.
+	 *
+	 * @param string $behavior Footer behavior.
+	 * @since 4.63.0
+	 * @return string
+	 */
+	public function add_footer_behavior( $behavior ) {
+		$footer_behavior = $this->get_footer_behavior();
+
+		if ( empty( $footer_behavior ) ) {
+			return $behavior;
+		}
+
+		return $footer_behavior;
+	}
+
+	/**
+	 * Mark fixed footer so raven frontend adds the spacer, the theme light script does not.
+	 *
+	 * @since 4.63.0
+	 */
+	public function add_footer_attributes() {
+		if ( 'fixed' !== $this->get_footer_behavior() ) {
+			return;
+		}
+
+		jupiterx_add_attribute( 'jupiterx_footer', 'data-jupiterx-footer-spacer', 'true' );
 	}
 
 	public function add_header_settings( $data ) {
@@ -268,6 +322,25 @@ class Module extends Module_Base {
 		);
 
 		$element->add_control(
+			'header_overlay_devices',
+			[
+				'label' => esc_html__( 'Overlay On', 'jupiterx-core' ),
+				'type' => Controls_Manager::SELECT2,
+				'multiple' => true,
+				'label_block' => true,
+				'default' => [ 'desktop', 'tablet', 'mobile' ],
+				'options' => [
+					'desktop' => esc_html__( 'Desktop (768px and up)', 'jupiterx-core' ),
+					'tablet' => esc_html__( 'Tablet (576px - 767px)', 'jupiterx-core' ),
+					'mobile' => esc_html__( 'Mobile (below 576px)', 'jupiterx-core' ),
+				],
+				'condition' => [
+					'header_overlay_content' => 'yes',
+				],
+			]
+		);
+
+		$element->add_control(
 			'header_behavior',
 			[
 				'label' => esc_html__( 'Header Behavior', 'jupiterx-core' ),
@@ -334,6 +407,40 @@ class Module extends Module_Base {
 				'condition' => [
 					'header_behavior' => 'sticky',
 				],
+			]
+		);
+	}
+
+	/**
+	 * Inject new controls to footer.
+	 *
+	 * @param \Elementor\Controls_Stack $element    The element type.
+	 * @param string                    $section_id Section ID.
+	 * @since 4.63.0
+	 */
+	public function add_footer_controls( $element, $section_id ) {
+		if ( 'footer' !== $element->get_name() || 'document_settings' !== $section_id ) {
+			return;
+		}
+
+		$document_id   = $element->get_main_id();
+		$document_type = get_post_meta( $document_id, '_elementor_template_type', true );
+
+		if ( 'footer' !== $document_type ) {
+			return;
+		}
+
+		$element->add_control(
+			'footer_behavior',
+			[
+				'label' => esc_html__( 'Footer Behavior', 'jupiterx-core' ),
+				'type' => Controls_Manager::SELECT,
+				'default' => 'static',
+				'options' => [
+					'static' => esc_html__( 'Static', 'jupiterx-core' ),
+					'fixed' => esc_html__( 'Fixed', 'jupiterx-core' ),
+				],
+				'description' => esc_html__( 'Fixed keeps the footer behind the page content and reveals it as you scroll to the end of the page. Applies on screens 768px and wider.', 'jupiterx-core' ),
 			]
 		);
 	}

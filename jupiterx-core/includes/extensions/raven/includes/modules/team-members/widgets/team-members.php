@@ -317,7 +317,7 @@ class Team_Members extends Base_Widget {
 						'description' => esc_html__( 'Enter member description here which describes the position of member in company.', 'jupiterx-core' ),
 					],
 				],
-				'title_field' => '{{{ name }}}',
+				'title_field' => '{{ name }}',
 			]
 		);
 
@@ -1439,7 +1439,7 @@ class Team_Members extends Base_Widget {
 	}
 
 	protected function render() {
-		add_filter( 'wp_kses_allowed_html', [ $this, 'allow_tags_on_wp_kses_post' ], 2, 10 );
+		add_filter( 'wp_kses_allowed_html', [ $this, 'allow_tags_on_wp_kses_post' ], 10, 2 );
 
 		$settings = $this->get_settings_for_display();
 		?>
@@ -1461,6 +1461,7 @@ class Team_Members extends Base_Widget {
 			<?php endforeach; ?>
 		</div>
 		<?php
+		remove_filter( 'wp_kses_allowed_html', [ $this, 'allow_tags_on_wp_kses_post' ], 10 );
 	}
 
 	public function render_team_member_card( $settings, $member ) {
@@ -1503,8 +1504,6 @@ class Team_Members extends Base_Widget {
 		$html = ob_get_clean();
 
 		echo wp_kses_post( $html );
-
-		remove_filter( 'wp_kses_allowed_html', [ $this, 'allow_tags_on_wp_kses_post' ] );
 	}
 
 	/**
@@ -1571,10 +1570,9 @@ class Team_Members extends Base_Widget {
 
 		if ( ! empty( $custom_attributes ) ) {
 			foreach ( $custom_attributes as $attribute ) {
-				$attribute = explode( ',', $attribute );
-
-				foreach ( $attribute as $attr ) {
-					$separated[ explode( '|', $attr )[0] ] = true;
+				// Use Elementor's parser so event handlers (on*) and invalid keys are never allowed.
+				foreach ( array_keys( Utils::parse_custom_attributes( $attribute ) ) as $attr ) {
+					$separated[ $attr ] = true;
 				}
 			}
 		}
@@ -1634,7 +1632,7 @@ class Team_Members extends Base_Widget {
 	 * @since 3.0.0
 	 */
 	private function get_member_name( $settings, $member ) {
-		$tag  = $settings['team_name_tag'];
+		$tag  = Utils::validate_html_tag( $settings['team_name_tag'] );
 		$html = sprintf(
 			'<%1$s class="team-member--name">%2$s</%1$s>',
 			esc_html( $tag ),
@@ -1774,31 +1772,26 @@ class Team_Members extends Base_Widget {
 				continue;
 			}
 
+			// Brand icons come from the brands set and the email icon from the solid set. Looking brands up in
+			// the solid set logged PHP warnings and, with inline SVG icons, fell back to a bare font icon.
+			$library = 'email' === $social ? 'fa-solid' : 'fa-brands';
+
 			ob_start();
+
 			Icons_Manager::render_icon(
 				[
-					'value' => 'fab fa-' . $icon_class,
-					'library' => 'fa-solid',
+					'value' => ( 'fa-solid' === $library ? 'fas fa-' : 'fab fa-' ) . $icon_class,
+					'library' => $library,
 				],
 				[ 'aria-hidden' => 'true' ]
 			);
 
 			$icon = ob_get_clean();
-			$link = esc_html( $member[ $social ] );
+			$link = 'email' === $social ? 'mailto:' . esc_html( $member['email'] ) : esc_html( $member[ $social ] );
 
-			if ( 'email' === $social ) {
-				ob_start();
-
-				Icons_Manager::render_icon(
-					[
-						'value' => 'fas fa-' . $icon_class,
-						'library' => 'fa-solid',
-					],
-					[ 'aria-hidden' => 'true' ]
-				);
-
-				$icon = ob_get_clean();
-				$link = 'mailto:' . esc_html( $member['email'] );
+			// Font icons need their stylesheet; Elementor only loads it for icons chosen in an icon control.
+			if ( ! \Elementor\Plugin::$instance->experiments->is_feature_active( 'e_font_icon_svg' ) ) {
+				wp_enqueue_style( 'elementor-icons-' . $library );
 			}
 
 			$html .= sprintf(

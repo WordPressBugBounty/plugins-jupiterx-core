@@ -2173,6 +2173,15 @@ class Post_Comments extends Base_Widget
 		$dummy_file          = 'extensions/raven/includes/modules/post-comments/dummy/dummy-user';
 		$is_preview_settings = apply_filters('jupiterx_preview_settings_applied_editor_mode', false);
 
+		// Don't expose comments of posts the current visitor is not allowed to see (private, draft, password protected).
+		if (
+			'custom' === $settings['comment_source'] &&
+			! empty($settings['post_source']) &&
+			! \JupiterX_Core\Raven\Utils::can_render_post($settings['post_source'])
+		) {
+			return;
+		}
+
 		//! Only Editor, let admin sees the form as guest.
 		if (
 			Plugin::instance()->editor->is_edit_mode()

@@ -125,6 +125,10 @@ class Facebook {
 
 		$response = wp_remote_get( $url );
 		$response = json_decode( wp_remote_retrieve_body( $response ) );
+		if ( empty( $response->data ) || empty( $response->data->app_id ) || (string) $response->data->app_id !== (string) $client_id ) {
+			wp_send_json_error( esc_html__( 'Unauthorized request', 'jupiterx-core' ) );
+		}
+
 		$api_fbid = $response->data->user_id;
 
 		if ( true === $response->data->is_valid || 1 === $response->data->is_valid ) {

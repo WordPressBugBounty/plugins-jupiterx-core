@@ -613,6 +613,10 @@ abstract class Marquee extends Base_Widget {
 			return;
 		}
 
+		if ( empty( $item['template'] ) || ! Utils::can_render_post( $item['template'] ) ) {
+			return;
+		}
+
 		$frontend = Plugin::instance()->frontend;
 
 		echo $frontend->get_builder_content_for_display( (int) $item['template'], true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

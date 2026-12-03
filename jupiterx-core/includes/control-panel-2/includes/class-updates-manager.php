@@ -39,6 +39,13 @@ class JupiterX_Core_Control_Panel_Updates_Manager {
 	const PRODUCTS_TRANSIENT_KEY = 'jupiterx_cp_settings_products';
 
 	/**
+	 * Transient that throttles re-fetching the products when an update has no installable version.
+	 *
+	 * @since 4.65.0
+	 */
+	const PRODUCTS_REFETCHED_TRANSIENT_KEY = 'jupiterx_core_cp_products_refetched';
+
+	/**
 	 * Artbees themes products API.
 	 *
 	 * @since 4.8.7
@@ -105,76 +112,30 @@ class JupiterX_Core_Control_Panel_Updates_Manager {
 				set_transient( self::UPDATES_TRANSIENT_KEY, $updates, DAY_IN_SECONDS );
 			}
 
+			$products_fetched = false;
+
 			if ( empty( $products ) || $force ) {
-				$products = $this->set_products_transient();
+				$products         = $this->set_products_transient();
+				$products_fetched = true;
 			}
 
-			$updates_ids = array_column( $updates, 'post_id' );
+			$items = $this->merge_updates_with_products( $updates, $products );
 
-			if ( count( $updates_ids ) !== count( $updates ) ) {
-				$updates_theme = array_filter( $updates, function( $item ) {
-					return ! array_key_exists( 'post_id', $item );
-				} );
+			// The updates (1 day) and the products (1 week) are cached separately. When an update is newer than
+			// the saved products, the item has no installable version and its Update button fails. Fetch the
+			// products once, at most once an hour, and match again.
+			if (
+				! $products_fetched &&
+				$this->has_missing_selected_version( $items ) &&
+				false === get_transient( self::PRODUCTS_REFETCHED_TRANSIENT_KEY )
+			) {
+				set_transient( self::PRODUCTS_REFETCHED_TRANSIENT_KEY, 1, HOUR_IN_SECONDS );
 
-				$updates = array_filter( $updates, function( $item ) {
-					return array_key_exists( 'post_id', $item );
-				} );
+				$fresh_products = $this->set_products_transient( true );
 
-				// Re-index the array to maintain sequential indexes
-				$updates = array_values( $updates );
-
-				$merged_updates_theme = [];
-
-				foreach ( $updates_theme as $update_theme ) {
-					if ( 'theme' === $update_theme['type'] ) {
-						$product_theme = array_filter( $products, function( $item ) use ( $update_theme ) {
-							return 'theme' === $item->type && $item->slug === $update_theme['slug'];
-						} );
-
-						$merged_updates_theme[] = (object) array_merge( $update_theme, (array) $product_theme[0] );
-					}
+				if ( ! empty( $fresh_products ) ) {
+					$items = $this->merge_updates_with_products( $updates, $fresh_products );
 				}
-			}
-
-			$updates_lookup = array_combine( $updates_ids, $updates );
-
-			$merged_update = array_filter( $products, function( $item ) use ( $updates_lookup ) {
-				return isset( $updates_lookup[ $item->ID ] );
-			} );
-
-			$merged_update = array_map( function( $item ) use ( $updates_lookup ) {
-				return (object) array_merge( $updates_lookup[ $item->ID ], (array) $item );
-			}, $merged_update );
-
-			if ( ! empty( $updates_theme ) ) {
-				$merged_update = array_merge( $merged_updates_theme, $merged_update );
-			}
-
-			$updates = [];
-			foreach ( $merged_update as $product ) {
-				$product->active_version = $product->current_version;
-
-				$selected_version = [];
-
-				foreach ( $product->versions as $version ) {
-					if ( ! empty( $version ) && ! empty( $product ) && isset( $version->name ) && isset( $product->new_version ) && $version->name === $product->new_version ) {
-						$selected_version = $version;
-						break;
-					}
-				}
-
-				if ( empty( $selected_version ) && isset( $updates_lookup[ $product->ID ]['source'] ) ) {
-					$selected_version = [
-						'url' => $updates_lookup[ $product->ID ]['source'],
-						'name' => $product->new_version,
-					];
-				}
-
-				unset( $product->versions );
-
-				$product->selected_version = $selected_version;
-
-				$updates[] = $product;
 			}
 
 			$auto_updater_state = 'disabled';
@@ -185,12 +146,118 @@ class JupiterX_Core_Control_Panel_Updates_Manager {
 
 			wp_send_json_success( [
 				'last_checked' => $timestamp,
-				'updates' => $updates,
+				'updates' => $items,
 				'auto_updater_state' => $auto_updater_state,
 			] );
 		} catch ( Exception $e ) {
 			wp_send_json_error();
 		}
+	}
+
+	/**
+	 * Merge the updates with the products and pick each update's installable version.
+	 *
+	 * @since 4.65.0
+	 *
+	 * @param array $updates  Updates (theme and plugins).
+	 * @param array $products Products from the Artbees products API.
+	 *
+	 * @return array Update items.
+	 *
+	 * @SuppressWarnings(PHPMD.NPathComplexity)
+	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+	 */
+	private function merge_updates_with_products( $updates, $products ) {
+		$updates_ids = array_column( $updates, 'post_id' );
+
+		if ( count( $updates_ids ) !== count( $updates ) ) {
+			$updates_theme = array_filter( $updates, function( $item ) {
+				return ! array_key_exists( 'post_id', $item );
+			} );
+
+			$updates = array_filter( $updates, function( $item ) {
+				return array_key_exists( 'post_id', $item );
+			} );
+
+			// Re-index the array to maintain sequential indexes
+			$updates = array_values( $updates );
+
+			$merged_updates_theme = [];
+
+			foreach ( $updates_theme as $update_theme ) {
+				if ( 'theme' === $update_theme['type'] ) {
+					$product_theme = array_filter( $products, function( $item ) use ( $update_theme ) {
+						return 'theme' === $item->type && $item->slug === $update_theme['slug'];
+					} );
+
+					$merged_updates_theme[] = (object) array_merge( $update_theme, (array) $product_theme[0] );
+				}
+			}
+		}
+
+		$updates_lookup = array_combine( $updates_ids, $updates );
+
+		$merged_update = array_filter( $products, function( $item ) use ( $updates_lookup ) {
+			return isset( $updates_lookup[ $item->ID ] );
+		} );
+
+		$merged_update = array_map( function( $item ) use ( $updates_lookup ) {
+			return (object) array_merge( $updates_lookup[ $item->ID ], (array) $item );
+		}, $merged_update );
+
+		if ( ! empty( $updates_theme ) ) {
+			$merged_update = array_merge( $merged_updates_theme, $merged_update );
+		}
+
+		$updates = [];
+		foreach ( $merged_update as $product ) {
+			$product->active_version = $product->current_version;
+
+			$selected_version = [];
+
+			foreach ( $product->versions as $version ) {
+				if ( ! empty( $version ) && ! empty( $product ) && isset( $version->name ) && isset( $product->new_version ) && $version->name === $product->new_version ) {
+					$selected_version = $version;
+					break;
+				}
+			}
+
+			if ( empty( $selected_version ) && isset( $updates_lookup[ $product->ID ]['source'] ) ) {
+				$selected_version = [
+					'url' => $updates_lookup[ $product->ID ]['source'],
+					'name' => $product->new_version,
+				];
+			}
+
+			unset( $product->versions );
+
+			$product->selected_version = $selected_version;
+
+			$updates[] = $product;
+		}
+
+		return $updates;
+	}
+
+	/**
+	 * Whether any update item has no installable version.
+	 *
+	 * @since 4.65.0
+	 *
+	 * @param array $items Update items.
+	 *
+	 * @return boolean
+	 */
+	private function has_missing_selected_version( $items ) {
+		foreach ( $items as $item ) {
+			$selected_version = isset( $item->selected_version ) ? (array) $item->selected_version : [];
+
+			if ( empty( $selected_version['name'] ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -367,11 +434,15 @@ class JupiterX_Core_Control_Panel_Updates_Manager {
 	 *
 	 * @since 4.8.7
 	 *
-	 * @return array
+	 * @param boolean $soft On failure return false and keep the saved products, instead of ending the request
+	 *                      with an error (since Next).
+	 *
+	 * @return array|false
 	 *
 	 * @SuppressWarnings(PHPMD.NPathComplexity)
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 */
-	private function set_products_transient() {
+	private function set_products_transient( $soft = false ) {
 		$products = [];
 
 		$products = wp_remote_retrieve_body(
@@ -385,7 +456,7 @@ class JupiterX_Core_Control_Panel_Updates_Manager {
 		$products = json_decode( $products );
 
 		if ( ! is_array( $products ) || empty( $products ) ) {
-			wp_send_json_error( __( 'There\'s a problem in fetching the products.', 'jupiterx-core' ) );
+			return $this->products_fetch_failed( __( 'There\'s a problem in fetching the products.', 'jupiterx-core' ), $soft );
 		}
 
 		if ( ! jupiterx_is_pro() ) {
@@ -396,7 +467,7 @@ class JupiterX_Core_Control_Panel_Updates_Manager {
 			$wp_theme = json_decode( $wp_theme );
 
 			if ( ! is_object( $wp_theme ) || empty( $wp_theme ) ) {
-				wp_send_json_error( __( 'There\'s a problem in fetching the products.', 'jupiterx-core' ) );
+				return $this->products_fetch_failed( __( 'There\'s a problem in fetching the products.', 'jupiterx-core' ), $soft );
 			}
 
 			// Get jupitrx-lite versions from WP api.
@@ -437,7 +508,7 @@ class JupiterX_Core_Control_Panel_Updates_Manager {
 			$wp_plugin = json_decode( $wp_plugin );
 
 			if ( ! is_object( $wp_plugin ) || empty( $wp_plugin ) ) {
-				wp_send_json_error( __( 'There\'s a problem in fetching the wp-repo plugins\' versions.', 'jupiterx-core' ) );
+				return $this->products_fetch_failed( __( 'There\'s a problem in fetching the wp-repo plugins\' versions.', 'jupiterx-core' ), $soft );
 			}
 
 			foreach ( $wp_plugin->versions as $name => $url ) {
@@ -455,6 +526,24 @@ class JupiterX_Core_Control_Panel_Updates_Manager {
 		set_transient( self::PRODUCTS_TRANSIENT_KEY, $products, WEEK_IN_SECONDS );
 
 		return $products;
+	}
+
+	/**
+	 * Handle a failed products fetch.
+	 *
+	 * @since 4.65.0
+	 *
+	 * @param string  $message Error message.
+	 * @param boolean $soft    Return false instead of ending the request.
+	 *
+	 * @return false
+	 */
+	private function products_fetch_failed( $message, $soft ) {
+		if ( $soft ) {
+			return false;
+		}
+
+		wp_send_json_error( $message );
 	}
 }
 

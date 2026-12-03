@@ -68,14 +68,17 @@ class Jupiterx_Product_Review_Content {
 		$args = [
 			'post_id' => $this->id,
 			'type'    => 'review',
+			'status'  => 'approve',
 		];
+
+		// Like the core comment template, show logged-in users their own reviews awaiting moderation.
+		if ( is_user_logged_in() ) {
+			$args['include_unapproved'] = [ get_current_user_id() ];
+		}
 
 		$show_pagination = false;
 
-		$total_comments = get_comments( [
-			'post_id' => $this->id,
-			'count' => true,
-		] );
+		$total_comments = get_comments( array_merge( $args, [ 'count' => true ] ) );
 
 		$comments_per_page = get_option( 'comments_per_page', 50 );
 		$total_pages       = ceil( $total_comments / $comments_per_page );
@@ -240,6 +243,8 @@ class Jupiterx_Product_Review_Content {
 	}
 
 	public function rating( $rating ) {
+		$rating = min( 5, max( 0, (int) $rating ) );
+
 		for ( $i = 1; $i <= $rating; $i++ ) {
 			echo '<label class="jupiterx-product-review-marked"></label>';
 		}

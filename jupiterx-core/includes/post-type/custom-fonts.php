@@ -38,9 +38,9 @@ class JupiterX_Fonts_Post_Type {
 			'show_in_menu'        => false,
 			'can_export'          => true,
 			'exclude_from_search' => true,
-			'publicly_queryable'  => true,
+			'publicly_queryable'  => false,
 			'capability_type'     => 'post',
-			'show_in_rest'        => true,
+			'show_in_rest'        => false,
 		];
 
 		register_post_type( self::POST_TYPE, $args );

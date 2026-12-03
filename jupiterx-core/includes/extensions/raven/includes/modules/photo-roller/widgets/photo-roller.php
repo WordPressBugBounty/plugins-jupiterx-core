@@ -223,7 +223,7 @@ class Photo_Roller extends Base_Widget {
 							$image_url_breakpoint = $image_url_breakpoint[0];
 						}
 
-						ElementorUtils::print_unescaped_internal_string( "<source media='({$breakpoint->get_direction()}-width:{$breakpoint->get_value()}px)' srcset='{$image_url_breakpoint}'>" );
+						ElementorUtils::print_unescaped_internal_string( "<source media='({$breakpoint->get_direction()}-width:{$breakpoint->get_value()}px)' srcset='" . esc_attr( esc_url( $image_url_breakpoint ) ) . "'>" );
 					} ?>
 					<img class="raven-photo-roller-frame-img" src="<?php echo esc_url( $image_url ); ?>" alt="" itemprop="image">
 				</picture>
@@ -264,13 +264,13 @@ class Photo_Roller extends Base_Widget {
 
 		// phpcs:disable
 		printf(
-			'%1$s { background-image: url(%2$s); }',
+			'%1$s { background-image: url("%2$s"); }',
 			$selector_after,
-			$image_url
+			esc_url_raw( $image_url )
 		);
 
 		if ( isset( $settings['image']['width'] ) ) {
-			printf( '%1$s, %1$s img { width: %2$spx; height: %3$spx; }', $selector, $settings['image']['width'], $settings['image']['height'] );
+			printf( '%1$s, %1$s img { width: %2$spx; height: %3$spx; }', $selector, $this->sanitize_dimension( $settings['image']['width'] ), $this->sanitize_dimension( $settings['image']['height'] ) );
 		}
 		// phpcs:enable
 
@@ -287,8 +287,8 @@ class Photo_Roller extends Base_Widget {
 				$breakpoint->get_direction(),
 				$breakpoint->get_value(),
 				$selector,
-				$settings[ "image_{$breakpoint_name}" ]['width'],
-				$settings[ "image_{$breakpoint_name}" ]['height']
+				$this->sanitize_dimension( $settings[ "image_{$breakpoint_name}" ]['width'] ),
+				$this->sanitize_dimension( $settings[ "image_{$breakpoint_name}" ]['height'] )
 			);
 			// phpcs:enable
 
@@ -304,16 +304,27 @@ class Photo_Roller extends Base_Widget {
 
 			// phpcs:disable
 			printf(
-				'@media (%1$s-width: %2$spx) { %3$s { background-image: url(%4$s); } }',
+				'@media (%1$s-width: %2$spx) { %3$s { background-image: url("%4$s"); } }',
 				$breakpoint->get_direction(),
 				$breakpoint->get_value(),
 				$selector_after,
-				$image_url
+				esc_url_raw( $image_url )
 			);
 			// phpcs:enable
 		}
 
 		echo '</style>';
+	}
+
+	/**
+	 * Cast a dimension to an integer for inline CSS, keeping empty values empty.
+	 *
+	 * @param mixed $value Dimension value.
+	 *
+	 * @return int|string
+	 */
+	private function sanitize_dimension( $value ) {
+		return ( '' === (string) $value ) ? '' : absint( $value );
 	}
 
 	protected function get_image_src( $settings, $breakpoint_name = null ) {

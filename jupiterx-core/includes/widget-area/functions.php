@@ -19,6 +19,10 @@ add_action( 'wp_ajax_jupiterx_add_custom_widget_area', 'jupiterx_core_add_custom
 function jupiterx_core_add_custom_widget_area() {
 	check_ajax_referer( 'jupiterx_add_custom_widget_area' );
 
+	if ( ! current_user_can( 'edit_theme_options' ) ) {
+		wp_send_json_error( __( 'You do not have access to this section', 'jupiterx-core' ) );
+	}
+
 	$sidebars = jupiterx_get_option( 'custom_sidebars' );
 
 	if ( empty( $sidebars ) ) {
@@ -46,7 +50,7 @@ add_action( 'wp_ajax_jupiterx_delete_custom_widget_area', 'jupiterx_core_delete_
  * @return void
  */
 function jupiterx_core_delete_custom_widget_area() {
-	if ( ! current_user_can( 'edit_others_posts' ) || ! current_user_can( 'edit_others_pages' ) ) {
+	if ( ! current_user_can( 'edit_theme_options' ) ) {
 		wp_send_json_error( 'You do not have access to this section', 'jupiterx-core' );
 	}
 

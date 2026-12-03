@@ -173,7 +173,7 @@ class JupiterX_Widget_Posts extends JupiterX_Widget {
 		$show_date           = $instance['post_date'];
 		$show_comments_count = $instance['comments_count'];
 		$show_thumbnail      = $instance['thumbnail'];
-		$post_num            = $instance['posts_num'];
+		$post_num            = intval( $instance['posts_num'] );
 		$orderby             = $instance['order_by'];
 
 		$category_option = 'post' === $post_type ? 'category' : 'portfolio_category';
@@ -194,8 +194,10 @@ class JupiterX_Widget_Posts extends JupiterX_Widget {
 		if ( 'comments' === $query_type ) {
 
 			$comments = get_comments( [
-				'post_type' => $post_type,
-				'number'    => $post_num,
+				'post_type'   => $post_type,
+				'number'      => $post_num,
+				'status'      => 'approve',
+				'post_status' => 'publish',
 			] );
 
 			$this->comments( $comments, $show_date, $show_comments_count );

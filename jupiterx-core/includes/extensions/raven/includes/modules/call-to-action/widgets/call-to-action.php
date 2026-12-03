@@ -1542,7 +1542,7 @@ class Call_To_Action extends Base_Widget {
 		$this->add_render_attribute( 'wrapper', 'class', 'raven-cta' );
 
 		$this->add_render_attribute( 'background_image', 'style', [
-			'background-image: url(' . $bg_image . ');',
+			'background-image: url("' . ( empty( $bg_image ) ? '' : esc_url( $bg_image ) ) . '");',
 		] );
 
 		$this->add_render_attribute( 'title', 'class', [

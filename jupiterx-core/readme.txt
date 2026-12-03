@@ -3,7 +3,7 @@ Contributors: artbees
 Tags: jupiter, jupiterx
 Requires at least: 5.6
 Tested up to: 7.1.3
-Stable tag: 4.62.0
+Stable tag: 4.65.0
 Requires PHP: 7.0
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -29,6 +29,70 @@ It's worth mentioning that, some of the features are disabled for the Jupiter X 
 2. Activate the plugin through the 'Plugins' menu in WordPress.
 
 == Changelog ==
+
+= v4.65.0
+  * Added Video cards widget.
+  * Added Image Sequence widget.
+  * Improved Cart widget to display variation names instead of the attribute slugs.
+  * Improved the Control Panel Update page to fetch the latest plugins list.
+  * Improved Advanced Menu to style the desktop submenu as one panel.
+  * Improved Popups to prevent hiding the sticky header behind the popup with the header toolbar and leave an empty strip under it.
+  * Improved the Form widget to prevent crashes when an unknown field type exists.
+  * Improved Content Switch widget to support different types of headings like H1, H2, ...
+  * Improved the Advanced Tab widget to prevent overriding the text color and font of any widget inside it.
+  * Improved Inline SVG widget to prevent crashes when the site is behind HTTP auth or can't reach itself.
+  * Improved Timeline widget to customize active-step glow and card button shadow.
+  * Improved popups with a header toolbar to prevent an empty gap under it for logged-in users.
+  * Improved hover animations on Raven Button, Form and Pricing Table widgets.
+  * Improved Social Login widget to display Google sign-in button based on site language.
+  * Fixed Sticky header to prevent page jump when the header doesn't overlap content.
+  * Fixed deleting the WooCommerce attribute cache to prevent 404 on filter links.
+  * Fixed JS error on Popups with "On scroll to element" trigger.
+  * Fixed the wp-admin fatal error on Elementor below 3.31.
+
+= v4.64.0
+  * Added SEO basics like meta description, share image, title pattern and business JSON-LD.
+  * Added Logo Grid Widget.
+  * Added View More Widget.
+  * Added Smart Listing Widget.
+  * Added Smart Tiles Widget.
+  * Added Banner Widget.
+  * Added Listing Filters Widgets.
+  * Added Listing Calendar widget.
+  * Added Date Filter widget.
+  * Added Rating Filter widget.
+  * Added Gallery and Repeater field types for the ACF free plugin.
+  * Added Unfold widget.
+  * Added Scroll Navigation widget.
+  * Added Table widget.
+  * Added Listing Field dynamic tag.
+  * Added Field List widget.
+  * Added Audio Player Widget.
+  * Added Badge Widget.
+  * Added Cards layout for checkbox and radio options, with an icon and description on the form widget.
+  * Added tags per item with a legend, "from" price prefix and a duration line to the Price List Widget.
+  * Added Layered Parallax to sections and containers.
+  * Added optional second part to support two-tone headings.
+  * Added per-device Column Order setting.
+  * Added Fixed footer and header overlay options on page settings when Simplicity Mode is enabled.
+  * Added Create Post action and Calculated form field to Form Widget.
+  * Added Sticky behavior to Column.
+  * Added a subtitle on each side, an icon on the back and icon box styles on the Flip Box widget.
+  * Added overlay color, play icon opacity, video width, alignment, external self-hosted URL on Video Widget.
+  * Added an optional newsletter opt-in to license registration.
+  * Added template slides, per-element animations and video backgrounds to the Slider Widget.
+  * Improved Testimonial Carousel widget to keep a template slide's own text styles.
+  * Improved Team Members Widget to print brand social icons without the solid SVG lookup.
+  * Update widgets and other Core-shipped asset links with the Core plugin version.
+  * Update pill style with the labels inside the switch on the Content Switch Widget.
+  * Fixed layout shifts when using custom size on the Image Widget.
+  * Fixed nested container jumps to the wrong position and width when adding sticky motion effects to it.
+  * Fixed one accordion's collapsible setting applies to every accordion on the page for Advanced Accordion Widget.
+
+= v4.63.0
+  * Fixed Security Issues.
+  * Fixed Full domain WP Rocket clear cache on Saving single Post.
+
 
 = v4.62.0
   * Added Site Review Feature to JupiterX.

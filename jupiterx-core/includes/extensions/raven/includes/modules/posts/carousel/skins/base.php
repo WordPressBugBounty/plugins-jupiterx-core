@@ -1344,7 +1344,7 @@ abstract class Base extends Skin_Base {
 		$pagination_type     = $this->get_instance_value( 'pagination_type' );
 		?>
 				</div>
-		<div class="swiper-pagination swiper-pager-<?php echo $pagination_position?> <?php echo $pagination_type?>-pagination-type"></div>
+		<div class="swiper-pagination swiper-pager-<?php echo esc_attr( $pagination_position ); ?> <?php echo esc_attr( $pagination_type ); ?>-pagination-type"></div>
 		</div>
 
 			<?php if ( $arrow ) : ?>

@@ -103,6 +103,38 @@ class Video extends Base_Widget {
 		);
 
 		$this->add_control(
+			'insert_url',
+			[
+				'label' => esc_html__( 'External URL', 'jupiterx-core' ),
+				'type' => 'switcher',
+				'condition' => [
+					'video_type' => 'hosted',
+				],
+			]
+		);
+
+		$this->add_control(
+			'external_url',
+			[
+				'label' => esc_html__( 'URL', 'jupiterx-core' ),
+				'type' => 'url',
+				'autocomplete' => false,
+				'options' => false,
+				'label_block' => true,
+				'show_label' => false,
+				'placeholder' => esc_html__( 'Enter your URL', 'jupiterx-core' ),
+				'condition' => [
+					'video_type' => 'hosted',
+					'insert_url' => 'yes',
+				],
+				'dynamic' => [
+					'active' => true,
+					'categories' => [ 'post_meta', 'url' ],
+				],
+			]
+		);
+
+		$this->add_control(
 			'hosted_link',
 			[
 				'label' => esc_html__( 'Upload Video - MP4', 'jupiterx-core' ),
@@ -114,6 +146,7 @@ class Video extends Base_Widget {
 				],
 				'condition' => [
 					'video_type' => 'hosted',
+					'insert_url!' => 'yes',
 				],
 				'dynamic' => [
 					'active' => true,
@@ -133,6 +166,7 @@ class Video extends Base_Widget {
 				],
 				'condition' => [
 					'video_type' => 'hosted',
+					'insert_url!' => 'yes',
 				],
 				'dynamic' => [
 					'active' => true,
@@ -934,6 +968,20 @@ class Video extends Base_Widget {
 		);
 
 		$this->add_control(
+			'image_overlay_color',
+			[
+				'label' => esc_html__( 'Overlay Color', 'jupiterx-core' ),
+				'type' => 'color',
+				'selectors' => [
+					'{{WRAPPER}} .raven-video-thumbnail:after' => 'background-color: {{VALUE}};',
+				],
+				'condition' => [
+					'show_image_overlay' => 'yes',
+				],
+			]
+		);
+
+		$this->add_control(
 			'show_play_icon',
 			[
 				'label' => esc_html__( 'Play Icon', 'jupiterx-core' ),
@@ -1032,6 +1080,63 @@ class Video extends Base_Widget {
 			[
 				'label' => esc_html__( 'Video', 'jupiterx-core' ),
 				'tab' => 'style',
+			]
+		);
+
+		$this->add_responsive_control(
+			'video_width',
+			[
+				'label' => esc_html__( 'Width', 'jupiterx-core' ),
+				'type' => 'slider',
+				'size_units' => [ 'px', '%', 'vw' ],
+				'range' => [
+					'px' => [
+						'min' => 0,
+						'max' => 2000,
+					],
+					'%' => [
+						'min' => 0,
+						'max' => 100,
+					],
+					'vw' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .raven-widget-wrapper' => 'max-width: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'video_align',
+			[
+				'label' => esc_html__( 'Alignment', 'jupiterx-core' ),
+				'type' => 'choose',
+				'options' => [
+					'left' => [
+						'title' => esc_html__( 'Left', 'jupiterx-core' ),
+						'icon' => 'eicon-h-align-left',
+					],
+					'center' => [
+						'title' => esc_html__( 'Center', 'jupiterx-core' ),
+						'icon' => 'eicon-h-align-center',
+					],
+					'right' => [
+						'title' => esc_html__( 'Right', 'jupiterx-core' ),
+						'icon' => 'eicon-h-align-right',
+					],
+				],
+				'selectors_dictionary' => [
+					'left' => 'margin-left: 0; margin-right: auto;',
+					'center' => 'margin-left: auto; margin-right: auto;',
+					'right' => 'margin-left: auto; margin-right: 0;',
+				],
+				'selectors' => [
+					'{{WRAPPER}} .raven-widget-wrapper' => '{{VALUE}}',
+				],
+				'separator' => 'after',
 			]
 		);
 
@@ -1203,6 +1308,27 @@ class Video extends Base_Widget {
 			]
 		);
 
+		// Normal state only: the icon font still turns fully opaque on hover.
+		$this->add_control(
+			'play_icon_opacity',
+			[
+				'label' => esc_html__( 'Opacity', 'jupiterx-core' ),
+				'type' => 'slider',
+				'range' => [
+					'px' => [
+						'min' => 0,
+						'max' => 1,
+						'step' => 0.01,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .raven-video-play i' => 'opacity: {{SIZE}};',
+					'{{WRAPPER}} .raven-video-play svg' => 'opacity: {{SIZE}}; transition: all .2s ease-in-out;',
+					'{{WRAPPER}} .raven-video-thumbnail:hover .raven-video-play i, {{WRAPPER}} .raven-video-thumbnail:hover .raven-video-play svg' => 'opacity: 1;',
+				],
+			]
+		);
+
 		$this->add_responsive_control(
 			'play_icon_container_spacing',
 			[
@@ -1277,6 +1403,7 @@ class Video extends Base_Widget {
 	}
 
 	protected function render() {
+		// phpcs:disable Squiz.PHP.EmbeddedPhp -- Attribute strings are printed inline in the markup below.
 		$settings = $this->get_settings_for_display();
 
 		$migration_allowed = Elementor::$instance->icons_manager->is_migration_allowed();
@@ -1435,6 +1562,7 @@ class Video extends Base_Widget {
 			<?php endif; ?>
 		</div>
 		<?php
+		// phpcs:enable Squiz.PHP.EmbeddedPhp
 	}
 
 	public function render_plain_content() {
@@ -1455,16 +1583,20 @@ class Video extends Base_Widget {
 				break;
 
 			case 'hosted':
-				// WPML Compatibility.
-				$settings['hosted_link']['id']  = apply_filters( 'wpml_object_id', $settings['hosted_link']['id'], 'attachment', true );
-				$settings['hosted_link']['url'] = wp_get_attachment_url( $settings['hosted_link']['id'] );
+				if ( 'yes' === $settings['insert_url'] ) {
+					$url = $this->get_external_url();
+				} else {
+					// WPML Compatibility.
+					$settings['hosted_link']['id']  = apply_filters( 'wpml_object_id', $settings['hosted_link']['id'], 'attachment', true );
+					$settings['hosted_link']['url'] = wp_get_attachment_url( $settings['hosted_link']['id'] );
 
-				$settings['hosted_link_webm']['id']  = apply_filters( 'wpml_object_id', $settings['hosted_link_webm']['id'], 'attachment', true );
-				$settings['hosted_link_webm']['url'] = wp_get_attachment_url( $settings['hosted_link_webm']['id'] );
+					$settings['hosted_link_webm']['id']  = apply_filters( 'wpml_object_id', $settings['hosted_link_webm']['id'], 'attachment', true );
+					$settings['hosted_link_webm']['url'] = wp_get_attachment_url( $settings['hosted_link_webm']['id'] );
 
-				$url = ! empty( $settings['hosted_link']['url'] )
-						? $settings['hosted_link']['url']
-						: ( ! empty( $settings['hosted_link_webm']['url'] ) ? $settings['hosted_link_webm']['url'] : '' );
+					$url = ! empty( $settings['hosted_link']['url'] )
+							? $settings['hosted_link']['url']
+							: ( ! empty( $settings['hosted_link_webm']['url'] ) ? $settings['hosted_link_webm']['url'] : '' );
+				}
 
 				if ( $settings['start_time'] || $settings['end_time'] ) {
 					$url .= '#t=';
@@ -1536,18 +1668,27 @@ class Video extends Base_Widget {
 		}
 
 		if ( 'hosted' === $type ) {
-			// WPML Compatibility.
-			$settings['hosted_link']['id']  = apply_filters( 'wpml_object_id', $settings['hosted_link']['id'], 'attachment', true );
-			$settings['hosted_link']['url'] = wp_get_attachment_url( $settings['hosted_link']['id'] );
+			if ( 'yes' === $settings['insert_url'] ) {
+				$sources = $this->get_external_sources();
+			} else {
+				// WPML Compatibility.
+				$settings['hosted_link']['id']  = apply_filters( 'wpml_object_id', $settings['hosted_link']['id'], 'attachment', true );
+				$settings['hosted_link']['url'] = wp_get_attachment_url( $settings['hosted_link']['id'] );
 
-			$settings['hosted_link_webm']['id']  = apply_filters( 'wpml_object_id', $settings['hosted_link_webm']['id'], 'attachment', true );
-			$settings['hosted_link_webm']['url'] = wp_get_attachment_url( $settings['hosted_link_webm']['id'] );
+				$settings['hosted_link_webm']['id']  = apply_filters( 'wpml_object_id', $settings['hosted_link_webm']['id'], 'attachment', true );
+				$settings['hosted_link_webm']['url'] = wp_get_attachment_url( $settings['hosted_link_webm']['id'] );
+
+				$sources = [
+					'src' => $settings['hosted_link']['url'],
+					'webm' => $settings['hosted_link_webm']['url'],
+				];
+			}
 
 			$params['muted']  = '0';
 			$params['width']  = '0';
 			$params['height'] = '0';
-			$params['src']    = $settings['hosted_link']['url'];
-			$params['webm']   = $settings['hosted_link_webm']['url'];
+			$params['src']    = $sources['src'];
+			$params['webm']   = $sources['webm'];
 			$params['style']  = 'max-width: 100%; height: 100% !important; width: 100% !important;';
 
 			if ( $settings['hosted_autoplay'] ) {
@@ -1557,6 +1698,40 @@ class Video extends Base_Widget {
 		}
 
 		return $params;
+	}
+
+	/**
+	 * Self-hosted video URL typed in the External URL field (dynamic tags parsed).
+	 *
+	 * @return string
+	 */
+	private function get_external_url() {
+		$external_url = $this->get_settings_for_display( 'external_url' );
+
+		return ! empty( $external_url['url'] ) ? trim( $external_url['url'] ) : '';
+	}
+
+	/**
+	 * External URL as the player sources: a .webm file is the WebM source,
+	 * anything else the MP4 one.
+	 *
+	 * @return array
+	 */
+	private function get_external_sources() {
+		$url  = $this->get_external_url();
+		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+
+		if ( 'webm' === strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) ) {
+			return [
+				'src' => '',
+				'webm' => $url,
+			];
+		}
+
+		return [
+			'src' => $url,
+			'webm' => '',
+		];
 	}
 
 	private function get_hosted_shortcode( $settings ) {
@@ -1588,6 +1763,15 @@ class Video extends Base_Widget {
 		if ( $settings['end_time'] ) {
 			$hosted_params['src']  .= ',' . $settings['end_time'];
 			$hosted_params['webm'] .= ',' . $settings['end_time'];
+		}
+
+		// An External URL fills one source; leave the other out instead of printing a bare time fragment.
+		if ( 'yes' === $settings['insert_url'] ) {
+			foreach ( $this->get_external_sources() as $source => $url ) {
+				if ( empty( $url ) ) {
+					$hosted_params[ $source ] = '';
+				}
+			}
 		}
 
 		$source_mp4  = '';

@@ -183,6 +183,20 @@ class Flip_Box extends Base_Widget {
 			]
 		);
 
+		$this->add_control(
+			'subtitle_text_front',
+			[
+				'label' => esc_html__( 'Subtitle', 'jupiterx-core' ),
+				'type' => 'text',
+				'default' => '',
+				'placeholder' => esc_html__( 'Enter your subtitle', 'jupiterx-core' ),
+				'dynamic' => [
+					'active' => true,
+				],
+				'label_block' => true,
+			]
+		);
+
 		$this->end_controls_tab();
 
 		$this->start_controls_tab( 'side_front_background_tab', [ 'label' => esc_html__( 'Background', 'jupiterx-core' ) ] );
@@ -272,6 +286,18 @@ class Flip_Box extends Base_Widget {
 		$this->start_controls_tab( 'side_back_content_tab', [ 'label' => esc_html__( 'Content', 'jupiterx-core' ) ] );
 
 		$this->add_control(
+			'back_icon',
+			[
+				'label' => esc_html__( 'Icon', 'jupiterx-core' ),
+				'type' => 'icons',
+				'default' => [
+					'value' => '',
+					'library' => '',
+				],
+			]
+		);
+
+		$this->add_control(
 			'title_text_back',
 			[
 				'label' => esc_html__( 'Title & Description', 'jupiterx-core' ),
@@ -298,6 +324,20 @@ class Flip_Box extends Base_Widget {
 				],
 				'rows' => 10,
 				'show_label' => false,
+			]
+		);
+
+		$this->add_control(
+			'subtitle_text_back',
+			[
+				'label' => esc_html__( 'Subtitle', 'jupiterx-core' ),
+				'type' => 'text',
+				'default' => '',
+				'placeholder' => esc_html__( 'Enter your subtitle', 'jupiterx-core' ),
+				'dynamic' => [
+					'active' => true,
+				],
+				'label_block' => true,
 			]
 		);
 
@@ -522,6 +562,26 @@ class Flip_Box extends Base_Widget {
 				'condition' => [
 					'flip_effect' => 'flip',
 				],
+			]
+		);
+
+		$this->add_control(
+			'subtitle_html_tag',
+			[
+				'label' => esc_html__( 'Subtitle HTML Tag', 'jupiterx-core' ),
+				'type' => 'select',
+				'options' => [
+					'h1' => 'H1',
+					'h2' => 'H2',
+					'h3' => 'H3',
+					'h4' => 'H4',
+					'h5' => 'H5',
+					'h6' => 'H6',
+					'div' => 'div',
+					'span' => 'span',
+					'p' => 'p',
+				],
+				'default' => 'h4',
 			]
 		);
 
@@ -893,6 +953,16 @@ class Flip_Box extends Base_Widget {
 			]
 		);
 
+		// The Stacked and Framed views draw their own box.
+		$this->register_controls_style_icon_box(
+			'icon_box',
+			'{{WRAPPER}} .raven-flip-box__front .elementor-view-default .elementor-icon',
+			[
+				'graphic_element' => 'icon',
+				'icon_view' => 'default',
+			]
+		);
+
 		$this->add_control(
 			'heading_title_style_front',
 			[
@@ -920,8 +990,23 @@ class Flip_Box extends Base_Widget {
 					'{{WRAPPER}} .raven-flip-box__front .raven-flip-box__layer__title' => 'margin-bottom: {{SIZE}}{{UNIT}};',
 				],
 				'condition' => [
-					'description_text_front!' => '',
 					'title_text_front!' => '',
+				],
+				// The title has a text below it: the description or the subtitle.
+				'conditions' => [
+					'relation' => 'or',
+					'terms' => [
+						[
+							'name' => 'description_text_front',
+							'operator' => '!==',
+							'value' => '',
+						],
+						[
+							'name' => 'subtitle_text_front',
+							'operator' => '!==',
+							'value' => '',
+						],
+					],
 				],
 			]
 		);
@@ -962,6 +1047,8 @@ class Flip_Box extends Base_Widget {
 				'selector' => '{{WRAPPER}} .raven-flip-box__front .raven-flip-box__layer__title',
 			]
 		);
+
+		$this->register_controls_style_subtitle( 'front' );
 
 		$this->add_control(
 			'heading_description_style_front',
@@ -1105,6 +1192,8 @@ class Flip_Box extends Base_Widget {
 			]
 		);
 
+		$this->register_controls_style_back_icon();
+
 		$this->add_control(
 			'heading_title_style_back',
 			[
@@ -1173,6 +1262,8 @@ class Flip_Box extends Base_Widget {
 				'selector' => '{{WRAPPER}} .raven-flip-box__back .raven-flip-box__layer__title',
 			]
 		);
+
+		$this->register_controls_style_subtitle( 'back' );
 
 		$this->add_control(
 			'heading_description_style_back',
@@ -1426,6 +1517,229 @@ class Flip_Box extends Base_Widget {
 		$this->end_controls_section();
 	}
 
+	/**
+	 * Back icon style controls.
+	 */
+	protected function register_controls_style_back_icon() {
+		$this->add_control(
+			'heading_back_icon_style',
+			[
+				'type' => 'heading',
+				'label' => esc_html__( 'Icon', 'jupiterx-core' ),
+				'separator' => 'before',
+				'condition' => [
+					'back_icon[value]!' => '',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'back_icon_spacing',
+			[
+				'label' => esc_html__( 'Spacing', 'jupiterx-core' ),
+				'type' => 'slider',
+				'size_units' => [ 'px', 'em', 'rem' ],
+				'range' => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .raven-flip-box__back-icon' => 'margin-bottom: {{SIZE}}{{UNIT}};',
+				],
+				'condition' => [
+					'back_icon[value]!' => '',
+				],
+			]
+		);
+
+		$this->add_control(
+			'back_icon_color',
+			[
+				'label' => esc_html__( 'Color', 'jupiterx-core' ),
+				'type' => 'color',
+				'default' => '',
+				'selectors' => [
+					'{{WRAPPER}} .raven-flip-box__back-icon' => 'color: {{VALUE}};',
+				],
+				'condition' => [
+					'back_icon[value]!' => '',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'back_icon_size',
+			[
+				'label' => esc_html__( 'Icon Size', 'jupiterx-core' ),
+				'type' => 'slider',
+				'size_units' => [ 'px', 'em', 'rem' ],
+				'range' => [
+					'px' => [
+						'min' => 6,
+						'max' => 300,
+					],
+				],
+				'selectors' => [
+					'{{WRAPPER}} .raven-flip-box__back-icon' => 'font-size: {{SIZE}}{{UNIT}};',
+				],
+				'condition' => [
+					'back_icon[value]!' => '',
+				],
+			]
+		);
+
+		$this->register_controls_style_icon_box(
+			'back_icon_box',
+			'{{WRAPPER}} .raven-flip-box__back-icon-box',
+			[
+				'back_icon[value]!' => '',
+			]
+		);
+	}
+
+	/**
+	 * Icon box style controls: a sized box with background, border and
+	 * shadow around an icon. Every control is empty by default.
+	 *
+	 * @param string $prefix    Control name prefix.
+	 * @param string $selector  The icon box selector.
+	 * @param array  $condition Controls condition.
+	 */
+	protected function register_controls_style_icon_box( $prefix, $selector, $condition ) {
+		$this->add_control(
+			'heading_' . $prefix . '_style',
+			[
+				'type' => 'heading',
+				'label' => esc_html__( 'Icon Box', 'jupiterx-core' ),
+				'separator' => 'before',
+				'condition' => $condition,
+			]
+		);
+
+		$this->add_responsive_control(
+			$prefix . '_size',
+			[
+				'label' => esc_html__( 'Box Size', 'jupiterx-core' ),
+				'type' => 'slider',
+				'size_units' => [ 'px', 'em', 'rem' ],
+				'range' => [
+					'px' => [
+						'min' => 6,
+						'max' => 300,
+					],
+				],
+				'selectors' => [
+					// A minimum, so an icon larger than the box grows it instead of being squeezed.
+					$selector => 'display: inline-flex; align-items: center; justify-content: center; min-width: {{SIZE}}{{UNIT}}; min-height: {{SIZE}}{{UNIT}};',
+				],
+				'condition' => $condition,
+			]
+		);
+
+		$this->add_control(
+			$prefix . '_background_color',
+			[
+				'label' => esc_html__( 'Background Color', 'jupiterx-core' ),
+				'type' => 'color',
+				'default' => '',
+				'selectors' => [
+					$selector => 'background-color: {{VALUE}};',
+				],
+				'condition' => $condition,
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Border::get_type(),
+			[
+				'name' => $prefix . '_border',
+				'selector' => $selector,
+				'condition' => $condition,
+			]
+		);
+
+		$this->add_control(
+			$prefix . '_border_radius',
+			[
+				'label' => esc_html__( 'Border Radius', 'jupiterx-core' ),
+				'type' => 'dimensions',
+				'size_units' => [ 'px', '%' ],
+				'selectors' => [
+					$selector => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+				'condition' => $condition,
+			]
+		);
+
+		$this->add_group_control(
+			'box-shadow',
+			[
+				'name' => $prefix . '_shadow',
+				'selector' => $selector,
+				'condition' => $condition,
+			]
+		);
+	}
+
+	/**
+	 * Subtitle style controls for one side.
+	 *
+	 * @param string $side front or back.
+	 */
+	protected function register_controls_style_subtitle( $side ) {
+		// Not conditioned on the subtitle text, which stays empty when it comes from a dynamic tag.
+		$selector = '{{WRAPPER}} .raven-flip-box__' . $side . ' .raven-flip-box__layer__subtitle';
+
+		$this->add_control(
+			'heading_subtitle_style_' . $side,
+			[
+				'type' => 'heading',
+				'label' => esc_html__( 'Subtitle', 'jupiterx-core' ),
+				'separator' => 'before',
+			]
+		);
+
+		$this->add_responsive_control(
+			'subtitle_spacing_' . $side,
+			[
+				'label' => esc_html__( 'Spacing', 'jupiterx-core' ),
+				'type' => 'slider',
+				'size_units' => [ 'px', 'em', 'rem' ],
+				'range' => [
+					'px' => [
+						'min' => 0,
+						'max' => 100,
+					],
+				],
+				'selectors' => [
+					$selector => 'margin-bottom: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'subtitle_color_' . $side,
+			[
+				'label' => esc_html__( 'Text Color', 'jupiterx-core' ),
+				'type' => 'color',
+				'default' => '',
+				'selectors' => [
+					$selector => 'color: {{VALUE}}',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			Group_Control_Typography::get_type(),
+			[
+				'name' => 'subtitle_typography_' . $side,
+				'selector' => $selector,
+			]
+		);
+	}
+
 	protected function render() {
 		$settings    = $this->get_settings_for_display();
 		$wrapper_tag = 'div';
@@ -1455,13 +1769,21 @@ class Flip_Box extends Base_Widget {
 
 			<div class="raven-flip-box__layer__overlay">
 				<div class="raven-flip-box__layer__inner">
-					<?php if ( ! empty( $settings['title_text_back'] ) ) : ?>
+					<?php
+					$this->render_back_icon( $settings );
+
+					if ( ! empty( $settings['title_text_back'] ) ) :
+						?>
 						<h3 class="raven-flip-box__layer__title">
 							<?php $this->print_unescaped_setting( 'title_text_back' ); ?>
 						</h3>
 					<?php endif; ?>
 
-					<?php if ( ! empty( $settings['description_text_back'] ) ) : ?>
+					<?php
+					$this->render_subtitle( $settings, 'back' );
+
+					if ( ! empty( $settings['description_text_back'] ) ) :
+						?>
 						<div class="raven-flip-box__layer__description">
 							<?php $this->print_unescaped_setting( 'description_text_back' ); ?>
 						</div>
@@ -1536,7 +1858,11 @@ class Flip_Box extends Base_Widget {
 						</h3>
 					<?php endif; ?>
 
-					<?php if ( ! empty( $settings['description_text_front'] ) ) : ?>
+					<?php
+					$this->render_subtitle( $settings, 'front' );
+
+					if ( ! empty( $settings['description_text_front'] ) ) :
+						?>
 						<div class="raven-flip-box__layer__description">
 							<?php $this->print_unescaped_setting( 'description_text_front' ); ?>
 						</div>
@@ -1544,6 +1870,43 @@ class Flip_Box extends Base_Widget {
 				</div>
 			</div>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Renders the back icon, if one is chosen.
+	 *
+	 * @param array $settings Widget settings.
+	 */
+	protected function render_back_icon( $settings ) {
+		if ( empty( $settings['back_icon']['value'] ) ) {
+			return;
+		}
+		?>
+		<div class="raven-flip-box__back-icon">
+			<span class="raven-flip-box__back-icon-box">
+				<?php Icons_Manager::render_icon( $settings['back_icon'], [ 'aria-hidden' => 'true' ] ); ?>
+			</span>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Renders one side's subtitle, if it has text.
+	 *
+	 * @param array  $settings Widget settings.
+	 * @param string $side     front or back.
+	 */
+	protected function render_subtitle( $settings, $side ) {
+		if ( empty( $settings[ 'subtitle_text_' . $side ] ) ) {
+			return;
+		}
+
+		$tag = ! empty( $settings['subtitle_html_tag'] ) ? $settings['subtitle_html_tag'] : 'h4';
+		?>
+		<<?php Utils::print_validated_html_tag( $tag ); ?> class="raven-flip-box__layer__subtitle">
+			<?php $this->print_unescaped_setting( 'subtitle_text_' . $side ); ?>
+		</<?php Utils::print_validated_html_tag( $tag ); ?>>
 		<?php
 	}
 
@@ -1591,6 +1954,9 @@ class Flip_Box extends Base_Widget {
 		var hasIcon = settings.icon || settings.selected_icon,
 		iconHTML = elementor.helpers.renderIcon( view, settings.selected_icon, { 'aria-hidden': true }, 'i' , 'object' ),
 		migrated = elementor.helpers.isIconMigrated( settings, 'selected_icon' );
+
+		var subtitleTag = elementor.helpers.validateHTMLTag( settings.subtitle_html_tag || 'h4' ),
+		backIconHTML = settings.back_icon && settings.back_icon.value ? elementor.helpers.renderIcon( view, settings.back_icon, { 'aria-hidden': true }, 'i', 'object' ) : null;
 		#>
 
 		<div class="raven-flip-box">
@@ -1617,6 +1983,10 @@ class Flip_Box extends Base_Widget {
 							<h3 class="raven-flip-box__layer__title">{{{ settings.title_text_front }}}</h3>
 						<# } #>
 
+						<# if ( settings.subtitle_text_front ) { #>
+							<{{ subtitleTag }} class="raven-flip-box__layer__subtitle">{{{ settings.subtitle_text_front }}}</{{ subtitleTag }}>
+						<# } #>
+
 						<# if ( settings.description_text_front ) { #>
 							<div class="raven-flip-box__layer__description">{{{ settings.description_text_front }}}</div>
 						<# } #>
@@ -1628,8 +1998,16 @@ class Flip_Box extends Base_Widget {
 
 				<div class="raven-flip-box__layer__overlay">
 					<div class="raven-flip-box__layer__inner">
+						<# if ( backIconHTML && backIconHTML.rendered ) { #>
+							<div class="raven-flip-box__back-icon"><span class="raven-flip-box__back-icon-box">{{{ backIconHTML.value }}}</span></div>
+						<# } #>
+
 						<# if ( settings.title_text_back ) { #>
 							<h3 class="raven-flip-box__layer__title">{{{ settings.title_text_back }}}</h3>
+						<# } #>
+
+						<# if ( settings.subtitle_text_back ) { #>
+							<{{ subtitleTag }} class="raven-flip-box__layer__subtitle">{{{ settings.subtitle_text_back }}}</{{ subtitleTag }}>
 						<# } #>
 
 						<# if ( settings.description_text_back ) { #>

@@ -2030,10 +2030,9 @@ class Media_Gallery extends Base_Widget {
 
 		if ( ! empty( $custom_attributes ) ) {
 			foreach ( $custom_attributes as $attribute ) {
-				$attribute = explode( ',', $attribute );
-
-				foreach ( $attribute as $attr ) {
-					$separated[ explode( '|', $attr )[0] ] = true;
+				// Use Elementor's parser so event handlers (on*) and invalid keys are never allowed.
+				foreach ( array_keys( \Elementor\Utils::parse_custom_attributes( $attribute ) ) as $attr ) {
+					$separated[ $attr ] = true;
 				}
 			}
 		}

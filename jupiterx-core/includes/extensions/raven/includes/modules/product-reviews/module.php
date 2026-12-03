@@ -25,13 +25,38 @@ class Module extends Module_Base {
 	public function submit() {
 		check_ajax_referer( 'jupiterx-core-raven', 'nonce' );
 
-		$score   = filter_input( INPUT_POST, 'score', FILTER_SANITIZE_NUMBER_INT );
-		$content = filter_input( INPUT_POST, 'content', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-		$name    = filter_input( INPUT_POST, 'name', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-		$email   = filter_input( INPUT_POST, 'email', FILTER_SANITIZE_EMAIL );
-		$post    = filter_input( INPUT_POST, 'post_id', FILTER_SANITIZE_NUMBER_INT );
+		$score   = absint( filter_input( INPUT_POST, 'score', FILTER_SANITIZE_NUMBER_INT ) );
+		$content = isset( $_POST['content'] ) ? sanitize_textarea_field( wp_unslash( $_POST['content'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$name    = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$email   = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$post    = absint( filter_input( INPUT_POST, 'post_id', FILTER_SANITIZE_NUMBER_INT ) );
+		$user    = wp_get_current_user();
 
-		if ( empty( $score ) || empty( $content ) || empty( $name ) || empty( $email ) ) {
+		// Logged-in users review as themselves, like the core comment form.
+		if ( $user->exists() ) {
+			$name  = $user->display_name;
+			$email = $user->user_email;
+		}
+
+		$rating_required = wc_review_ratings_enabled() && wc_review_ratings_required();
+
+		if ( $score > 5 || ( 0 === $score && $rating_required ) || empty( $content ) || empty( $name ) || ! is_email( $email ) ) {
+			wp_send_json_error();
+		}
+
+		// Same gates as the WooCommerce review form: published product, reviews enabled and open, verified owners.
+		if (
+			'product' !== get_post_type( $post ) ||
+			'publish' !== get_post_status( $post ) ||
+			post_password_required( $post ) ||
+			( get_option( 'comment_registration' ) && ! is_user_logged_in() ) ||
+			! wc_reviews_enabled() ||
+			! comments_open( $post ) ||
+			(
+				'yes' === get_option( 'woocommerce_review_rating_verification_required' ) &&
+				! wc_customer_bought_product( '', get_current_user_id(), $post )
+			)
+		) {
 			wp_send_json_error();
 		}
 
@@ -39,18 +64,29 @@ class Module extends Module_Base {
 			'comment_post_ID'      => $post,
 			'comment_type'         => 'review',
 			'comment_content'      => $content,
+			'comment_parent'       => 0,
 			'user_id'              => get_current_user_id(),
 			'comment_author'       => $name,
 			'comment_author_email' => $email,
-			'comment_meta'         => [
-				'rating' => $score,
-			],
+			'comment_author_url'   => '',
 		];
 
-		$comment_id = wp_insert_comment( $args );
+		if ( $score > 0 ) {
+			$args['comment_meta'] = [
+				'rating' => $score,
+			];
+		}
 
-		if ( is_wp_error( $comment_id ) ) {
+		// wp_new_comment() applies moderation, blocklist, duplicate/flood checks and spam filters.
+		$comment_id = wp_new_comment( wp_slash( $args ), true );
+
+		if ( empty( $comment_id ) || is_wp_error( $comment_id ) ) {
 			wp_send_json_error();
+		}
+
+		// Rating meta is added after core recounts, so refresh WooCommerce's rating data now.
+		if ( method_exists( 'WC_Comments', 'clear_transients' ) ) {
+			\WC_Comments::clear_transients( $post );
 		}
 
 		wp_send_json_success();

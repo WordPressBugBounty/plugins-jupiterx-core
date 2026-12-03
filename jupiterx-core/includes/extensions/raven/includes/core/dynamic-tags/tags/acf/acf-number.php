@@ -31,11 +31,13 @@ class ACF_Number extends Tag {
 		list( $field, $meta_key ) = ACF_Utility::get_tag_value_field( $this );
 
 		if ( $field && ! empty( $field['type'] ) ) {
-			echo wp_kses_post( $field['value'] );
+			$value = $field['value'];
+		} else {
+			// Field settings has been deleted or not available.
+			$value = get_field( $meta_key );
 		}
 
-		// Field settings has been deleted or not available.
-		echo wp_kses_post( get_field( $meta_key ) );
+		echo wp_kses_post( $value );
 	}
 
 	public function get_panel_template_setting_key() {

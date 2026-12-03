@@ -37,6 +37,8 @@
       'raven-tabs.default': checkWidgetIsActive('tabs') && require('./widgets/tabs').default,
       'raven-video.default': checkWidgetIsActive('video') && require('./widgets/video').default,
       'raven-video-playlist.default': checkWidgetIsActive('video-playlist') && require('./widgets/video-playlist/handler').default,
+      'raven-audio.default': checkWidgetIsActive('audio') && require('./widgets/audio').default,
+      'raven-video-cards.default': checkWidgetIsActive('video-cards') && require('./widgets/video-cards').default,
       'raven-categories.outer_content': checkWidgetIsActive('categories') && require('./widgets/categories').default,
       'raven-categories.inner_content': checkWidgetIsActive('categories') && require('./widgets/categories').default,
       'raven-posts.classic': checkWidgetIsActive('posts') && require('./widgets/posts').classic,
@@ -61,6 +63,7 @@
       'raven-product-data-tabs.default': checkWidgetIsActive('product-data-tabs') && require('./widgets/product-data-tabs').default,
       'raven-my-account.default': checkWidgetIsActive('my-account') && require('./widgets/my-account').default,
       'raven-image-comparison.default': checkWidgetIsActive('image-comparison') && require('./widgets/image-comparison').default,
+      'raven-image-sequence.default': checkWidgetIsActive('image-sequence') && require('./widgets/image-sequence').default,
       'raven-image-accordion.default': checkWidgetIsActive('image-accordion') && require('./widgets/image-accordion').default,
       'raven-animated-heading.default': checkWidgetIsActive('animated-heading') && require('./widgets/animated-heading').default,
       'raven-hotspot.default': checkWidgetIsActive('hotspot') && require('./widgets/hotspot').default,
@@ -74,9 +77,11 @@
       'raven-lottie.default': checkWidgetIsActive('lottie') && require('./widgets/lottie').default,
       'raven-cart.default': checkWidgetIsActive('cart') && require('./widgets/cart').default,
       'raven-advanced-posts.default': checkWidgetIsActive('advanced-posts') && require('./widgets/advanced-posts').default,
+      'raven-smart-tiles.default': checkWidgetIsActive('smart-tiles') && require('./widgets/smart-tiles').default,
       'raven-loop-grid.default': checkWidgetIsActive('loop-grid') && require('./widgets/loop-grid').default,
       'raven-loop-carousel.default': checkWidgetIsActive('loop-carousel') && require('./widgets/loop-carousel').default,
       'raven-loop-filter.default': checkWidgetIsActive('loop-filter') && require('./widgets/loop-filter').default,
+      'raven-smart-listing.default': checkWidgetIsActive('smart-listing') && require('./widgets/smart-listing').default,
       'raven-post-navigation.default': checkWidgetIsActive('post-navigation') && require('./widgets/post-navigation').default,
       'raven-products-carousel.default': checkWidgetIsActive('products-carousel') && require('./widgets/products-carousel').default,
       'raven-shopping-cart.default': checkWidgetIsActive('shopping-cart') && require('./widgets/shopping-cart').default,
@@ -85,7 +90,11 @@
       'raven-line-chart.default': checkWidgetIsActive('charts') && require('./widgets/chart').default,
       'raven-bar-chart.default': checkWidgetIsActive('charts') && require('./widgets/chart').default,
       'raven-vertical-timeline.default': checkWidgetIsActive('timeline') && require('./widgets/timeline').default,
-      'raven-horizontal-timeline.default': checkWidgetIsActive('timeline') && require('./widgets/timeline').default
+      'raven-horizontal-timeline.default': checkWidgetIsActive('timeline') && require('./widgets/timeline').default,
+      'raven-view-more.default': checkWidgetIsActive('view-more') && require('./widgets/view-more').default,
+      'raven-unfold.default': checkWidgetIsActive('unfold') && require('./widgets/unfold').default,
+      'raven-scroll-navigation.default': checkWidgetIsActive('scroll-navigation') && require('./widgets/scroll-navigation').default,
+      'raven-table.default': checkWidgetIsActive('table') && require('./widgets/table').default
     };
     function elementorInit() {
       for (const widget in widgets) {
@@ -107,7 +116,9 @@
       require('./popup/popup').default.init();
       require('./utils/tooltip');
       require('./utils/animated-gradient');
+      require('./utils/layered-parallax');
       require('./utils/header');
+      require('./utils/footer');
     }
     this.Module = require('./utils/module');
     this.utils = {
@@ -126,8 +137,82 @@
   window.ravenFrontend = new RavenFrontend();
 })(jQuery);
 
-},{"./popup/popup":3,"./utils/animated-gradient":4,"./utils/detectr":5,"./utils/full-page-editor":6,"./utils/header":7,"./utils/masonry":8,"./utils/module":9,"./utils/motion-effects/luncher":16,"./utils/pagination":20,"./utils/smoothscroll-jx-polyfill":21,"./utils/sortable":22,"./utils/tooltip":23,"./utils/wrapper-link":24,"./widgets/add-to-cart":25,"./widgets/advanced-accordion":26,"./widgets/advanced-nav-menu":27,"./widgets/advanced-posts":28,"./widgets/alert":29,"./widgets/animated-heading":30,"./widgets/button":31,"./widgets/carousel/media-carousel":33,"./widgets/carousel/testimonial-carousel":34,"./widgets/cart":35,"./widgets/categories":36,"./widgets/chart":37,"./widgets/circle-progress":38,"./widgets/code-highlight":39,"./widgets/column":40,"./widgets/content-switch":41,"./widgets/countdown":42,"./widgets/counter":43,"./widgets/form":44,"./widgets/hotspot":45,"./widgets/image-accordion":46,"./widgets/image-comparison":47,"./widgets/loop-carousel":48,"./widgets/loop-filter":49,"./widgets/loop-grid":50,"./widgets/lottie":51,"./widgets/media-gallery":52,"./widgets/my-account":53,"./widgets/nav-menu":54,"./widgets/paypal-button":55,"./widgets/photo-album":56,"./widgets/photo-roller":57,"./widgets/post-comments":58,"./widgets/post-navigation":59,"./widgets/posts":61,"./widgets/posts-carousel":60,"./widgets/product-data-tabs":62,"./widgets/product-gallery":63,"./widgets/product-reviews":64,"./widgets/products-carousel":65,"./widgets/progress-tracker":66,"./widgets/search-form":67,"./widgets/shopping-cart":68,"./widgets/slider":69,"./widgets/social-login":70,"./widgets/social-share":71,"./widgets/sticky-media-scroller":72,"./widgets/stripe-button":73,"./widgets/table-of-content":74,"./widgets/tabs":75,"./widgets/timeline":76,"./widgets/video":88,"./widgets/video-playlist/handler":79,"./widgets/wc-products":89}],2:[function(require,module,exports){
+},{"./popup/popup":3,"./utils/animated-gradient":4,"./utils/detectr":5,"./utils/footer":6,"./utils/full-page-editor":7,"./utils/header":8,"./utils/layered-parallax":9,"./utils/masonry":10,"./utils/module":11,"./utils/motion-effects/luncher":18,"./utils/pagination":22,"./utils/smoothscroll-jx-polyfill":23,"./utils/sortable":24,"./utils/tooltip":25,"./utils/wrapper-link":26,"./widgets/add-to-cart":27,"./widgets/advanced-accordion":28,"./widgets/advanced-nav-menu":29,"./widgets/advanced-posts":30,"./widgets/alert":31,"./widgets/animated-heading":32,"./widgets/audio":33,"./widgets/button":34,"./widgets/carousel/media-carousel":36,"./widgets/carousel/testimonial-carousel":37,"./widgets/cart":38,"./widgets/categories":39,"./widgets/chart":40,"./widgets/circle-progress":41,"./widgets/code-highlight":42,"./widgets/column":43,"./widgets/content-switch":44,"./widgets/countdown":45,"./widgets/counter":46,"./widgets/form":47,"./widgets/hotspot":48,"./widgets/image-accordion":49,"./widgets/image-comparison":50,"./widgets/image-sequence":51,"./widgets/loop-carousel":52,"./widgets/loop-filter":53,"./widgets/loop-grid":54,"./widgets/lottie":55,"./widgets/media-gallery":56,"./widgets/my-account":57,"./widgets/nav-menu":58,"./widgets/paypal-button":59,"./widgets/photo-album":60,"./widgets/photo-roller":61,"./widgets/post-comments":62,"./widgets/post-navigation":63,"./widgets/posts":65,"./widgets/posts-carousel":64,"./widgets/product-data-tabs":66,"./widgets/product-gallery":67,"./widgets/product-reviews":68,"./widgets/products-carousel":69,"./widgets/progress-tracker":70,"./widgets/scroll-navigation":71,"./widgets/search-form":72,"./widgets/shopping-cart":73,"./widgets/slider":75,"./widgets/smart-listing":76,"./widgets/smart-tiles":77,"./widgets/social-login":78,"./widgets/social-share":79,"./widgets/sticky-media-scroller":80,"./widgets/stripe-button":81,"./widgets/table":83,"./widgets/table-of-content":82,"./widgets/tabs":84,"./widgets/timeline":85,"./widgets/unfold":86,"./widgets/video":99,"./widgets/video-cards":87,"./widgets/video-playlist/handler":90,"./widgets/view-more":100,"./widgets/wc-products":101}],2:[function(require,module,exports){
 const $ = jQuery;
+
+/**
+ * Body padding-top for header toolbars, shared by all popups on the page: the
+ * theme's own padding (read when the first toolbar opens) plus the height of
+ * every open toolbar.
+ */
+const toolbarPadding = {
+  base: null,
+  toolbars: {}
+};
+
+/**
+ * Tells sticky elements where the open header toolbars end: the toolbar top (the
+ * admin bar height) plus their heights, or 0 when none is open. Sticky-to-top
+ * elements add it to their offset so they stick under the toolbars, not behind them.
+ *
+ * @param {number} height Total height of the open toolbars.
+ */
+const publishToolbarOffset = height => {
+  const adminBarHeight = $('#wpadminbar').length > 0 ? $('#wpadminbar').height() : 0,
+    offset = height ? Math.round((adminBarHeight + height) * 100) / 100 : 0;
+  if (offset === (window.jupiterxToolbarOffset || 0)) {
+    return;
+  }
+  window.jupiterxToolbarOffset = offset;
+  $(window).trigger('jupiterx-toolbar-offset');
+};
+
+/**
+ * Sets one toolbar's share of the body padding (0 removes it) and moves the
+ * body padding to the theme's padding plus all open toolbars.
+ *
+ * @param {string} key      Toolbar (popup) key.
+ * @param {number} height   Toolbar height, 0 when it closes.
+ * @param {number} duration Animation duration in ms; 0 sets it at once, or
+ *                          shortly retargets a running animation.
+ */
+const setToolbarPadding = (key, height, duration) => {
+  const $body = $('body');
+  if (null === toolbarPadding.base) {
+    if (!height) {
+      return;
+    }
+    toolbarPadding.base = parseFloat($body.css('padding-top')) || 0;
+  }
+  if (height) {
+    toolbarPadding.toolbars[key] = height;
+  } else {
+    delete toolbarPadding.toolbars[key];
+  }
+  const heights = Object.values(toolbarPadding.toolbars),
+    total = heights.reduce((sum, value) => sum + value, 0),
+    target = Math.round((toolbarPadding.base + total) * 100) / 100,
+    settled = () => publishToolbarOffset(total);
+  if (!heights.length) {
+    toolbarPadding.base = null;
+  }
+  if (duration) {
+    $body.stop(true).animate({
+      'padding-top': target
+    }, duration, settled);
+    return;
+  }
+
+  // A resize while the padding animates retargets the animation instead of jumping.
+  if ($body.is(':animated')) {
+    $body.stop(true).animate({
+      'padding-top': target
+    }, 200, settled);
+    return;
+  }
+  $body.css('padding-top', target);
+  settled();
+};
 window.jupiterxPopupSettings = function ($popup, settings, triggers) {
   const $window = $(window),
     $document = $(document),
@@ -144,6 +229,8 @@ window.jupiterxPopupSettings = function ($popup, settings, triggers) {
   let ajaxContentLoaded = false;
   let inactivityTimeout;
   let isUTMMatch;
+  let toolbarBodyPadding = 0; // Body padding-top this header toolbar adds.
+  const toolbarKey = String(popupId || id);
   const hasResetTimerRun = []; //used for after inactivity trigger to display popup only once per page load
 
   this.init = function () {
@@ -776,10 +863,23 @@ window.jupiterxPopupSettings = function ($popup, settings, triggers) {
     }
   };
   this.onScrollElement = function (trigger) {
+    const selector = trigger?.value?.control;
     let isShown = false;
+
+    // An invalid selector never matches, so don't listen at all.
+    try {
+      $(selector);
+    } catch (error) {
+      return;
+    }
     $window.scroll(() => {
+      // The target may be missing on this page, or added later (AJAX content).
+      const $target = $(selector);
+      if (!$target.length) {
+        return;
+      }
       const scrollPosition = $window.scrollTop(),
-        targetElementOffset = $(trigger?.value.control).offset().top,
+        targetElementOffset = $target.offset().top,
         windowHeight = $window.height();
       if (scrollPosition + windowHeight >= targetElementOffset && !isShown && window.localStorage.getItem('jupiterx_popup_closed_permanently_' + popupId) !== 'true') {
         const triggerItem = validTriggerFunctionList.find(item => item.key === trigger?.key);
@@ -948,12 +1048,9 @@ window.jupiterxPopupSettings = function ($popup, settings, triggers) {
   };
   this.handleConvertToolbar = function (action) {
     const containerElement = $('.jupiterx-popup__container', $popup),
-      hasAdminBar = $('#wpadminbar').length > 0;
+      adminBarHeight = $('#wpadminbar').length > 0 ? $('#wpadminbar').height() : 0;
     let height = containerElement.height();
     let animationDuration = 1.2;
-    if (hasAdminBar) {
-      height += $('#wpadminbar').height();
-    }
     if (popupSettings.animation_duration.size) {
       animationDuration = popupSettings.animation_duration.size;
     }
@@ -961,34 +1058,71 @@ window.jupiterxPopupSettings = function ($popup, settings, triggers) {
       if ($popup.hasClass('jupiterx-popup--hide-state')) {
         $popup.toggleClass('jupiterx-popup--hide-state jupiterx-popup--show-state');
         height = containerElement.height();
-        if (hasAdminBar) {
-          height += $('#wpadminbar').height();
-        }
         $popup.toggleClass('jupiterx-popup--show-state jupiterx-popup--hide-state');
       }
-      let currentPopupTop = '0px';
-      if (hasAdminBar) {
-        currentPopupTop = $('#wpadminbar').height() + 'px';
-      }
-      containerElement.css('top', `-${height}px`);
-      const bodyPaddingTop = parseInt($('body').css('padding-top')) + height;
-      $('body').animate({
-        'padding-top': bodyPaddingTop
-      }, animationDuration * 1000);
+
+      // WordPress already moves the page down for the admin bar (html margin-top),
+      // so the toolbar sits under the admin bar and the body only makes room for the toolbar.
+      const currentPopupTop = adminBarHeight + 'px';
+      toolbarBodyPadding = height;
+      setToolbarPadding(toolbarKey, height, animationDuration * 1000);
+      containerElement.css('top', `-${height + adminBarHeight}px`);
       containerElement.animate({
         top: currentPopupTop
       }, animationDuration * 1000);
+      this.watchToolbarHeight(containerElement);
       return;
     }
-    $('body').animate({
-      'padding-top': 0
-    }, animationDuration * 1000);
+
+    // Remove this toolbar's share, also when closed while still sliding in.
+    toolbarBodyPadding = 0;
+    setToolbarPadding(toolbarKey, 0, animationDuration * 1000);
     $('.jupiterx-popup__container', $popup).removeClass('animated ' + popupSettings.entrance_animation);
     containerElement.animate({
-      top: `-${height}px`
+      top: `-${height + adminBarHeight}px`
     }, animationDuration * 1000, () => {
       $popup.toggleClass('jupiterx-popup--show-state jupiterx-popup--hide-state');
     });
+  };
+
+  /**
+   * Keeps the body padding equal to the toolbar height, and the toolbar under
+   * the admin bar, while the toolbar shows. The height is first read when the
+   * popup opens, often before web fonts load, when wrapped text is still taller;
+   * it also changes when the text rewraps, and the admin bar height changes at 782px.
+   *
+   * The layout height is used (jQuery height), not the rendered box, so entrance
+   * animations that scale or rotate the toolbar don't count.
+   *
+   * @param {Object} containerElement Toolbar container jQuery element.
+   */
+  this.watchToolbarHeight = function (containerElement) {
+    if (containerElement.data('jupiterxToolbarWatched')) {
+      return;
+    }
+    containerElement.data('jupiterxToolbarWatched', true);
+    const update = () => {
+      if (!toolbarBodyPadding || !$popup.hasClass('jupiterx-popup--show-state')) {
+        return;
+      }
+      if (!containerElement.is(':animated')) {
+        containerElement.css('top', ($('#wpadminbar').length > 0 ? $('#wpadminbar').height() : 0) + 'px');
+      }
+      const height = containerElement.height();
+      if (!height || Math.abs(height - toolbarBodyPadding) < 1) {
+        return;
+      }
+      toolbarBodyPadding = height;
+      setToolbarPadding(toolbarKey, height, 0);
+    };
+    $window.on('resize', update);
+    if (typeof window.ResizeObserver !== 'undefined') {
+      new window.ResizeObserver(update).observe(containerElement[0]);
+      return;
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(update);
+    }
   };
   this.showPopup = function (data) {
     const popupData = data || {};
@@ -1238,7 +1372,10 @@ const AnimatedGradientBg = {
       if (!element.hasClass('raven-heading-title-inner')) {
         element = $scope.find('.raven-heading-title');
       }
-      $scope = element;
+
+      // Two-tone headings: the second part takes the same gradient. The data
+      // attributes are read from the first part, which comes first in the DOM.
+      $scope = element.add($scope.find('.raven-heading-title-second.raven-animated-gradient'));
     }
     if ($scope.hasClass('elementor-widget-raven-text-marquee')) {
       $scope = $scope.find('.raven-marquee-text-item');
@@ -1585,6 +1722,42 @@ DetectrJs(window);
 var _default = exports.default = DetectrJs;
 
 },{}],6:[function(require,module,exports){
+const JupiterxFooter = {
+  /**
+   * The theme light script (Simplicity Mode) does not add the fixed footer spacer,
+   * so add it for footers marked by the footer template `Footer Behavior` control.
+   *
+   * A fixed footer can't scroll, so a footer taller than the window is shown as a static footer
+   * until it fits again.
+   */
+  handleFixedFooter: () => {
+    $('.jupiterx-footer-fixed[data-jupiterx-footer-spacer]').each(function (index, element) {
+      const footer = $(element);
+      if (footer.next('.jupiterx-footer-dummy').length) {
+        return;
+      }
+      const spacer = $('<span></span>', {
+          class: 'jupiterx-footer-dummy'
+        }),
+        update = () => {
+          const height = footer.outerHeight(),
+            // Round down so a full screen (100vh) footer still fits when zoom makes its height fractional.
+            fits = Math.floor(height) <= window.innerHeight;
+          footer.toggleClass('jupiterx-footer-fixed', fits);
+          spacer.height(fits ? height : 0);
+        };
+      footer.after(spacer);
+      update();
+      $(window).on('resize', update);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(update).observe(element);
+      }
+    });
+  }
+};
+JupiterxFooter.handleFixedFooter();
+
+},{}],7:[function(require,module,exports){
 'use strict';
 
 const fullPageEditor = {};
@@ -1652,7 +1825,7 @@ fullPageEditor.handleHeaderBtns = function () {
 };
 module.exports = fullPageEditor;
 
-},{}],7:[function(require,module,exports){
+},{}],8:[function(require,module,exports){
 const JupiterxHeader = {
   headerBehavior: false,
   overlayContent: false,
@@ -1674,6 +1847,9 @@ const JupiterxHeader = {
     if (settings.elementor_header_overlay_content === undefined) {
       const o = settings.overlap;
       settings.elementor_header_overlay_content = o !== undefined && o !== null && String(o).length > 0 ? 'yes' : 'no';
+      if (settings.elementor_header_overlay_content === 'yes') {
+        settings.elementor_header_overlay_devices = String(o).split(',');
+      }
     }
     if (settings.elementor_header_fixed_position === undefined && settings.position !== undefined) {
       settings.elementor_header_fixed_position = settings.position;
@@ -1703,7 +1879,7 @@ const JupiterxHeader = {
     }
     if ('yes' === elementor_header_overlay_content) {
       // eslint-disable-line
-      JupiterxHeader.hadnleOverlayContent(body);
+      JupiterxHeader.hadnleOverlayContent(headerSettings, body);
     }
   },
   handleHeaderBehavior: (headerSettings, header, body) => {
@@ -1749,9 +1925,18 @@ const JupiterxHeader = {
       return;
     }
     header.css('position', 'fixed');
-    if (elementor_header_overlay_content !== 'yes') {
+
+    // A fixed header is out of the page flow, so push the content below it on devices it doesn't overlay.
+    const updateSpacing = () => {
+      const overlapped = elementor_header_overlay_content === 'yes' &&
       // eslint-disable-line
-      jupiterxSite.css(`padding-${fixedPosition}`, outerHeight);
+      JupiterxHeader.getOverlayDevices(headerSettings).includes(JupiterxHeader.getDevice());
+      jupiterxSite.css(`padding-${fixedPosition}`, overlapped ? '' : header.outerHeight());
+    };
+    updateSpacing();
+    $(window).on('resize', updateSpacing);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(updateSpacing).observe(header[0]);
     }
     let topValue = 0;
     const offset = body.offset();
@@ -1763,6 +1948,9 @@ const JupiterxHeader = {
   handleStickyHeader: (position, headerSettings, header, body) => {
     const headerHeight = header.height();
     if (position > headerHeight) {
+      if (!body.hasClass('jupiterx-header-stick')) {
+        JupiterxHeader.reserveHeaderSpace(header);
+      }
       body.addClass('jupiterx-header-stick');
       const $customHeader = $('.jupiterx-header.jupiterx-header-sticky-custom.jupiterx-header-custom > .elementor:last-of-type:not(:first-of-type)');
       if ($customHeader.length && $customHeader.height() > 0) {
@@ -1770,6 +1958,7 @@ const JupiterxHeader = {
       }
     } else {
       body.removeClass('jupiterx-header-stick');
+      JupiterxHeader.releaseHeaderSpace(header);
       header.attr('style', function (i, style) {
         return style && style.replace(/height[^;]+;?/g, '');
       });
@@ -1780,6 +1969,29 @@ const JupiterxHeader = {
     } else {
       body.removeClass('jupiterx-header-sticked');
     }
+  },
+  /**
+   * Keep the space of a header that sits in the page flow while it is stuck,
+   * so the content below doesn't jump up. Overlapping headers are absolute
+   * and take no space, so they are skipped. Checked on stick rather than from
+   * the overlay setting, so per-device overlay is handled too.
+   *
+   * @param {Object} header Header jQuery element.
+   */
+  reserveHeaderSpace: header => {
+    const position = header.css('position');
+    if ('static' !== position && 'relative' !== position) {
+      return;
+    }
+    let placeholder = header.prev('.jupiterx-header-placeholder');
+    if (!placeholder.length) {
+      placeholder = $('<div class="jupiterx-header-placeholder" aria-hidden="true"></div>');
+      header.before(placeholder);
+    }
+    placeholder.css('height', header.outerHeight());
+  },
+  releaseHeaderSpace: header => {
+    header.prev('.jupiterx-header-placeholder').css('height', '');
   },
   getOffset: headerSettings => {
     const currentDevice = elementorFrontend.getCurrentDeviceMode(),
@@ -1797,19 +2009,483 @@ const JupiterxHeader = {
     }
     return offsetValue;
   },
-  hadnleOverlayContent: body => {
+  hadnleOverlayContent: (headerSettings, body) => {
     if (JupiterxHeader.overlayContent) {
       return;
     }
     JupiterxHeader.overlayContent = true;
-    body.addClass('jupiterx-header-overlapped');
+
+    // Theme CSS: `jupiterx-header-overlapped` applies from 768px, `-tablet` and `-mobile` below it.
+    JupiterxHeader.getOverlayDevices(headerSettings).forEach(device => {
+      body.addClass('jupiterx-header-overlapped' + ('desktop' !== device ? `-${device}` : ''));
+    });
+  },
+  getOverlayDevices: headerSettings => {
+    const {
+      elementor_header_overlay_devices
+    } = headerSettings; // eslint-disable-line
+
+    return Array.isArray(elementor_header_overlay_devices) ? elementor_header_overlay_devices : ['desktop', 'tablet', 'mobile']; // eslint-disable-line
+  },
+  // Theme device ranges: desktop from 768px, tablet 576px - 767px, mobile below 576px.
+  getDevice: () => {
+    if (window.matchMedia('(min-width: 768px)').matches) {
+      return 'desktop';
+    }
+    return window.matchMedia('(min-width: 576px)').matches ? 'tablet' : 'mobile';
   }
 };
 elementorFrontend.hooks.addAction('frontend/element_ready/global', function ($scope) {
   JupiterxHeader.headerInstance($scope);
 });
 
-},{}],8:[function(require,module,exports){
+},{}],9:[function(require,module,exports){
+/**
+ * Layered Parallax: builds the image layers of a section or container and
+ * moves them on scroll or mouse move.
+ *
+ * On the front end the layers come from the element's
+ * data-raven-layered-parallax attribute; in the editor they're printed by
+ * the element template. Elements without layers are never touched.
+ *
+ * With reduced motion requested the layers stay static.
+ */
+const SCROLL_MOTIONS = ['scroll', 'h-scroll', 'zoom', 'rotate', 'blur', 'opacity'];
+const LAYER_CLASS = 'raven-layered-parallax__layer';
+const IMAGE_CLASS = 'raven-layered-parallax__image';
+// A layer with a negative z-index.
+const BEHIND_CLASS = `${LAYER_CLASS}--behind`;
+
+// Layers go right after these, so they sit above the background video,
+// slideshow and overlay, like the container overlay (a ::before) does.
+const BACKGROUND_SELECTOR = '.elementor-background-video-container, .elementor-background-slideshow, .elementor-background-overlay';
+const reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+const items = new Set();
+const mouseScopes = new Set();
+const pointers = new Map();
+let observer = null;
+let isTicking = false;
+let isMouseTicking = false;
+let isListening = false;
+const isReduced = () => !!reducedMotion && reducedMotion.matches;
+const getInner = scope => scope.classList.contains('e-con') ? Array.prototype.find.call(scope.children, child => child.classList.contains('e-con-inner')) : null;
+const getLayers = scope => {
+  const inner = getInner(scope);
+  return [scope, inner].filter(Boolean).reduce((layers, parent) => layers.concat(Array.prototype.filter.call(parent.children, child => child.classList.contains(LAYER_CLASS))), []);
+};
+
+// A negative z-index would put the layer behind the element's own
+// background, unless the element got its own stacking context, which would
+// trap its content's z-index. So the layer drops its z-index and the order of
+// the layers decides instead, lowest z-index first.
+const getBehindIndex = layer => {
+  if (undefined === layer.dataset.zIndex) {
+    layer.dataset.zIndex = parseInt(window.getComputedStyle(layer).zIndex, 10) || 0;
+    layer.style.zIndex = 'auto';
+  }
+  return Number(layer.dataset.zIndex);
+};
+const behindObservers = new WeakMap();
+const placeBehind = (scope, behind) => {
+  const fragment = document.createDocumentFragment();
+  behind.forEach(layer => fragment.appendChild(layer));
+  scope.insertBefore(fragment, scope.firstChild);
+};
+
+// Elementor prepends the background slideshow when its handler runs, which can
+// be after the layers are placed, so the negative layers move back in front.
+const watchBehind = (scope, behind) => {
+  if (behindObservers.has(scope)) {
+    behindObservers.get(scope).disconnect();
+    behindObservers.delete(scope);
+  }
+  if (!behind.length || !window.MutationObserver) {
+    return;
+  }
+  const watcher = new window.MutationObserver(() => {
+    if (behind[0].parentNode !== scope) {
+      watcher.disconnect();
+      return;
+    }
+    if (scope.firstElementChild !== behind[0]) {
+      watcher.disconnect();
+      placeBehind(scope, behind);
+      watcher.observe(scope, {
+        childList: true
+      });
+    }
+  });
+  watcher.observe(scope, {
+    childList: true
+  });
+  behindObservers.set(scope, watcher);
+};
+
+// Puts the layers after the element's background video, slideshow and
+// overlay. In a boxed container the background video lives in .e-con-inner,
+// so the layers go there too. Layers with a negative z-index go first in the
+// element, so they sit below the background video, slideshow and overlay as
+// well as the content, and above the element's background.
+const placeLayers = (scope, layers) => {
+  const parent = getInner(scope) || scope,
+    fragment = document.createDocumentFragment(),
+    behind = layers.filter(layer => layer.classList.contains(BEHIND_CLASS)).map((layer, index) => ({
+      layer,
+      index,
+      zIndex: getBehindIndex(layer)
+    })).sort((a, b) => a.zIndex - b.zIndex || a.index - b.index).map(({
+      layer
+    }) => layer);
+  layers.filter(layer => !layer.classList.contains(BEHIND_CLASS)).forEach(layer => fragment.appendChild(layer));
+  placeBehind(scope, behind);
+
+  // Without a background video, slideshow or overlay, the other layers still
+  // go after the negative ones.
+  const backgrounds = Array.prototype.filter.call(parent.children, child => child.matches(BACKGROUND_SELECTOR)),
+    last = backgrounds[backgrounds.length - 1] || (parent === scope ? behind[behind.length - 1] : null);
+  parent.insertBefore(fragment, last ? last.nextSibling : parent.firstChild);
+  watchBehind(scope, behind);
+};
+const buildLayers = scope => {
+  let layers;
+  try {
+    layers = JSON.parse(scope.getAttribute('data-raven-layered-parallax'));
+  } catch (error) {
+    return;
+  }
+  if (!Array.isArray(layers)) {
+    return;
+  }
+  getLayers(scope).forEach(layer => layer.remove());
+  const fragment = document.createDocumentFragment();
+  layers.forEach(layer => {
+    const element = document.createElement('div'),
+      image = document.createElement('div');
+    element.className = [LAYER_CLASS, `${LAYER_CLASS}--${layer.motion}`, `elementor-repeater-item-${layer.id}`, ...(layer.hide || []).map(device => `elementor-hidden-${device}`), ...(layer.behind ? [BEHIND_CLASS] : [])].join(' ');
+    element.dataset.motion = layer.motion;
+    element.dataset.speed = layer.speed;
+    element.dataset.direction = layer.direction;
+    element.dataset.effect = layer.effect;
+    if (layer.start) {
+      element.dataset.start = layer.start;
+    }
+    image.className = IMAGE_CLASS;
+    element.appendChild(image);
+    fragment.appendChild(element);
+  });
+  scope.insertBefore(fragment, scope.firstChild);
+};
+const toItem = (layer, scope) => ({
+  layer,
+  scope,
+  image: layer.querySelector(`.${IMAGE_CLASS}`),
+  motion: layer.dataset.motion,
+  speed: 2 * ((parseFloat(layer.dataset.speed) || 50) / 100),
+  direction: '-1' === layer.dataset.direction ? -1 : 1,
+  effect: layer.dataset.effect,
+  // 'rest': blur and fade start where the layer first shows.
+  startsAtRest: 'rest' === layer.dataset.start,
+  isInView: true,
+  isDirty: true,
+  extent: '0 0 0 0'
+});
+
+// Grows the image past the layer (top, right, bottom, left) so moving it
+// never uncovers the layer. Its content box stays the layer's box, so the
+// image's position and size look as set.
+const setExtent = (item, extent) => {
+  const key = extent.join(' ');
+  if (key === item.extent) {
+    return;
+  }
+  const {
+    style
+  } = item.image;
+  item.extent = key;
+  ['top', 'right', 'bottom', 'left'].forEach((side, index) => {
+    style[side] = extent[index] ? `-${extent[index]}px` : '';
+  });
+  style.padding = '0 0 0 0' === key ? '' : extent.map(value => `${value}px`).join(' ');
+};
+
+// Farthest the layer moves while in view, in px.
+const getTravel = (item, height, windowHeight) => Math.ceil(item.speed * Math.max(200, (windowHeight + height) / height * 100));
+const getExtent = (item, frame, windowHeight) => {
+  const {
+    motion,
+    direction
+  } = item;
+  if ('scroll' === motion) {
+    const travel = getTravel(item, frame.height, windowHeight);
+    return 1 === direction ? [travel, 0, 0, 0] : [0, 0, travel, 0];
+  }
+  if ('h-scroll' === motion) {
+    const travel = getTravel(item, frame.height, windowHeight);
+    return 1 === direction ? [0, 0, 0, travel] : [0, travel, 0, 0];
+  }
+  if ('rotate' === motion) {
+    // A square around the layer's diagonal covers it at any angle.
+    const diagonal = Math.sqrt(frame.width * frame.width + frame.height * frame.height),
+      x = Math.ceil((diagonal - frame.width) / 2),
+      y = Math.ceil((diagonal - frame.height) / 2);
+    return [y, x, y, x];
+  }
+  return [0, 0, 0, 0];
+};
+
+// How far blur and fade have gone with Effect Starts set to At rest, 0 to 1.
+// They start where the layer first rests in view, the top of the page for a
+// layer already showing on load, so it's in the Effect's start state until the
+// visitor scrolls, and finish as it leaves the top of the viewport.
+const getEffectProgress = (frame, scrollTop, windowHeight) => {
+  const start = Math.max(0, frame.offsetTop - windowHeight),
+    end = Math.max(start + 1, frame.offsetTop + frame.height);
+  return Math.min(1, Math.max(0, (scrollTop - start) / (end - start)));
+};
+const updateScrollLayer = (frame, scrollTop, windowHeight) => {
+  const {
+      item,
+      offsetTop,
+      height
+    } = frame,
+    {
+      image,
+      speed,
+      direction
+    } = item;
+  let position = (scrollTop - offsetTop + windowHeight) / height * 100;
+  if (scrollTop < offsetTop - windowHeight) {
+    position = 0;
+  }
+  if (scrollTop > offsetTop + height) {
+    position = 200;
+  }
+  position = parseFloat((speed * position).toFixed(1));
+  setExtent(item, getExtent(item, frame, windowHeight));
+  switch (item.motion) {
+    case 'scroll':
+      image.style.transform = `translateY(${position * direction}px)`;
+      break;
+    case 'h-scroll':
+      image.style.transform = `translateX(${position * direction}px)`;
+      break;
+    case 'zoom':
+      {
+        // Grows from 1 to 1 + speed / 2 while the layer passes the viewport.
+        const progress = Math.min(1, Math.max(0, (scrollTop - offsetTop + windowHeight) / (windowHeight + height)));
+        image.style.transform = `scale(${(1 + progress * speed / 2).toFixed(3)})`;
+        break;
+      }
+    case 'rotate':
+      image.style.transform = `rotateZ(${position * direction}deg)`;
+      break;
+    case 'blur':
+      {
+        if (!item.startsAtRest) {
+          image.style.filter = `blur(${'fade-out' === item.effect ? 5 * speed - position / 40 : position / 40}px)`;
+          break;
+        }
+
+        // Up to 5px of blur at Speed 50, 10px at 100. Blur in (the default)
+        // starts sharp, blur out starts blurred.
+        const progress = getEffectProgress(frame, scrollTop, windowHeight),
+          amount = 'fade-out' === item.effect ? 1 - progress : progress;
+        image.style.filter = `blur(${(amount * 5 * speed).toFixed(2)}px)`;
+        break;
+      }
+    case 'opacity':
+      {
+        if (!item.startsAtRest) {
+          // Fade in (the default) grows the opacity while scrolling down, fade out lowers it.
+          image.style.opacity = 'fade-out' === item.effect ? 1 - position / 400 : 1 - 0.5 * speed + position / 400;
+          break;
+        }
+
+        // Fades by up to half at Speed 50, fully at 100. Fade out starts
+        // fully visible, fade in (the default) starts faded.
+        const progress = getEffectProgress(frame, scrollTop, windowHeight),
+          amount = 'fade-out' === item.effect ? progress : 1 - progress;
+        image.style.opacity = (1 - amount * 0.5 * speed).toFixed(3);
+        break;
+      }
+  }
+};
+const removeItem = item => {
+  items.delete(item);
+  if (observer) {
+    observer.unobserve(item.layer);
+  }
+};
+const updateScrollLayers = () => {
+  const scrollTop = window.pageYOffset,
+    windowHeight = window.innerHeight,
+    frames = [];
+  isTicking = false;
+
+  // Read everything first, then write, so layout is computed once.
+  items.forEach(item => {
+    if (!item.layer.isConnected) {
+      removeItem(item);
+      return;
+    }
+    if ('mouse' === item.motion || !(item.isInView || item.isDirty)) {
+      return;
+    }
+    item.isDirty = false;
+
+    // Hidden on this device.
+    if (null === item.layer.offsetParent) {
+      return;
+    }
+    frames.push({
+      item,
+      offsetTop: item.layer.getBoundingClientRect().top + scrollTop,
+      height: item.layer.offsetHeight || 1,
+      width: item.layer.offsetWidth || 1
+    });
+  });
+  frames.forEach(frame => updateScrollLayer(frame, scrollTop, windowHeight));
+};
+const requestUpdate = () => {
+  if (isTicking || !isListening) {
+    return;
+  }
+  isTicking = true;
+  window.requestAnimationFrame(updateScrollLayers);
+};
+const updateMouseLayers = () => {
+  const centerX = Math.ceil(window.innerWidth / 2),
+    centerY = Math.ceil(window.innerHeight / 2);
+  isMouseTicking = false;
+  if (!isListening) {
+    pointers.clear();
+    return;
+  }
+  items.forEach(item => {
+    const pointer = pointers.get(item.scope);
+    if ('mouse' !== item.motion || !pointer || !item.isInView) {
+      return;
+    }
+    const tiltX = -1 * ((pointer.x - centerX) / centerX),
+      tiltY = -1 * ((pointer.y - centerY) / centerY),
+      travel = Math.ceil(125 * item.speed);
+    setExtent(item, [travel, travel, travel, travel]);
+    item.image.style.transform = `translateX(${(tiltX * 125 * item.speed).toFixed(1)}px) translateY(${(tiltY * 125 * item.speed).toFixed(1)}px)`;
+  });
+  pointers.clear();
+};
+const onMouseMove = event => {
+  pointers.set(event.currentTarget, {
+    x: event.clientX,
+    y: event.clientY
+  });
+  if (isMouseTicking) {
+    return;
+  }
+  isMouseTicking = true;
+  window.requestAnimationFrame(updateMouseLayers);
+};
+const onIntersect = entries => {
+  entries.forEach(entry => {
+    const item = entry.target.ravenLayeredParallaxItem;
+    if (item) {
+      item.isInView = entry.isIntersecting;
+      // One more update when it leaves, so it rests where it left.
+      item.isDirty = true;
+    }
+  });
+  requestUpdate();
+};
+const observe = item => {
+  if (!observer && window.IntersectionObserver) {
+    observer = new window.IntersectionObserver(onIntersect, {
+      rootMargin: '25% 0px'
+    });
+  }
+  if (observer) {
+    item.isInView = false;
+    observer.observe(item.layer);
+  }
+};
+const start = () => {
+  if (isListening || isReduced()) {
+    return;
+  }
+  isListening = true;
+  window.addEventListener('scroll', requestUpdate, {
+    passive: true
+  });
+  window.addEventListener('resize', requestUpdate);
+  mouseScopes.forEach(scope => scope.addEventListener('mousemove', onMouseMove));
+  items.forEach(item => {
+    item.isDirty = true;
+    observe(item);
+  });
+  requestUpdate();
+};
+const stop = () => {
+  if (!isListening) {
+    return;
+  }
+  isListening = false;
+  window.removeEventListener('scroll', requestUpdate);
+  window.removeEventListener('resize', requestUpdate);
+  mouseScopes.forEach(scope => scope.removeEventListener('mousemove', onMouseMove));
+  if (observer) {
+    observer.disconnect();
+  }
+  items.forEach(item => {
+    setExtent(item, [0, 0, 0, 0]);
+    item.image.style.transform = '';
+    item.image.style.filter = '';
+    item.image.style.opacity = '';
+  });
+};
+if (reducedMotion) {
+  const onPreferenceChange = () => isReduced() ? stop() : start();
+  if (reducedMotion.addEventListener) {
+    reducedMotion.addEventListener('change', onPreferenceChange);
+  } else if (reducedMotion.addListener) {
+    reducedMotion.addListener(onPreferenceChange);
+  }
+}
+const init = $scope => {
+  const scope = $scope[0];
+  if (!scope) {
+    return;
+  }
+  if (scope.hasAttribute('data-raven-layered-parallax')) {
+    buildLayers(scope);
+  }
+  const layers = getLayers(scope);
+  if (!layers.length) {
+    return;
+  }
+  placeLayers(scope, layers);
+  layers.forEach(layer => {
+    if (!SCROLL_MOTIONS.includes(layer.dataset.motion) && 'mouse' !== layer.dataset.motion) {
+      return;
+    }
+    const item = toItem(layer, scope);
+    layer.ravenLayeredParallaxItem = item;
+    items.add(item);
+    if (isListening) {
+      observe(item);
+    }
+  });
+  if (layers.some(layer => 'mouse' === layer.dataset.motion)) {
+    mouseScopes.add(scope);
+    if (isListening) {
+      scope.addEventListener('mousemove', onMouseMove);
+    }
+  }
+  start();
+  requestUpdate();
+};
+elementorFrontend.hooks.addAction('frontend/element_ready/section', init);
+elementorFrontend.hooks.addAction('frontend/element_ready/container', init);
+
+},{}],10:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -1876,7 +2552,7 @@ const Masonry = _module.default.extend({
 });
 var _default = exports.default = Masonry;
 
-},{"./module":9}],9:[function(require,module,exports){
+},{"./module":11}],11:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -1957,7 +2633,7 @@ const Module = elementorModules.frontend.handlers.Base.extend({
 });
 var _default = exports.default = Module;
 
-},{}],10:[function(require,module,exports){
+},{}],12:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2184,7 +2860,7 @@ class Actions extends elementorModules.Module {
 }
 var _default = exports.default = Actions;
 
-},{}],11:[function(require,module,exports){
+},{}],13:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2450,7 +3126,7 @@ class EffectsHandler extends elementorModules.frontend.handlers.Base {
 }
 var _default = exports.default = EffectsHandler;
 
-},{"./motion-effects":15}],12:[function(require,module,exports){
+},{"./motion-effects":17}],14:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2523,7 +3199,7 @@ function _defineProperty(obj, key, value) {
   return obj;
 }
 
-},{}],13:[function(require,module,exports){
+},{}],15:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2568,7 +3244,7 @@ class MouseMoveInteraction extends _base.default {
 MouseMoveInteraction.mousePosition = {};
 var _default = exports.default = MouseMoveInteraction;
 
-},{"./base":12}],14:[function(require,module,exports){
+},{"./base":14}],16:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2617,7 +3293,7 @@ class ScrollInteraction extends _base.default {
 }
 var _default = exports.default = ScrollInteraction;
 
-},{"./base":12}],15:[function(require,module,exports){
+},{"./base":14}],17:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2808,7 +3484,7 @@ class Effects extends elementorModules.ViewModule {
 }
 var _default = exports.default = Effects;
 
-},{"./actions":10,"./interactions/mouse":13,"./interactions/scroll":14}],16:[function(require,module,exports){
+},{"./actions":12,"./interactions/mouse":15,"./interactions/scroll":16}],18:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2833,7 +3509,7 @@ class MotionEffectsLuncher extends elementorModules.Module {
 }
 var _default = exports.default = MotionEffectsLuncher;
 
-},{"./effects/handler":11,"./sticky/handler":17,"./sticky/sticky-script-manager":18}],17:[function(require,module,exports){
+},{"./effects/handler":13,"./sticky/handler":19,"./sticky/sticky-script-manager":20}],19:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -2847,9 +3523,16 @@ const StickyHandler = elementorModules.frontend.handlers.Base.extend({
   stickyFunction: 'ravenSticky',
   bindEvents() {
     elementorFrontend.addListenerOnce(this.getUniqueHandlerID() + this.stickyFunction, 'resize', this.refresh);
+
+    // Header toolbar popups opening or closing move the sticky top offset.
+    this.onToolbarOffset = () => this.refresh();
+    jQuery(window).on('jupiterx-toolbar-offset', this.onToolbarOffset);
   },
   unbindEvents() {
     elementorFrontend.removeListeners(this.getUniqueHandlerID() + this.stickyFunction + 'Sticky', 'resize', this.refresh);
+    if (this.onToolbarOffset) {
+      jQuery(window).off('jupiterx-toolbar-offset', this.onToolbarOffset);
+    }
   },
   onInit() {
     elementorModules.frontend.handlers.Base.prototype.onInit.apply(this, arguments);
@@ -2893,10 +3576,13 @@ const StickyHandler = elementorModules.frontend.handlers.Base.extend({
     if (elementSettings[this.settingPrefix + 'sticky_parent']) {
       stickyOptions.parent = '.e-container, .elementor-widget-wrap, .e-con';
     }
-    const $wpAdminBar = elementorFrontend.elements.$wpAdminBar;
-
-    // If admin bar in visible, add its height to sticky offset.
-    if ($wpAdminBar.length && 'top' === stickyOptions.to && 'fixed' === $wpAdminBar.css('position')) {
+    const $wpAdminBar = elementorFrontend.elements.$wpAdminBar,
+      toolbarOffset = window.jupiterxToolbarOffset || 0;
+    if ('top' === stickyOptions.to && toolbarOffset) {
+      // Open header toolbar popups: stick under them (their offset includes the admin bar).
+      stickyOptions.offset += toolbarOffset;
+    } else if ($wpAdminBar.length && 'top' === stickyOptions.to && 'fixed' === $wpAdminBar.css('position')) {
+      // If admin bar in visible, add its height to sticky offset.
       stickyOptions.offset += $wpAdminBar.height();
     }
     this.$element[this.stickyFunction](stickyOptions);
@@ -2967,7 +3653,7 @@ const StickyHandler = elementorModules.frontend.handlers.Base.extend({
 });
 var _default = exports.default = StickyHandler;
 
-},{}],18:[function(require,module,exports){
+},{}],20:[function(require,module,exports){
 "use strict";
 
 var _stickyScript = _interopRequireDefault(require("./sticky-script"));
@@ -3007,7 +3693,7 @@ const functionName = 'ravenSticky';
   window[functionName] = _stickyScript.default;
 })(jQuery);
 
-},{"./sticky-script":19}],19:[function(require,module,exports){
+},{"./sticky-script":21}],21:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3108,11 +3794,24 @@ class StickyScript {
   removeSpacer() {
     this.elements.$spacer.remove();
   }
-  stickElement() {
-    this.backupCSS(this.$element, 'unsticky', ['position', 'width', 'margin-top', 'margin-bottom', 'top', 'bottom']);
+
+  // Width and left of the element's place in the layout. A fixed flex item (a
+  // nested container) would otherwise land at the start of the row and get a
+  // max-width resolved against the viewport.
+  getPlacement($placementSource) {
+    return {
+      width: this.getElementOuterSize($placementSource, 'width'),
+      // `left` places the margin box.
+      left: $placementSource[0].getBoundingClientRect().left - parseFloat(window.getComputedStyle($placementSource[0]).marginLeft)
+    };
+  }
+  stickElement(placement) {
+    this.backupCSS(this.$element, 'unsticky', ['position', 'width', 'max-width', 'margin-top', 'margin-bottom', 'top', 'bottom', 'left']);
     const css = {
       position: 'fixed',
-      width: this.getElementOuterSize(this.$element, 'width'),
+      width: placement.width,
+      maxWidth: 'none',
+      left: placement.left,
       marginTop: 0,
       marginBottom: 0
     };
@@ -3126,9 +3825,12 @@ class StickyScript {
   followParent() {
     this.backupCSS(this.elements.$parent, 'childNotFollowing', ['position']);
     this.elements.$parent.css('position', 'relative');
-    this.backupCSS(this.$element, 'notFollowing', ['position', 'top', 'bottom']);
+    this.backupCSS(this.$element, 'notFollowing', ['position', 'top', 'bottom', 'left']);
+    const parentStyle = window.getComputedStyle(this.elements.$parent[0]);
     const css = {
-      position: 'absolute'
+      position: 'absolute',
+      // Same column as the spacer, relative to the parent's padding box.
+      left: this.elements.$spacer[0].getBoundingClientRect().left - this.elements.$parent[0].getBoundingClientRect().left - parseFloat(parentStyle.borderLeftWidth) - parseFloat(window.getComputedStyle(this.$element[0]).marginLeft)
     };
     css[this.settings.to] = '';
     css['top' === this.settings.to ? 'bottom' : 'top'] = 0;
@@ -3177,8 +3879,10 @@ class StickyScript {
     };
   }
   stick() {
+    // Measure before the spacer takes its share of a flex row.
+    const placement = this.getPlacement(this.$element);
     this.addSpacer();
-    this.stickElement();
+    this.stickElement(placement);
     this.isSticky = true;
     this.$element.trigger(this.prefix + 'Sticky:stick');
   }
@@ -3236,8 +3940,11 @@ class StickyScript {
     if (!this.isSticky) {
       return;
     }
+
+    // While the element is fixed, the spacer holds its place in the layout.
+    const placement = this.getPlacement(this.elements.$spacer);
     this.unstickElement();
-    this.stickElement();
+    this.stickElement(placement);
     if (this.settings.parent) {
       // Force recalculation of the relation between the element and its parent
       this.isFollowingParent = false;
@@ -3254,7 +3961,7 @@ class StickyScript {
 }
 var _default = exports.default = StickyScript;
 
-},{}],20:[function(require,module,exports){
+},{}],22:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3453,7 +4160,7 @@ const PaginationModule = _module.default.extend({
 });
 var _default = exports.default = PaginationModule;
 
-},{"./module":9}],21:[function(require,module,exports){
+},{"./module":11}],23:[function(require,module,exports){
 // Jupiter X Raven bundle: smoothscroll polyfill (see gulp/webpack build).
 // https://iamdustan.github.io/smoothscroll
 /* eslint-disable */
@@ -3800,7 +4507,7 @@ if (typeof exports === 'object' && typeof module !== 'undefined') {
 }
 ; /* jupiterx-core fingerprint: not a core verbatim copy */
 
-},{}],22:[function(require,module,exports){
+},{}],24:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -3908,7 +4615,7 @@ const SortableModule = _module.default.extend({
 });
 var _default = exports.default = SortableModule;
 
-},{"./module":9}],23:[function(require,module,exports){
+},{"./module":11}],25:[function(require,module,exports){
 "use strict";
 
 var _tippy = _interopRequireDefault(require("tippy.js"));
@@ -4060,7 +4767,7 @@ elementorFrontend.hooks.addAction('frontend/element_ready/widget', function ($sc
   JupiterTooltip.jupiterTooltipInstance($scope);
 });
 
-},{"tippy.js":119}],24:[function(require,module,exports){
+},{"tippy.js":131}],26:[function(require,module,exports){
 const WrapperLink = {
   // Object literal methods are not constructible; call without `new` (see MDN method definitions).
   RavenWrapperLinkInstance($scope) {
@@ -4092,7 +4799,7 @@ elementorFrontend.hooks.addAction('frontend/element_ready/global', function ($sc
   WrapperLink.RavenWrapperLinkInstance($scope);
 });
 
-},{}],25:[function(require,module,exports){
+},{}],27:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4275,7 +4982,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],26:[function(require,module,exports){
+},{"../utils/module":11}],28:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -4296,11 +5003,19 @@ const AdvancedAccordion = _module.default.extend({
     if (settings.collapsible && 'yes' === settings.collapsible) {
       collapsible = true;
     }
-    $('.jx-single-accordion-header').off().on('click', function () {
-      const parent = $(this).parents('.jupiterx-single-advanced-accordion-wrapper'),
-        body = parent.find('.jx-single-accordion-body'),
-        display = body.css('display'),
-        items = $(this).parents('.jupiterx-advanced-accordion-wrapper').find('.jx-single-accordion-body');
+
+    // Only this widget's own items (direct children, never the items of an accordion nested in
+    // an item, e.g. through a template), so every accordion follows its own settings.
+    const ownItems = this.$element.find('.jupiterx-advanced-accordion-inner-wrapper').first().children('.jupiterx-single-advanced-accordion-wrapper'),
+      headers = ownItems.children('.jx-single-accordion-header'),
+      items = ownItems.children('.jx-single-accordion-body');
+
+    // Namespaced, so a second init of the same widget does not stack handlers and other click handlers stay.
+    headers.off('click.jxAdvancedAccordion').on('click.jxAdvancedAccordion', function () {
+      // closest() and children(), so the header only reads and toggles its own item.
+      const parent = $(this).closest('.jupiterx-single-advanced-accordion-wrapper'),
+        body = parent.children('.jx-single-accordion-body'),
+        display = body.css('display');
       let closed;
       if ('' === display || 'none' === display) {
         if (collapsible) {
@@ -4322,11 +5037,11 @@ const AdvancedAccordion = _module.default.extend({
         return;
       }
       if (closed) {
-        parent.find('.jx-single-accordion-header').removeClass('border-not-radius');
+        parent.children('.jx-single-accordion-header').removeClass('border-not-radius');
       }
       if (!closed) {
-        parent.find('.jx-single-accordion-header').addClass('border-not-radius');
-        parent.find('.jx-single-accordion-body').addClass('border-is-radius');
+        parent.children('.jx-single-accordion-header').addClass('border-not-radius');
+        body.addClass('border-is-radius');
       }
     });
   },
@@ -4353,7 +5068,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],27:[function(require,module,exports){
+},{"../utils/module":11}],29:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -5194,7 +5909,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],28:[function(require,module,exports){
+},{"../utils/module":11}],30:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -5997,7 +6712,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9,"../utils/pagination":20,"../utils/sortable":22}],29:[function(require,module,exports){
+},{"../utils/module":11,"../utils/pagination":22,"../utils/sortable":24}],31:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -6011,7 +6726,7 @@ function _default($scope) {
   });
 }
 
-},{}],30:[function(require,module,exports){
+},{}],32:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -7407,7 +8122,187 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],31:[function(require,module,exports){
+},{"../utils/module":11}],33:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.default = _default;
+var _module = _interopRequireDefault(require("../utils/module"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+const DEFAULT_CONTROLS = ['playpause', 'current', 'progress', 'duration', 'volume'];
+const Audio = _module.default.extend({
+  player: null,
+  getDefaultSettings() {
+    return {
+      selectors: {
+        wrapper: '.raven-audio',
+        audio: '.raven-audio-player'
+      }
+    };
+  },
+  getDefaultElements() {
+    const selectors = this.getSettings('selectors');
+    const $wrapper = this.$element.find(selectors.wrapper).first();
+    return {
+      $wrapper,
+      $audio: $wrapper.find(selectors.audio).first()
+    };
+  },
+  onInit() {
+    _module.default.prototype.onInit.apply(this, arguments);
+    this.initPlayer();
+  },
+  onDestroy() {
+    _module.default.prototype.onDestroy.apply(this, arguments);
+    this.$element.off('click.ravenAudioUnmute');
+    if (this.player && typeof this.player.remove === 'function') {
+      try {
+        this.player.remove();
+      } catch (error) {
+        // The editor may have removed the markup already.
+      }
+    }
+    this.player = null;
+  },
+  getPlayerSettings() {
+    const settings = this.elements.$wrapper.data('audio-settings');
+    return typeof settings === 'object' && settings ? settings : {};
+  },
+  initPlayer() {
+    const $audio = this.elements.$audio;
+    if (!$audio.length || typeof $audio.mediaelementplayer !== 'function') {
+      return;
+    }
+    const settings = this.getPlayerSettings();
+    const startVolume = typeof settings.startVolume === 'number' ? settings.startVolume : 0.8;
+    const self = this;
+    let controls = Array.isArray(settings.controls) ? settings.controls : DEFAULT_CONTROLS;
+
+    /*
+     * Phones and tablets set the volume with their own buttons (iOS ignores
+     * the page's volume), so the option hides the whole volume control. A
+     * muted player is unmuted when the visitor starts it (see below), or it
+     * could never be heard.
+     */
+    const hideVolume = settings.hideVolumeOnTouchDevices !== false && isTouchDevice();
+    if (hideVolume) {
+      controls = controls.filter(control => control !== 'volume');
+    }
+    $audio.mediaelementplayer({
+      features: controls,
+      audioVolume: settings.audioVolume || 'horizontal',
+      startVolume,
+      // Handled above: MediaElement detects touch devices by user agent only.
+      hideVolumeOnTouchDevices: false,
+      enableProgressTooltip: false,
+      success(media, node, player) {
+        self.player = player;
+        self.syncProgressWidth(media);
+        self.restoreVolumeOnUnmute(media, settings, startVolume);
+        self.showStartVolume(media, startVolume);
+        if (hideVolume && settings.muted === 'yes') {
+          self.unmuteOnVisitorPlay(media, startVolume);
+        }
+      }
+    });
+  },
+  /**
+   * Without a volume control, a muted player is unmuted when the visitor
+   * presses Play. Autoplay still starts muted, and pausing keeps it muted.
+   *
+   * @param {Object} media       MediaElement media wrapper.
+   * @param {number} startVolume Start volume.
+   */
+  unmuteOnVisitorPlay(media, startVolume) {
+    // Runs after MediaElement's own handler, so `paused` is already the new state.
+    this.$element.off('click.ravenAudioUnmute').on('click.ravenAudioUnmute', '.mejs-playpause-button', () => {
+      if (media.paused || !media.muted) {
+        return;
+      }
+      media.setMuted(false);
+      if (media.volume === 0 && startVolume > 0) {
+        media.setVolume(startVolume);
+      }
+    });
+  },
+  /**
+   * MediaElement applies the start volume on first play only, so the volume
+   * bar shows 100% until then. Set it at init (a muted player stays muted).
+   *
+   * @param {Object} media       MediaElement media wrapper.
+   * @param {number} startVolume Start volume.
+   */
+  showStartVolume(media, startVolume) {
+    if (media.volume !== startVolume && typeof media.setVolume === 'function') {
+      media.setVolume(startVolume);
+    }
+  },
+  /**
+   * MediaElement grows the current bar with scaleX, which stretches its
+   * border radius. Use the same ratio as a width instead (the stylesheet
+   * pins the transform to scaleX(1)).
+   *
+   * @param {Object} media MediaElement media wrapper.
+   */
+  syncProgressWidth(media) {
+    const $scope = this.$element;
+    media.addEventListener('timeupdate', () => {
+      const current = $scope.find('.mejs-time-current')[0];
+      if (!current) {
+        return;
+      }
+      const match = /scaleX\(([0-9.]+)\)/i.exec(current.style.transform || '');
+      if (match) {
+        current.style.width = parseFloat(match[1]) * 100 + '%';
+      }
+    });
+  },
+  /**
+   * A muted player starts at volume 0 in some browsers. When the visitor
+   * unmutes it, bring the volume back to the start volume.
+   *
+   * @param {Object} media       MediaElement media wrapper.
+   * @param {Object} settings    Player settings.
+   * @param {number} startVolume Start volume.
+   */
+  restoreVolumeOnUnmute(media, settings, startVolume) {
+    if (!controlsInclude(settings, 'volume')) {
+      return;
+    }
+    let wasMuted = media.muted;
+    media.addEventListener('volumechange', () => {
+      if (wasMuted && !media.muted && media.volume === 0 && startVolume > 0) {
+        media.setVolume(startVolume);
+      }
+      wasMuted = media.muted;
+    });
+  }
+});
+
+/**
+ * Phones and tablets: a touch screen as the primary pointer. The user agent
+ * check covers browsers without the media query. iPadOS Safari reports a Mac
+ * user agent, so the media query is what catches iPads.
+ *
+ * @return {boolean} Touch device.
+ */
+function isTouchDevice() {
+  const features = window.mejs && window.mejs.Features || {};
+  const coarsePointer = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  return Boolean(coarsePointer || features.isAndroid || features.isiOS);
+}
+function controlsInclude(settings, control) {
+  return Array.isArray(settings.controls) && settings.controls.includes(control);
+}
+function _default($scope) {
+  new Audio({
+    $element: $scope
+  });
+}
+
+},{"../utils/module":11}],34:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -7440,7 +8335,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],32:[function(require,module,exports){
+},{"../utils/module":11}],35:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -7882,7 +8777,7 @@ class CarouselBase extends elementorModules.frontend.handlers.SwiperBase {
 }
 var _default = exports.default = CarouselBase;
 
-},{}],33:[function(require,module,exports){
+},{}],36:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -8011,7 +8906,7 @@ function _default($scope) {
   });
 }
 
-},{"../carousel/base":32}],34:[function(require,module,exports){
+},{"../carousel/base":35}],37:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -8048,7 +8943,7 @@ function _default($scope) {
   });
 }
 
-},{"../carousel/base":32}],35:[function(require,module,exports){
+},{"../carousel/base":35}],38:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -8215,7 +9110,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],36:[function(require,module,exports){
+},{"../utils/module":11}],39:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -8246,7 +9141,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/masonry":8,"../utils/module":9}],37:[function(require,module,exports){
+},{"../utils/masonry":10,"../utils/module":11}],40:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -8475,7 +9370,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9,"chart.js":111}],38:[function(require,module,exports){
+},{"../utils/module":11,"chart.js":123}],41:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -8652,7 +9547,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],39:[function(require,module,exports){
+},{"../utils/module":11}],42:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -8708,7 +9603,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],40:[function(require,module,exports){
+},{"../utils/module":11}],43:[function(require,module,exports){
 (function ($) {
   $(document).on('click', '.raven-column-link', function (event) {
     const url = $(this).data('ravenLink');
@@ -8747,7 +9642,7 @@ function _default($scope) {
   }
 })(jQuery);
 
-},{}],41:[function(require,module,exports){
+},{}],44:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -8797,7 +9692,7 @@ function _default($scope) {
   }
 }
 
-},{}],42:[function(require,module,exports){
+},{}],45:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -8838,7 +9733,7 @@ function _default($scope) {
   });
 }
 
-},{}],43:[function(require,module,exports){
+},{}],46:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -8872,7 +9767,7 @@ function _default($scope) {
   });
 }
 
-},{}],44:[function(require,module,exports){
+},{}],47:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -9474,7 +10369,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9,"@wordpress/i18n":109,"intl-tel-input":113}],45:[function(require,module,exports){
+},{"../utils/module":11,"@wordpress/i18n":121,"intl-tel-input":125}],48:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -9587,7 +10482,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],46:[function(require,module,exports){
+},{"../utils/module":11}],49:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -9644,7 +10539,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],47:[function(require,module,exports){
+},{"../utils/module":11}],50:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -9883,7 +10778,358 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],48:[function(require,module,exports){
+},{"../utils/module":11}],51:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.default = _default;
+var _module = _interopRequireDefault(require("../utils/module"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+// Start loading the other frames once the widget is this close to the viewport.
+const PRELOAD_MARGIN = '300px 0px';
+
+// Matches the PHP limits in Image_Sequence.
+const MIN_INTERVAL = 80;
+const MAX_INTERVAL = 2000;
+const ImageSequence = _module.default.extend({
+  getDefaultSettings() {
+    return {
+      selectors: {
+        wrapper: '.raven-image-sequence',
+        media: '.raven-image-sequence__media',
+        box: '.raven-image-sequence__box',
+        frame: '.raven-image-sequence__frame',
+        toggle: '.raven-image-sequence__toggle',
+        trigger: '.raven-image-sequence__trigger'
+      }
+    };
+  },
+  getDefaultElements() {
+    const selectors = this.getSettings('selectors');
+    return {
+      $wrapper: this.$element.find(selectors.wrapper).first(),
+      $media: this.$element.find(selectors.media).first(),
+      $box: this.$element.find(selectors.box).first(),
+      $frames: this.$element.find(selectors.frame),
+      $toggle: this.$element.find(selectors.toggle).first(),
+      $trigger: this.$element.find(selectors.trigger).first()
+    };
+  },
+  onInit() {
+    elementorModules.frontend.handlers.Base.prototype.onInit.apply(this, arguments);
+    this.config = this.getConfig();
+    if (!this.config) {
+      return;
+    }
+    this.frames = this.elements.$frames.get();
+    this.index = this.config.poster;
+    this.direction = 1;
+    this.timer = null;
+    this.inView = false;
+    this.hovered = false;
+    this.clickPlaying = false;
+    this.userPaused = false;
+    this.loaded = false;
+    this.activeFrame = this.frames[this.index];
+    this.broken = new Set();
+
+    // A frame that fails to load is skipped instead of stalling the loop.
+    this.frames.forEach((frame, index) => {
+      frame.addEventListener('error', () => this.broken.add(index));
+    });
+    const matchMedia = query => window.matchMedia ? window.matchMedia(query) : null;
+    this.reducedMotionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+    this.reducedMotion = !!(this.reducedMotionQuery && this.reducedMotionQuery.matches);
+
+    // Touch screens have no hover, so hover mode plays while in view there.
+    const noHover = matchMedia('(hover: none)');
+    if ('hover' === this.config.play && noHover && noHover.matches) {
+      this.config.play = 'always';
+    }
+    this.onReducedMotionChange = () => {
+      this.reducedMotion = this.reducedMotionQuery.matches;
+      this.applyMotionPreference();
+    };
+    if (this.reducedMotionQuery) {
+      if (this.reducedMotionQuery.addEventListener) {
+        this.reducedMotionQuery.addEventListener('change', this.onReducedMotionChange);
+      } else if (this.reducedMotionQuery.addListener) {
+        this.reducedMotionQuery.addListener(this.onReducedMotionChange);
+      }
+    }
+    this.onVisibilityChange = () => this.update();
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
+    this.observe();
+    this.applyMotionPreference();
+  },
+  /**
+   * Read and validate the config the widget prints in data-config.
+   *
+   * @return {Object|null} Config, or null when there is nothing to animate.
+   */
+  getConfig() {
+    const config = this.elements.$wrapper.data('config');
+    const count = this.elements.$frames.length;
+    if (!config || 'object' !== typeof config || count < 2) {
+      return null;
+    }
+    const clamp = (value, min, max, fallback) => {
+      const number = parseInt(value, 10);
+      return isNaN(number) ? fallback : Math.min(max, Math.max(min, number));
+    };
+    return {
+      interval: clamp(config.interval, MIN_INTERVAL, MAX_INTERVAL, 250),
+      holds: config.holds && 'object' === typeof config.holds ? config.holds : {},
+      order: ['forward', 'pingpong', 'random'].includes(config.order) ? config.order : 'forward',
+      play: ['always', 'hover', 'click'].includes(config.play) ? config.play : 'always',
+      poster: clamp(config.poster, 0, count - 1, 0)
+    };
+  },
+  bindEvents() {
+    const ns = '.ravenImageSequence';
+    this.$element.on('mouseenter' + ns, '.raven-image-sequence__media', () => this.setHovered(true));
+    this.$element.on('mouseleave' + ns, '.raven-image-sequence__media', () => this.setHovered(false));
+    this.$element.on('focusin' + ns, '.raven-image-sequence__box', () => this.setHovered(true));
+    this.$element.on('focusout' + ns, '.raven-image-sequence__box', () => this.setHovered(false));
+    this.$element.on('click' + ns, '.raven-image-sequence__toggle', event => {
+      event.preventDefault();
+      this.userPaused = !this.userPaused;
+      event.currentTarget.setAttribute('aria-pressed', this.userPaused ? 'true' : 'false');
+      this.update();
+    });
+    this.$element.on('click' + ns, '.raven-image-sequence__trigger', event => {
+      event.preventDefault();
+      this.clickPlaying = !this.clickPlaying;
+      event.currentTarget.setAttribute('aria-pressed', this.clickPlaying ? 'true' : 'false');
+      if (this.clickPlaying) {
+        this.loadFrames();
+      }
+      this.update();
+    });
+  },
+  unbindEvents() {
+    this.$element.off('.ravenImageSequence');
+  },
+  onDestroy() {
+    this.teardown();
+    elementorModules.frontend.handlers.Base.prototype.onDestroy.apply(this, arguments);
+  },
+  teardown() {
+    this.stop();
+    if (this.nearObserver) {
+      this.nearObserver.disconnect();
+    }
+    if (this.viewObserver) {
+      this.viewObserver.disconnect();
+    }
+    if (this.onVisibilityChange) {
+      document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    }
+    if (this.reducedMotionQuery && this.onReducedMotionChange) {
+      if (this.reducedMotionQuery.removeEventListener) {
+        this.reducedMotionQuery.removeEventListener('change', this.onReducedMotionChange);
+      } else if (this.reducedMotionQuery.removeListener) {
+        this.reducedMotionQuery.removeListener(this.onReducedMotionChange);
+      }
+    }
+    this.torndown = true;
+  },
+  /**
+   * Watch the widget: one observer preloads frames as it nears the viewport,
+   * the other plays only while it is on screen.
+   */
+  observe() {
+    const media = this.elements.$media[0];
+    if (!media || !('IntersectionObserver' in window)) {
+      this.near = true;
+      this.inView = true;
+      return;
+    }
+    this.near = false;
+    this.nearObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        this.near = true;
+        this.nearObserver.disconnect();
+        if (!this.reducedMotion) {
+          this.loadFrames();
+        }
+      }
+    }, {
+      rootMargin: PRELOAD_MARGIN
+    });
+    this.viewObserver = new IntersectionObserver(entries => {
+      const entry = entries[entries.length - 1];
+      this.inView = entry.isIntersecting;
+      this.update();
+    });
+    this.nearObserver.observe(media);
+    this.viewObserver.observe(media);
+  },
+  /**
+   * Reduced motion: show the poster frame only and hide the buttons.
+   */
+  applyMotionPreference() {
+    const buttons = [this.elements.$toggle[0], this.elements.$trigger[0]].filter(Boolean);
+    buttons.forEach(button => {
+      button.hidden = this.reducedMotion;
+    });
+    this.elements.$wrapper.toggleClass('is-reduced-motion', this.reducedMotion);
+    if (this.reducedMotion) {
+      this.stop();
+      this.show(this.config.poster);
+      return;
+    }
+    if (this.near) {
+      this.loadFrames();
+    }
+    this.update();
+  },
+  /**
+   * Move every frame's sources out of data attributes so the browser loads them.
+   */
+  loadFrames() {
+    if (this.loaded || this.reducedMotion) {
+      return;
+    }
+    this.loaded = true;
+    this.frames.forEach(frame => {
+      ['sizes', 'srcset', 'src'].forEach(attribute => {
+        const value = frame.getAttribute('data-' + attribute);
+        if (null !== value) {
+          frame.setAttribute(attribute, value);
+          frame.removeAttribute('data-' + attribute);
+        }
+      });
+    });
+  },
+  setHovered(hovered) {
+    if (!this.config || 'hover' !== this.config.play || this.hovered === hovered) {
+      return;
+    }
+    this.hovered = hovered;
+    if (hovered) {
+      this.loadFrames();
+    }
+    this.update();
+    if (!hovered && !this.reducedMotion) {
+      this.show(this.config.poster);
+    }
+  },
+  shouldPlay() {
+    if (this.reducedMotion || !this.inView || document.hidden) {
+      return false;
+    }
+    switch (this.config.play) {
+      case 'hover':
+        return this.hovered;
+      case 'click':
+        return this.clickPlaying;
+      default:
+        return !this.userPaused;
+    }
+  },
+  update() {
+    if (this.torndown) {
+      return;
+    }
+    const play = this.shouldPlay();
+    this.elements.$wrapper.toggleClass('is-playing', play);
+    if (play && !this.timer) {
+      this.loadFrames();
+      this.schedule();
+    } else if (!play) {
+      this.stop();
+    }
+  },
+  stop() {
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+  },
+  /**
+   * Wait the current frame's time, then cut to the next frame.
+   */
+  schedule() {
+    const hold = parseInt(this.config.holds[this.index], 10);
+    const delay = hold > 0 ? hold : this.config.interval;
+    this.timer = setTimeout(() => this.tick(), delay);
+  },
+  tick() {
+    this.timer = null;
+
+    // The editor can replace the widget without destroying the handler.
+    if (!this.$element[0].isConnected) {
+      this.teardown();
+      return;
+    }
+    if (!this.shouldPlay()) {
+      return;
+    }
+    let next = this.getNextIndex();
+    for (let tries = this.frames.length; this.broken.has(next) && tries > 0; tries--) {
+      this.step(next);
+      next = this.getNextIndex();
+    }
+
+    // Hold on the current frame until the next one has loaded, so the box never goes blank.
+    if (this.isFrameReady(this.frames[next])) {
+      this.step(next);
+      this.show(next);
+    }
+    this.schedule();
+  },
+  /**
+   * Move the play position, turning around at the ends in ping-pong order.
+   *
+   * @param {number} next Index of the next frame.
+   */
+  step(next) {
+    if ('pingpong' === this.config.order && next !== this.index) {
+      this.direction = next > this.index ? 1 : -1;
+    }
+    this.index = next;
+  },
+  getNextIndex() {
+    const count = this.frames.length;
+    if ('random' === this.config.order) {
+      const offset = 1 + Math.floor(Math.random() * (count - 1));
+      return (this.index + offset) % count;
+    }
+    if ('pingpong' === this.config.order) {
+      let next = this.index + this.direction;
+      if (next < 0 || next >= count) {
+        next = this.index - this.direction;
+      }
+      return next;
+    }
+    return (this.index + 1) % count;
+  },
+  isFrameReady(frame) {
+    return !!frame && frame.complete && frame.naturalWidth > 0;
+  },
+  show(index) {
+    const frame = this.frames[index];
+    if (!frame) {
+      return;
+    }
+    if (this.activeFrame && this.activeFrame !== frame) {
+      this.activeFrame.classList.remove('is-active');
+    }
+    frame.classList.add('is-active');
+    this.activeFrame = frame;
+    this.index = index;
+  }
+});
+function _default($scope) {
+  new ImageSequence({
+    $element: $scope
+  });
+}
+
+},{"../utils/module":11}],52:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -10099,7 +11345,7 @@ function _default($scope) {
   });
 }
 
-},{"./carousel/base":32}],49:[function(require,module,exports){
+},{"./carousel/base":35}],53:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -10334,7 +11580,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],50:[function(require,module,exports){
+},{"../utils/module":11}],54:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -10391,15 +11637,21 @@ const LoopGrid = _module.default.extend({
     }
     this.setSettings('state.isLoading', true);
     this.elements.$loadMoreButton.prop('disabled', true);
+    const data = {
+      action: 'raven_loop_grid_render',
+      post_id: settings.postId,
+      model_id: settings.widgetId,
+      paged: settings.currentPage + 1
+    };
+
+    // Active Listing Filters travel with the next page request.
+    if (settings.filters) {
+      data.filters = settings.filters;
+    }
     $.ajax({
       type: 'POST',
       url: _wpUtilSettings.ajax.url,
-      data: {
-        action: 'raven_loop_grid_render',
-        post_id: settings.postId,
-        model_id: settings.widgetId,
-        paged: settings.currentPage + 1
-      },
+      data,
       success: response => {
         if (!response.success || !response.data || !response.data.html) {
           return;
@@ -10452,7 +11704,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],51:[function(require,module,exports){
+},{"../utils/module":11}],55:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -11085,7 +12337,7 @@ function _default($scope) {
   });
 }
 
-},{}],52:[function(require,module,exports){
+},{}],56:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -11248,7 +12500,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],53:[function(require,module,exports){
+},{"../utils/module":11}],57:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -11470,7 +12722,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],54:[function(require,module,exports){
+},{"../utils/module":11}],58:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -11931,7 +13183,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],55:[function(require,module,exports){
+},{"../utils/module":11}],59:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -11976,7 +13228,7 @@ function _default($scope) {
   });
 }
 
-},{}],56:[function(require,module,exports){
+},{}],60:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -12025,7 +13277,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/masonry":8,"../utils/module":9}],57:[function(require,module,exports){
+},{"../utils/masonry":10,"../utils/module":11}],61:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -12102,7 +13354,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],58:[function(require,module,exports){
+},{"../utils/module":11}],62:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -12161,7 +13413,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],59:[function(require,module,exports){
+},{"../utils/module":11}],63:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -12214,7 +13466,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],60:[function(require,module,exports){
+},{"../utils/module":11}],64:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -12427,7 +13679,7 @@ function cover($scope) {
   });
 }
 
-},{"../utils/module":9}],61:[function(require,module,exports){
+},{"../utils/module":11}],65:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -12753,7 +14005,7 @@ function cover($scope) {
   });
 }
 
-},{"../utils/masonry":8,"../utils/module":9,"../utils/pagination":20,"../utils/sortable":22}],62:[function(require,module,exports){
+},{"../utils/masonry":10,"../utils/module":11,"../utils/pagination":22,"../utils/sortable":24}],66:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -12794,7 +14046,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],63:[function(require,module,exports){
+},{"../utils/module":11}],67:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -13650,7 +14902,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],64:[function(require,module,exports){
+},{"../utils/module":11}],68:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -13754,7 +15006,7 @@ const saveToBrowser = (name, email) => {
   localStorage.setItem('jupiterx-product-review-email', email);
 };
 
-},{}],65:[function(require,module,exports){
+},{}],69:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -14049,7 +15301,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],66:[function(require,module,exports){
+},{"../utils/module":11}],70:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -14216,7 +15468,653 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],67:[function(require,module,exports){
+},{"../utils/module":11}],71:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.default = _default;
+var _module = _interopRequireDefault(require("../utils/module"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+/**
+ * Scroll Navigation.
+ *
+ * Fixed dots that scroll to page sections, follow the section in view and,
+ * with Section Switch, move one section per mouse wheel or swipe.
+ */
+const ScrollNavigation = _module.default.extend({
+  sections: [],
+  currentSection: null,
+  landing: null,
+  isScrolling: false,
+  scrollCheckInterval: null,
+  scrollResetTimeout: null,
+  lastWheelTime: 0,
+  innerWheelTime: 0,
+  touchStartY: 0,
+  touchStartX: 0,
+  touchTriggered: false,
+  touchIgnored: false,
+  touchLockUntil: 0,
+  namespace: '',
+  listeners: [],
+  resizeObserver: null,
+  getDefaultSettings() {
+    return {
+      selectors: {
+        nav: '.raven-scroll-navigation',
+        item: '.raven-scroll-navigation__item'
+      },
+      scrollDuration: 500
+    };
+  },
+  getDefaultElements() {
+    const selectors = this.getSettings('selectors');
+    return {
+      $nav: this.$element.find(selectors.nav),
+      $items: this.$element.find(selectors.item)
+    };
+  },
+  onInit() {
+    _module.default.prototype.onInit.apply(this, arguments);
+    if (!this.elements.$nav.length) {
+      return;
+    }
+    this.namespace = '.ravenScrollNavigation' + this.getID();
+    this.listeners = [];
+    this.sections = [];
+    this.currentSection = null;
+    this.landing = null;
+    this.setSectionsData();
+    this.syncCurrentSectionByScroll(true);
+    this.bindNavEvents();
+  },
+  onDestroy() {
+    this.unbindNavEvents();
+    _module.default.prototype.onDestroy.apply(this, arguments);
+  },
+  getConfig(key) {
+    return this.getElementSettings(key);
+  },
+  isEditMode() {
+    return !!(window.elementorFrontend && elementorFrontend.isEditMode());
+  },
+  addListener(target, type, callback, options) {
+    target.addEventListener(type, callback, options);
+    this.listeners.push({
+      target,
+      type,
+      callback,
+      options
+    });
+  },
+  bindNavEvents() {
+    const self = this;
+    this.elements.$items.on('click' + this.namespace, function () {
+      self.scrollToSection(jQuery(this).data('anchor'));
+    });
+    this.elements.$items.on('keydown' + this.namespace, function (event) {
+      if ('Enter' !== event.key && ' ' !== event.key) {
+        return;
+      }
+      event.preventDefault();
+      self.scrollToSection(jQuery(this).data('anchor'));
+    });
+    const onScroll = () => {
+      if (!this.isAttached() || this.isScrolling) {
+        return;
+      }
+      this.syncCurrentSectionByScroll();
+    };
+    this.addListener(window, 'scroll', onScroll, {
+      passive: true
+    });
+
+    // With page Scroll Snap the body scrolls, and its scroll events don't reach the window.
+    this.addListener(document.body, 'scroll', onScroll, {
+      passive: true
+    });
+    const onResize = elementorFrontend.debounce ? elementorFrontend.debounce(() => this.onResize(), 50) : () => this.onResize();
+    this.addListener(window, 'resize', onResize);
+
+    // Images and fonts loading later move the sections down: measure them again.
+    this.addListener(window, 'load', onResize);
+    if ('undefined' !== typeof ResizeObserver) {
+      this.resizeObserver = new ResizeObserver(onResize);
+      this.resizeObserver.observe(document.body);
+    }
+    if ('yes' !== this.getConfig('full_section_switch') || this.isEditMode()) {
+      return;
+    }
+    this.addListener(window, 'wheel', event => this.onWheel(event), {
+      passive: false
+    });
+    if ('yes' === this.getConfig('full_section_switch_on_mobile')) {
+      this.addListener(window, 'touchstart', event => this.onTouchStart(event), {
+        passive: true
+      });
+      this.addListener(window, 'touchmove', event => this.onTouchMove(event), {
+        passive: false
+      });
+      this.addListener(window, 'touchend', () => {
+        this.touchTriggered = false;
+      }, {
+        passive: true
+      });
+      this.addListener(window, 'touchcancel', () => {
+        this.touchTriggered = false;
+      }, {
+        passive: true
+      });
+    }
+  },
+  unbindNavEvents() {
+    if (this.elements && this.elements.$items) {
+      this.elements.$items.off(this.namespace);
+    }
+    (this.listeners || []).forEach(listener => {
+      listener.target.removeEventListener(listener.type, listener.callback, listener.options);
+    });
+    this.listeners = [];
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = null;
+    }
+    this.clearScrollState();
+  },
+  // In the editor the widget is re-rendered on every change: drop listeners of a removed copy.
+  isAttached() {
+    if (document.body.contains(this.$element[0])) {
+      return true;
+    }
+    this.unbindNavEvents();
+    return false;
+  },
+  /**
+   * The element that scrolls the page, or null for the window.
+   *
+   * Page Scroll Snap (Advanced > Scroll Snap) clips the html element and
+   * makes the body the scroll container.
+   *
+   * @return {Element|null} Scroll container.
+   */
+  getScroller() {
+    const body = document.body;
+    if ('visible' === window.getComputedStyle(document.documentElement).overflowY) {
+      return null;
+    }
+
+    // A body clipped only horizontally (overflow-x: hidden) also computes overflow-y to auto, but doesn't scroll.
+    return /(auto|scroll)/.test(window.getComputedStyle(body).overflowY) && body.scrollHeight > body.clientHeight + 1 ? body : null;
+  },
+  getScrollTop() {
+    const scroller = this.getScroller();
+    return scroller ? scroller.scrollTop : window.pageYOffset;
+  },
+  getViewportHeight() {
+    const scroller = this.getScroller();
+    return scroller ? scroller.clientHeight : window.innerHeight;
+  },
+  isNavVisible() {
+    return this.elements.$nav[0].getClientRects().length > 0;
+  },
+  onResize() {
+    if (!this.isAttached()) {
+      return;
+    }
+    this.setSectionsData();
+    if (!this.isScrolling) {
+      this.syncCurrentSectionByScroll(true);
+    }
+  },
+  getOffset() {
+    const offset = parseInt(this.getConfig('offset'), 10);
+    return isNaN(offset) ? 0 : Math.abs(offset);
+  },
+  getThreshold() {
+    const threshold = parseInt(this.getConfig('scroll_threshold'), 10);
+    return isNaN(threshold) ? 5 : Math.abs(threshold);
+  },
+  // Sections in the order of the navigation items (missing IDs are skipped).
+  setSectionsData() {
+    const sections = [];
+    const scroller = this.getScroller();
+    const scrollerTop = scroller ? scroller.getBoundingClientRect().top : 0;
+    const scrollTop = this.getScrollTop();
+    this.elements.$items.each((index, item) => {
+      const anchor = String(jQuery(item).data('anchor') || '');
+      if (!anchor) {
+        return;
+      }
+      const section = document.getElementById(anchor);
+      if (!section) {
+        return;
+      }
+      const rect = section.getBoundingClientRect();
+      sections.push({
+        id: anchor,
+        element: section,
+        $item: jQuery(item),
+        top: Math.round(rect.top - scrollerTop + scrollTop),
+        height: rect.height,
+        invert: 'yes' === jQuery(item).data('invert')
+      });
+    });
+    this.sections = sections;
+  },
+  getSection(id) {
+    return this.sections.find(section => section.id === id) || null;
+  },
+  getSectionIndex(id) {
+    return this.sections.findIndex(section => section.id === id);
+  },
+  activateSection(id, silent) {
+    const section = this.getSection(id);
+    if (!section) {
+      return;
+    }
+    const changed = this.currentSection !== id;
+    this.currentSection = id;
+    this.elements.$items.removeClass('is-active is-invert').removeAttr('aria-current');
+    section.$item.addClass('is-active').attr('aria-current', 'true');
+    if (section.invert) {
+      this.elements.$items.addClass('is-invert');
+    }
+    if (silent || !changed || this.isEditMode() || 'yes' === this.getConfig('section_id_visibility')) {
+      return;
+    }
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', '#' + id);
+    }
+  },
+  scrollToSection(id) {
+    if (this.isScrolling) {
+      return;
+    }
+
+    // Measure again: lazy images and sticky elements can move sections after load.
+    this.setSectionsData();
+    const section = this.getSection(String(id || ''));
+    if (!section) {
+      return;
+    }
+    this.scrollToPosition(section.top - this.getOffset(), section.id);
+  },
+  scrollToPosition(top, id) {
+    const maxScroll = this.getMaxScroll();
+    let target = Math.max(0, Math.min(top, maxScroll));
+    let lastScrollTop = this.getScrollTop();
+    let stalledTicks = 0;
+
+    // The page can move under the scroll, e.g. a header that turns sticky and leaves the flow once the page
+    // leaves the top. Follow the section once so it still lands at the offset. Not for the top of the page,
+    // where such a header goes back into the flow and following would bounce between the two layouts.
+    const section = id && top > 0 ? this.getSection(id) : null;
+    const startLayoutTop = section ? getLayoutTop(section.element) : 0;
+    let followed = false;
+    const followSection = () => {
+      if (followed || !section || !section.element.isConnected) {
+        return;
+      }
+      const moved = getLayoutTop(section.element) - startLayoutTop;
+      const next = Math.max(0, Math.min(top + moved, this.getMaxScroll()));
+
+      // Never back to the top of the page: the header would go back into the flow and undo the move.
+      if (next <= 0 || Math.abs(next - target) < 2) {
+        return;
+      }
+      followed = true;
+      target = next;
+      stalledTicks = 0;
+      if (this.landing) {
+        this.landing.top = target;
+      }
+      this.scrollWindowTo(target);
+    };
+    this.clearScrollState();
+    this.isScrolling = true;
+    this.landing = id ? {
+      id,
+      top: target
+    } : null;
+    if (id) {
+      this.activateSection(id);
+    }
+    this.scrollWindowTo(target);
+    const finish = () => {
+      this.clearScrollState();
+      this.setSectionsData();
+      this.syncCurrentSectionByScroll();
+    };
+    this.scrollCheckInterval = setInterval(() => {
+      followSection();
+      const scrollTop = this.getScrollTop();
+      const isNearTarget = Math.abs(scrollTop - target) < 2;
+      const isStalled = Math.abs(scrollTop - lastScrollTop) < 2;
+      stalledTicks = isStalled ? stalledTicks + 1 : 0;
+      lastScrollTop = scrollTop;
+      if (isNearTarget || stalledTicks >= 8) {
+        finish();
+      }
+    }, 50);
+    this.scrollResetTimeout = setTimeout(finish, 1200 + this.getSettings('scrollDuration'));
+  },
+  scrollWindowTo(top) {
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scroller = this.getScroller() || window;
+    if (!reduceMotion) {
+      scroller.scrollTo({
+        top,
+        behavior: 'smooth'
+      });
+      return;
+    }
+
+    // 'instant' also overrides a smooth CSS scroll-behavior; older browsers reject the value.
+    try {
+      scroller.scrollTo({
+        top,
+        behavior: 'instant'
+      });
+    } catch (error) {
+      scroller.scrollTo(0, top);
+    }
+  },
+  getMaxScroll() {
+    const scroller = this.getScroller();
+    if (scroller) {
+      return Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    }
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  },
+  clearScrollState() {
+    if (this.scrollCheckInterval) {
+      clearInterval(this.scrollCheckInterval);
+      this.scrollCheckInterval = null;
+    }
+    if (this.scrollResetTimeout) {
+      clearTimeout(this.scrollResetTimeout);
+      this.scrollResetTimeout = null;
+    }
+    this.isScrolling = false;
+  },
+  /**
+   * Marks the section in view as active.
+   *
+   * The probe is the middle of the area below the scroll offset (e.g. under a sticky header), and the active
+   * section is the last one that starts above it. This only depends on the scroll position, so the dot changes
+   * at the same place scrolling down and up, also over content that is not in any listed section.
+   *
+   * @param {boolean} silent Don't update the URL hash.
+   */
+  syncCurrentSectionByScroll(silent) {
+    if (!this.sections.length) {
+      return;
+    }
+    const sorted = this.sections.slice().sort((a, b) => a.top - b.top);
+    const scrollTop = this.getScrollTop();
+    const viewportHeight = this.getViewportHeight();
+    const offset = Math.min(this.getOffset(), viewportHeight);
+
+    // After a dot click or a Section Switch the target stays active, also when it is too short to reach the probe.
+    if (this.landing && Math.abs(scrollTop - this.landing.top) < 3 && this.getSection(this.landing.id)) {
+      this.activateSection(this.landing.id, silent);
+      return;
+    }
+    this.landing = null;
+    if (scrollTop <= 0) {
+      this.activateSection(sorted[0].id, silent);
+      return;
+    }
+    const last = sorted[sorted.length - 1];
+
+    // At the bottom of the page a short last section never reaches the probe.
+    if (scrollTop >= this.getMaxScroll() - 1 && last.top < scrollTop + viewportHeight) {
+      this.activateSection(last.id, silent);
+      return;
+    }
+    const probe = scrollTop + offset + Math.round((viewportHeight - offset) / 2);
+    let active = sorted[0];
+    sorted.forEach(section => {
+      if (section.top <= probe) {
+        active = section;
+      }
+    });
+    this.activateSection(active.id, silent);
+  },
+  // An empty anchor (e.g. a Menu Anchor widget) reaches down to the next section.
+  getSectionBottom(sorted, index) {
+    if (sorted[index].height > 0) {
+      return sorted[index].top + sorted[index].height;
+    }
+    return sorted[index + 1] ? sorted[index + 1].top : Infinity;
+  },
+  // Wheel or swipe inside something that scrolls on its own (menus, popups, off-canvas) is left alone.
+  isInsideScrollable(target, deltaY, keepAtEdge) {
+    let node = target && 1 === target.nodeType ? target : null;
+    while (node && node !== document.body && node !== document.documentElement) {
+      const style = window.getComputedStyle(node);
+      const canScroll = /(auto|scroll|overlay)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1;
+      if (canScroll) {
+        const atTop = node.scrollTop <= 0;
+        const atBottom = node.scrollTop + node.clientHeight >= node.scrollHeight - 1;
+        if (deltaY < 0 && !atTop || deltaY > 0 && !atBottom) {
+          return true;
+        }
+
+        // At its end, but still in a wheel burst it scrolled.
+        if (keepAtEdge) {
+          return 'edge';
+        }
+      }
+      if ('fixed' === style.position) {
+        if (node === this.elements.$nav[0]) {
+          return false;
+        }
+
+        // Large fixed layers (popups, off-canvas menus) keep their own scrolling; a sticky header bar does not.
+        return node.offsetHeight >= window.innerHeight / 2;
+      }
+      node = node.parentElement;
+    }
+    return false;
+  },
+  shouldSwitch(event, deltaY, deltaX) {
+    if (!this.isAttached() || !this.isNavVisible() || !this.sections.length) {
+      return false;
+    }
+    if (event.ctrlKey || event.defaultPrevented) {
+      return false;
+    }
+
+    // Page Scroll Snap already moves section by section.
+    if (this.getScroller()) {
+      return false;
+    }
+    if (Math.abs(deltaY) <= Math.abs(deltaX)) {
+      return false;
+    }
+    return !this.isInsideScrollable(event.target, deltaY);
+  },
+  onWheel(event) {
+    const now = Date.now();
+
+    // A wheel burst that scrolls a box on the page stays with the box, also once the box reaches its end.
+    const insideScrollable = this.isInsideScrollable(event.target, event.deltaY, now - this.innerWheelTime <= 150);
+    if (insideScrollable) {
+      this.innerWheelTime = now;
+
+      // Nor does the rest of the burst scroll the page past the box.
+      if ('edge' === insideScrollable && event.cancelable) {
+        event.preventDefault();
+      }
+      return;
+    }
+    if (!this.shouldSwitch(event, event.deltaY, event.deltaX)) {
+      return;
+    }
+
+    // One section per gesture: trackpad inertia keeps firing wheel events after the switch.
+    if (this.isScrolling || now - this.lastWheelTime <= 150) {
+      event.preventDefault();
+      this.lastWheelTime = now;
+      return;
+    }
+
+    // Inside a tall section or between sections the page scrolls normally.
+    if (!this.switchDirection(event.deltaY < 0 ? 'up' : 'down')) {
+      return;
+    }
+    event.preventDefault();
+    this.lastWheelTime = now;
+  },
+  onTouchStart(event) {
+    // A second finger (pinch zoom) leaves the whole gesture to the browser.
+    if (event.touches.length > 1) {
+      this.touchIgnored = true;
+      return;
+    }
+    this.touchStartY = event.touches[0].clientY;
+    this.touchStartX = event.touches[0].clientX;
+    this.touchTriggered = false;
+    this.touchIgnored = false;
+  },
+  onTouchMove(event) {
+    if (this.touchIgnored || event.touches.length > 1) {
+      this.touchIgnored = true;
+      return;
+    }
+    const deltaY = event.touches[0].clientY - this.touchStartY;
+    const deltaX = event.touches[0].clientX - this.touchStartX;
+
+    // A finger moving up scrolls down.
+    if (!this.shouldSwitch(event, -deltaY, deltaX)) {
+      return;
+    }
+    if (this.isScrolling || Date.now() < this.touchLockUntil) {
+      event.preventDefault();
+      return;
+    }
+    if (Math.abs(deltaY) < this.getThreshold()) {
+      return;
+    }
+    if (this.touchTriggered) {
+      event.preventDefault();
+      return;
+    }
+
+    // Inside a tall section or between sections this swipe scrolls normally.
+    if (!this.switchDirection(deltaY > 0 ? 'up' : 'down')) {
+      this.touchIgnored = true;
+      return;
+    }
+    event.preventDefault();
+    this.touchTriggered = true;
+    this.touchLockUntil = Date.now() + this.getSettings('scrollDuration') + 200;
+  },
+  // Moves to the next or previous section and returns true, or returns false to let the page scroll normally:
+  // inside a section taller than the viewport until its edge is reached, and through content that is not in
+  // any listed section until the next section comes into view. A section up to the viewport height is one step,
+  // even when the scroll offset hides part of it. Both directions find the current section at the scroll offset
+  // line, so a step up starts from the same section a step down would.
+  switchDirection(direction) {
+    this.setSectionsData();
+    const viewportHeight = window.innerHeight;
+    const offset = Math.min(this.getOffset(), viewportHeight);
+    const sorted = this.sections.slice().sort((a, b) => a.top - b.top);
+    const ranges = sorted.map((section, index) => {
+      const bottom = this.getSectionBottom(sorted, index);
+      return {
+        id: section.id,
+        top: section.top,
+        bottom,
+        isTall: bottom - section.top > viewportHeight + 2
+      };
+    });
+    const scrollTop = this.getScrollTop();
+    const viewTop = scrollTop + offset;
+    const viewBottom = scrollTop + viewportHeight;
+    const active = ranges.find(range => range.id === this.currentSection);
+    let current = ranges.filter(range => range.top <= viewTop + 2 && range.bottom > viewTop + 2).pop();
+    let line = viewTop;
+
+    // At the bottom of the page the short sections that can't reach the offset line are stepped through by the
+    // dot, so the step starts from the active one.
+    if (active && active.top > viewTop + 2 && active.top < viewBottom && scrollTop >= this.getMaxScroll() - 1) {
+      current = active;
+      line = active.top;
+    }
+    if ('down' === direction) {
+      const next = ranges.find(range => range.top > line + 2);
+      const reach = Math.max(viewBottom, current ? current.bottom : 0) + 2;
+      if (current && current.isTall && current.bottom > viewBottom + 2 || !next || next.top > reach) {
+        return false;
+      }
+      return this.switchTo(next.id, next.top - offset);
+    }
+    if (current && current.top < viewTop - 2) {
+      // Scroll through a tall section up to its top; a shorter one, partly scrolled past, is shown from its top first.
+      return current.isTall ? false : this.switchTo(current.id, current.top - offset);
+    }
+    const previous = ranges.filter(range => range.top < (current ? current.top : viewTop) - 2).pop();
+    const reach = Math.min(viewTop, current ? current.top : Infinity) - 2;
+    if (!previous || previous.bottom < reach) {
+      return false;
+    }
+
+    // A section taller than the viewport is entered at its bottom, so its content can be scrolled up through.
+    return this.switchTo(previous.id, previous.isTall ? previous.bottom - viewportHeight : previous.top - offset);
+  },
+  // Scrolls to a section and returns true. When the page can't move there (e.g. at the bottom of the page), only the
+  // dot moves to it, or false is returned when it is already active, to let the page scroll.
+  switchTo(id, top) {
+    const target = Math.max(0, Math.min(top, this.getMaxScroll()));
+    const scrollTop = this.getScrollTop();
+    if (Math.abs(target - scrollTop) < 2) {
+      if (id === this.currentSection) {
+        return false;
+      }
+      this.landing = {
+        id,
+        top: scrollTop
+      };
+      this.activateSection(id);
+      return true;
+    }
+    this.scrollToPosition(target, id);
+    return true;
+  }
+});
+
+/**
+ * Position of an element in the page layout. Unlike getBoundingClientRect() it ignores transforms, so sections
+ * animated by motion effects don't look like they moved.
+ *
+ * @param {HTMLElement} element Element.
+ *
+ * @return {number} Distance from the top of its offset parent chain.
+ */
+function getLayoutTop(element) {
+  let top = 0;
+  for (let node = element; node; node = node.offsetParent) {
+    top += node.offsetTop;
+  }
+  return top;
+}
+function _default($scope) {
+  if (window.elementorFrontend && elementorFrontend.elementsHandler && elementorFrontend.elementsHandler.addHandler) {
+    elementorFrontend.elementsHandler.addHandler(ScrollNavigation, {
+      $element: $scope
+    });
+    return;
+  }
+  new ScrollNavigation({
+    $element: $scope
+  });
+}
+
+},{"../utils/module":11}],72:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -14256,7 +16154,7 @@ function full($scope) {
   });
 }
 
-},{}],68:[function(require,module,exports){
+},{}],73:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -14558,7 +16456,473 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],69:[function(require,module,exports){
+},{"../utils/module":11}],74:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.default = initSlides;
+/**
+ * Raven Slider: what happens inside a slide when it becomes active.
+ *
+ * - Entrance animations replay on every activation: the heading, description
+ *   and button of text slides (Content Animation "Per Element") and the
+ *   Elementor entrance animations of elements in template slides.
+ * - Video backgrounds are built the first time their slide is shown and only
+ *   play while it is active.
+ * - In the editor, template slides are filled with the rendered template.
+ *
+ * Slides without these features are never touched.
+ */
+const $ = jQuery;
+const TEXT_ELEMENTS = {
+  heading: '.raven-slide-heading',
+  description: '.raven-slide-description',
+  button: '.raven-slide-button'
+};
+
+// Slides of Raven Sliders only, not of other carousels in a template.
+const RAVEN_SLIDE = '.raven-slider > .swiper-slide';
+const templateCache = {},
+  templateRequests = {};
+const getDeviceSetting = (settings, name) => {
+  if (window.elementorFrontend && elementorFrontend.getCurrentDeviceSetting) {
+    return elementorFrontend.getCurrentDeviceSetting(settings, name);
+  }
+  return settings[name];
+};
+
+/**
+ * Per Element animations of a slider, or null.
+ *
+ * @param {Element} slider Slider wrapper.
+ * @return {Object|null} element => [ animation, delay ]
+ */
+const getElementAnimations = slider => {
+  let animations = $(slider).data('element-animations') || null;
+  if ('string' === typeof animations) {
+    try {
+      animations = JSON.parse(animations);
+    } catch (error) {
+      animations = null;
+    }
+  }
+  return animations;
+};
+
+/**
+ * Whether an element is shown while its slide is: false when it is in a
+ * slide that isn't showing of a slider inside a template slide.
+ *
+ * @param {Element} element Element inside the slide.
+ * @param {Element} slide   Slide.
+ * @return {boolean} Shown.
+ */
+const isShownWithSlide = (element, slide) => {
+  let current = element.closest(RAVEN_SLIDE);
+  while (current && current !== slide) {
+    const slides = current.parentElement,
+      active = slides.querySelector(':scope > .swiper-slide-active');
+
+    // Without a Swiper (one slide, or a static copy in a loop duplicate), the first slide shows.
+    if (current !== (active || slides.firstElementChild)) {
+      return false;
+    }
+    current = slides.closest(RAVEN_SLIDE);
+  }
+  return true;
+};
+
+/**
+ * Elements of a slide that have an entrance animation.
+ *
+ * @param {jQuery} $slide Slide.
+ * @return {Array} [ { element, animation, delay } ]
+ */
+const getAnimatedElements = $slide => {
+  const items = [],
+    isShown = (index, element) => isShownWithSlide(element, $slide[0]);
+  Object.keys(TEXT_ELEMENTS).forEach(key => {
+    $slide.find('.swiper-slide-contents ' + TEXT_ELEMENTS[key]).filter(isShown).each((index, element) => {
+      // Text slides use the Per Element animations of their own slider.
+      const elementAnimations = getElementAnimations(element.closest('.raven-slider-wrapper'));
+      if (!elementAnimations || !elementAnimations[key]) {
+        return;
+      }
+      items.push({
+        element,
+        animation: elementAnimations[key][0],
+        delay: elementAnimations[key][1]
+      });
+    });
+  });
+  $slide.find('.raven-slide-template .elementor-element[data-settings]').filter(isShown).each((index, element) => {
+    let settings;
+    try {
+      settings = JSON.parse(element.getAttribute('data-settings'));
+    } catch (error) {
+      return;
+    }
+    const prefix = settings._animation || settings._animation_tablet || settings._animation_mobile ? '_animation' : 'animation',
+      animation = getDeviceSetting(settings, prefix);
+    if (!animation || 'none' === animation) {
+      return;
+    }
+    items.push({
+      element,
+      animation,
+      delay: parseInt(settings[prefix + '_delay'], 10) || 0
+    });
+  });
+  return items;
+};
+const hideElements = items => {
+  items.forEach(item => {
+    clearTimeout(item.element.ravenSlideTimer);
+    item.element.classList.remove('animated', item.animation);
+    item.element.classList.add('elementor-invisible');
+  });
+};
+const playElements = items => {
+  items.forEach(item => {
+    clearTimeout(item.element.ravenSlideTimer);
+    item.element.ravenSlideTimer = setTimeout(() => {
+      item.element.classList.remove('elementor-invisible');
+      item.element.classList.add('animated', item.animation);
+    }, item.delay);
+  });
+};
+
+/**
+ * Background video of a slide.
+ *
+ * It plays from Start Time to End Time (or the end of the video) in a loop
+ * while its slide is active. With Play Once it plays once each time the slide
+ * is shown, from Start Time. Vimeo ignores End Time.
+ */
+class SlideVideo {
+  constructor(container) {
+    this.container = container;
+    try {
+      this.settings = JSON.parse(container.getAttribute('data-raven-slide-video'));
+    } catch (error) {
+      this.settings = {};
+    }
+  }
+  isAllowed() {
+    if (!this.settings.url) {
+      return false;
+    }
+    return this.settings.mobile || !window.elementorFrontend || 'mobile' !== elementorFrontend.getCurrentDeviceMode();
+  }
+  build() {
+    const {
+        url,
+        start,
+        end,
+        once
+      } = this.settings,
+      utils = window.elementorFrontend ? elementorFrontend.utils : {},
+      youtubeId = utils.youtube ? utils.youtube.getVideoIDFromURL(url) : null,
+      vimeoId = !youtubeId && utils.vimeo ? utils.vimeo.getVideoIDFromURL(url) : null;
+    this.type = 'hosted';
+    if (youtubeId) {
+      this.type = 'youtube';
+    } else if (vimeoId) {
+      this.type = 'vimeo';
+    }
+
+    // A slide copied by Swiper's loop mode may carry a copy of the media.
+    this.container.querySelectorAll('.raven-slide-video__media').forEach(media => media.remove());
+    if ('hosted' === this.type) {
+      this.media = document.createElement('video');
+      this.media.muted = true;
+      this.media.playsInline = true;
+      // The native loop restarts at 0, so loops from Start Time restart on 'ended'.
+      this.media.loop = !once && !start && !end;
+      this.media.setAttribute('muted', '');
+      this.media.setAttribute('playsinline', '');
+      this.media.src = url;
+      this.media.addEventListener('loadedmetadata', () => {
+        this.media.currentTime = start || 0;
+      });
+      this.media.addEventListener('timeupdate', () => this.checkEnd(this.media.currentTime));
+      this.media.addEventListener('ended', () => this.restart());
+    } else {
+      this.media = document.createElement('iframe');
+      this.media.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
+      this.media.setAttribute('title', 'Background video');
+      this.media.setAttribute('tabindex', '-1');
+      this.media.src = 'youtube' === this.type ? `https://www.youtube.com/embed/${youtubeId}?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&enablejsapi=1&loop=${once ? 0 : 1}&playlist=${youtubeId}&start=${start || 0}${end ? '&end=' + end : ''}` : `https://player.vimeo.com/video/${vimeoId}?background=1&autoplay=1&muted=1&loop=${once ? 0 : 1}#t=${start || 0}s`;
+      if ('youtube' === this.type && (start || end)) {
+        this.listenToYoutube();
+      }
+    }
+    this.media.className = 'raven-slide-video__media';
+    this.container.appendChild(this.media);
+    this.resize();
+  }
+
+  /**
+   * YouTube's loop restarts at 0 and its End Time only applies once, so
+   * follow the playing time through the IFrame API and seek or stop.
+   */
+  listenToYoutube() {
+    window.addEventListener('message', event => {
+      if (!this.active || !this.media || event.source !== this.media.contentWindow) {
+        return;
+      }
+      let data;
+      try {
+        data = JSON.parse(event.data);
+      } catch (error) {
+        return;
+      }
+      const currentTime = data && data.info ? data.info.currentTime : undefined;
+      if ('number' !== typeof currentTime) {
+        return;
+      }
+      if (this.settings.once) {
+        this.checkEnd(currentTime);
+        return;
+      }
+
+      // The player reports about every 0.25s: seek just before End Time,
+      // before it reloads the video for its own loop, or after that loop.
+      if (currentTime < (this.settings.start || 0) - 1 || this.settings.end && currentTime >= this.settings.end - 0.3) {
+        this.restart();
+      }
+    });
+
+    // The player reports its state once it knows someone is listening.
+    this.media.addEventListener('load', () => this.post({
+      event: 'listening',
+      id: 1,
+      channel: 'widget'
+    }));
+  }
+  checkEnd(currentTime) {
+    if (this.settings.end && currentTime >= this.settings.end) {
+      this.restart();
+    }
+  }
+  restart() {
+    if (this.settings.once) {
+      this.command(false);
+      return;
+    }
+    this.seek(this.settings.start || 0);
+    this.command(true);
+  }
+  seek(time) {
+    if ('hosted' === this.type) {
+      this.media.currentTime = time;
+      return;
+    }
+    if ('youtube' === this.type) {
+      this.post({
+        event: 'command',
+        func: 'seekTo',
+        args: [time, true]
+      });
+    }
+  }
+
+  /**
+   * Iframes keep 16:9 and cover the slide.
+   */
+  resize() {
+    if (!this.media || 'hosted' === this.type) {
+      return;
+    }
+    const width = this.container.offsetWidth,
+      height = this.container.offsetHeight,
+      ratio = 16 / 9,
+      cover = width / height > ratio ? [width, width / ratio] : [height * ratio, height];
+    this.media.style.width = cover[0] + 'px';
+    this.media.style.height = cover[1] + 'px';
+  }
+  post(message) {
+    if (this.media.contentWindow) {
+      this.media.contentWindow.postMessage(JSON.stringify(message), '*');
+    }
+  }
+  command(play) {
+    if (!this.media) {
+      return;
+    }
+    if ('hosted' === this.type) {
+      if (play) {
+        this.media.play().catch(() => {});
+      } else {
+        this.media.pause();
+      }
+      return;
+    }
+    this.post('youtube' === this.type ? {
+      event: 'command',
+      func: play ? 'playVideo' : 'pauseVideo',
+      args: []
+    } : {
+      method: play ? 'play' : 'pause'
+    });
+  }
+  activate() {
+    if (!this.isAllowed()) {
+      return;
+    }
+    this.active = true;
+    if (!this.media) {
+      this.build();
+
+      // YouTube and Vimeo start through their autoplay parameter.
+      if ('hosted' !== this.type) {
+        return;
+      }
+    } else if (this.settings.once) {
+      // Play Once plays once each time the slide is shown.
+      this.seek(this.settings.start || 0);
+    }
+    this.command(true);
+  }
+  deactivate() {
+    this.active = false;
+    this.command(false);
+  }
+}
+
+/**
+ * Rendered template for the editor, one request per template.
+ *
+ * @param {Object} ajax Elementor ajax module.
+ * @param {string} id   Template ID.
+ * @return {Promise} Resolves with the template HTML.
+ */
+const requestTemplate = (ajax, id) => {
+  if (!templateRequests[id]) {
+    templateRequests[id] = new Promise((resolve, reject) => {
+      // Batched requests are keyed by unique_id (the action by default), so each template needs its own.
+      ajax.addRequest('raven_slider_template', {
+        unique_id: 'raven_slider_template_' + id,
+        data: {
+          id
+        },
+        success: data => {
+          templateCache[id] = data.html;
+          resolve(data.html);
+        },
+        error: reject
+      });
+    });
+    const forget = () => delete templateRequests[id];
+    templateRequests[id].then(forget, forget);
+  }
+  return templateRequests[id];
+};
+
+/**
+ * Fills template slides in the editor with the rendered template.
+ *
+ * @param {jQuery} $slider Slider wrapper.
+ */
+const loadEditorTemplates = $slider => {
+  const ajax = window.parent && window.parent.elementorCommon ? window.parent.elementorCommon.ajax : null,
+    requested = {};
+  $slider.find('[data-raven-slide-template]').each((index, element) => {
+    const id = element.getAttribute('data-raven-slide-template');
+    if (!id) {
+      element.innerHTML = '<div class="raven-slide-template__empty"></div>';
+      return;
+    }
+    if (templateCache[id]) {
+      element.innerHTML = templateCache[id];
+      return;
+    }
+    if (!ajax || requested[id]) {
+      return;
+    }
+    requested[id] = true;
+    requestTemplate(ajax, id).then(html => {
+      $slider.find(`[data-raven-slide-template="${id}"]`).html(html);
+      $slider.trigger('raven-slider-template-loaded');
+    }, () => {
+      $slider.find(`[data-raven-slide-template="${id}"]`).html('<div class="raven-slide-template__empty"></div>');
+    });
+  });
+};
+
+/**
+ * Wires slide activation for one slider.
+ *
+ * @param {jQuery}      $slider Slider wrapper (.raven-slider-wrapper).
+ * @param {Object|null} swiper  Swiper instance, null for a single slide.
+ */
+function initSlides($slider, swiper) {
+  const elementAnimations = getElementAnimations($slider[0]),
+    hasTemplates = $slider.find('.raven-slide-template').length > 0,
+    hasVideos = $slider.find('.raven-slide-video').length > 0;
+  if (!elementAnimations && !hasTemplates && !hasVideos) {
+    return;
+  }
+
+  // Only this slider's slides, not those of a slider inside a template slide.
+  const getSlides = () => $slider.find('.swiper-slide').filter((index, slide) => $(slide).closest('.raven-slider-wrapper')[0] === $slider[0]),
+    getActiveSlide = () => {
+      const $slides = getSlides(),
+        $active = $slides.filter('.swiper-slide-active').first();
+      return $active.length ? $active : $slides.first();
+    };
+  getSlides().each((index, slide) => hideElements(getAnimatedElements($(slide))));
+  if (window.elementorFrontend && elementorFrontend.isEditMode() && hasTemplates) {
+    loadEditorTemplates($slider);
+  }
+  const activate = () => {
+    const $active = getActiveSlide();
+    getSlides().not($active).each((index, slide) => {
+      hideElements(getAnimatedElements($(slide)));
+      $(slide).find('.raven-slide-video').each((videoIndex, video) => {
+        if (video.ravenSlideVideo) {
+          video.ravenSlideVideo.deactivate();
+        }
+      });
+    });
+    const items = getAnimatedElements($active);
+    hideElements(items);
+    playElements(items);
+    $active.find('.raven-slide-video').filter((index, video) => isShownWithSlide(video, $active[0])).each((index, video) => {
+      video.ravenSlideVideo = video.ravenSlideVideo || new SlideVideo(video);
+      video.ravenSlideVideo.activate();
+    });
+  };
+  if (swiper) {
+    // Slide classes are up to date once the transition starts.
+    swiper.on('slideChangeTransitionStart', activate);
+  }
+  $slider.on('raven-slider-template-loaded', activate);
+  $(window).on('resize', () => {
+    $slider.find('.raven-slide-video').each((index, video) => {
+      if (video.ravenSlideVideo) {
+        video.ravenSlideVideo.resize();
+      }
+    });
+  });
+
+  // The first slide plays when the slider scrolls into view.
+  if (!('IntersectionObserver' in window)) {
+    activate();
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      observer.disconnect();
+      activate();
+    }
+  });
+  observer.observe($slider[0]);
+}
+
+},{}],75:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -14566,6 +16930,7 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = _default;
 var _module = _interopRequireDefault(require("../utils/module"));
+var _sliderSlides = _interopRequireDefault(require("./slider-slides"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 const $ = jQuery;
 const ravenSlider = _module.default.extend({
@@ -14592,10 +16957,16 @@ const ravenSlider = _module.default.extend({
   getDefaultElements() {
     const selectors = this.getSettings('selectors'),
       elements = {
-        $swiperContainer: this.$element.find(selectors.slider)
+        // The first wrapper is this slider's; others belong to sliders inside its template slides.
+        $swiperContainer: this.$element.find(selectors.slider).first()
       };
-    elements.$slides = elements.$swiperContainer.find(selectors.slide);
+    elements.$slides = elements.$swiperContainer.children('.swiper-wrapper').children(selectors.slide);
     return elements;
+  },
+  // Elements of this slider, not of a slider inside one of its template slides.
+  findOwn(selector) {
+    const $slider = this.elements.$swiperContainer;
+    return $slider.find(selector).filter((index, element) => $(element).closest(this.getSettings('selectors.slider'))[0] === $slider[0]);
   },
   getSwiperOptions() {
     const swiperOptions = {
@@ -14619,15 +16990,18 @@ const ravenSlider = _module.default.extend({
     const elementSettingsNavigation = this.getElementSettings('navigation');
     const showArrows = 'arrows' === elementSettingsNavigation || 'both' === elementSettingsNavigation,
       pagination = 'dots' === elementSettingsNavigation || 'both' === elementSettingsNavigation;
+
+    // Elements, not selectors: a selector would also match the arrows of a slider inside a template slide.
+    const $slider = this.elements.$swiperContainer;
     if (showArrows) {
       swiperOptions.navigation = {
-        prevEl: '.elementor-swiper-button-prev',
-        nextEl: '.elementor-swiper-button-next'
+        prevEl: $slider.children('.elementor-swiper-button-prev')[0],
+        nextEl: $slider.children('.elementor-swiper-button-next')[0]
       };
     }
     if (pagination) {
       swiperOptions.pagination = {
-        el: '.swiper-pagination',
+        el: $slider.children('.swiper-pagination')[0],
         type: 'bullets',
         clickable: true
       };
@@ -14656,11 +17030,12 @@ const ravenSlider = _module.default.extend({
   initSingleSlideAnimations() {
     const settings = this.getSettings(),
       animation = this.elements.$swiperContainer.data(settings.attributes.dataAnimation);
-    this.elements.$swiperContainer.find('.' + settings.classes.slideBackground).addClass(settings.classes.kenBurnsActive); // If there is an animation, get the container of the slide's inner contents and add the animation classes to it
+    this.findOwn('.' + settings.classes.slideBackground).addClass(settings.classes.kenBurnsActive); // If there is an animation, get the container of the slide's inner contents and add the animation classes to it
 
-    if (animation) {
-      this.elements.$swiperContainer.find(settings.selectors.slideInnerContents).addClass(settings.classes.animated + ' ' + animation);
+    if (animation && 'elements' !== animation) {
+      this.findOwn(settings.selectors.slideInnerContents).addClass(settings.classes.animated + ' ' + animation);
     }
+    (0, _sliderSlides.default)(this.elements.$swiperContainer, null);
   },
   async initSlider() {
     const $slider = this.elements.$swiperContainer,
@@ -14682,16 +17057,37 @@ const ravenSlider = _module.default.extend({
     if (this.getElementSettings('pause_on_hover')) {
       this.togglePauseOnHover(true);
     }
-    if (!animation) {
+    (0, _sliderSlides.default)($slider, this.swiper);
+    this.initDuplicateSliders();
+    if (!animation || 'elements' === animation) {
       return;
     }
-    this.swiper.on('slideChangeTransitionStart', function () {
-      const $sliderContent = $slider.find(settings.selectors.slideInnerContents);
+    this.swiper.on('slideChangeTransitionStart', () => {
+      const $sliderContent = this.findOwn(settings.selectors.slideInnerContents);
       $sliderContent.removeClass(settings.classes.animated + ' ' + animation).hide();
     });
-    this.swiper.on('slideChangeTransitionEnd', function () {
-      const $currentSlide = $slider.find(settings.selectors.slideInnerContents);
+    this.swiper.on('slideChangeTransitionEnd', () => {
+      const $currentSlide = this.findOwn(settings.selectors.slideInnerContents);
       $currentSlide.show().addClass(settings.classes.animated + ' ' + animation);
+    });
+  },
+  /**
+   * Loop mode shows copies of the first and last slides. A slider inside a copied
+   * template slide is a plain copy of the markup without a handler, so its arrows
+   * did nothing while the copy was showing. Run the handlers of those sliders.
+   * (The editor fills template slides itself and doesn't run their handlers.)
+   */
+  initDuplicateSliders() {
+    if (!this.swiper.params.loop || elementorFrontend.isEditMode()) {
+      return;
+    }
+    const $duplicates = this.elements.$swiperContainer.children('.swiper-wrapper').children('.swiper-slide-duplicate');
+
+    // A slider in a copied slide of a slider inside this one is left to that slider.
+    $duplicates.find('.elementor-widget-raven-slider').filter((index, widget) => $duplicates.is($(widget).closest('.swiper-slide-duplicate'))).each((index, widget) => {
+      // A copy made after the slider started carries its screen reader live region; Swiper adds a new one.
+      $(widget).find('.swiper-notification').remove();
+      elementorFrontend.elementsHandler.runReadyTrigger(widget);
     });
   },
   onInit() {
@@ -14800,7 +17196,356 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],70:[function(require,module,exports){
+},{"../utils/module":11,"./slider-slides":74}],76:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.default = _default;
+/**
+ * Smart Listing: filter links and paging arrows load posts with AJAX.
+ *
+ * The AJAX handler renders the saved widget, so in the editor (where the
+ * widget may have unsaved changes) the links and arrows only show a notice.
+ *
+ * @param {Object} $scope Widget element.
+ */
+function _default($scope) {
+  const wrapper = $scope[0].querySelector('.raven-smart-listing');
+  if (!wrapper) {
+    return;
+  }
+  const body = wrapper.querySelector('.raven-smart-listing__body');
+  const prev = wrapper.querySelector('.raven-smart-listing__arrow--prev');
+  const next = wrapper.querySelector('.raven-smart-listing__arrow--next');
+  const filterLinks = Array.from(wrapper.querySelectorAll('.raven-smart-listing__filter-link'));
+  const isEditor = !!(window.elementorFrontend && window.elementorFrontend.isEditMode && window.elementorFrontend.isEditMode());
+  const cache = {};
+  let request = 0;
+  let loading = false;
+  let queued = 0;
+  const getPage = () => parseInt(wrapper.dataset.page, 10) || 1;
+  const getTerm = () => parseInt(wrapper.dataset.term, 10) || 0;
+  const showEditorNotice = () => {
+    if (wrapper.querySelector('.raven-smart-listing__notice')) {
+      return;
+    }
+    const notice = document.createElement('div');
+    notice.className = 'raven-smart-listing__notice';
+    notice.setAttribute('role', 'status');
+    notice.textContent = wrapper.dataset.editorNotice || '';
+    wrapper.appendChild(notice);
+  };
+
+  // Keeps focus on a usable control when the focused arrow gets disabled.
+  const keepFocus = () => {
+    const active = wrapper.ownerDocument.activeElement;
+    if (!active || !active.disabled || !wrapper.contains(active)) {
+      return;
+    }
+    const other = active === next ? prev : next;
+    if (other && !other.disabled) {
+      other.focus();
+      return;
+    }
+    body.focus({
+      preventScroll: true
+    });
+  };
+  const setArrows = (page, hasNext) => {
+    if (prev) {
+      prev.disabled = page <= 1;
+    }
+    if (next) {
+      next.disabled = !hasNext;
+    }
+    keepFocus();
+  };
+  const show = (data, page, term) => {
+    body.innerHTML = data.html;
+    wrapper.dataset.page = page;
+    wrapper.dataset.term = term;
+    setArrows(page, data.has_next);
+  };
+
+  // Runs the paging clicks made while a page was loading, one page per click.
+  const runQueue = () => {
+    if (0 === queued) {
+      return;
+    }
+    const step = queued > 0 ? 1 : -1;
+    const page = getPage();
+    queued -= step;
+    if (step > 0 && next && !next.disabled || step < 0 && page > 1) {
+      load(page + step, getTerm()); // eslint-disable-line no-use-before-define
+      return;
+    }
+    queued = 0;
+  };
+  const load = (page, term) => {
+    const key = `${term}:${page}`;
+    const current = ++request; // Any later request, cached or not, makes older responses stale.
+
+    if (cache[key]) {
+      loading = false;
+      wrapper.classList.remove('raven-smart-listing--loading');
+      show(cache[key], page, term);
+      runQueue();
+      return;
+    }
+    const formData = new window.FormData();
+    formData.append('action', 'raven_smart_listing_posts');
+    formData.append('post_id', wrapper.dataset.postId);
+    formData.append('model_id', $scope.data('id'));
+    formData.append('page', page);
+    formData.append('term', term);
+    formData.append('current_id', wrapper.dataset.currentId || 0);
+    formData.append('lang', wrapper.dataset.lang || '');
+    loading = true;
+    wrapper.classList.add('raven-smart-listing--loading');
+    window.fetch(wrapper.dataset.ajaxUrl, {
+      method: 'POST',
+      credentials: 'same-origin',
+      body: formData
+    }).then(response => response.json()).then(response => {
+      if (current !== request || !response || !response.success) {
+        return;
+      }
+      cache[key] = response.data;
+      show(response.data, page, term);
+    }).catch(() => {}).finally(() => {
+      if (current !== request) {
+        return;
+      }
+      loading = false;
+      wrapper.classList.remove('raven-smart-listing--loading');
+      runQueue();
+    });
+  };
+
+  // The first page of the initial term is already on the page.
+  cache[`${getTerm()}:1`] = {
+    html: body.innerHTML,
+    has_next: next ? !next.disabled : false
+  };
+  filterLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      if (isEditor) {
+        showEditorNotice();
+        return;
+      }
+      filterLinks.forEach(item => {
+        const active = item === link;
+        item.classList.toggle('raven-smart-listing__filter-link--active', active);
+        item.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      queued = 0;
+      load(1, parseInt(link.dataset.term, 10) || 0);
+    });
+  });
+  [prev, next].forEach(arrow => {
+    if (!arrow) {
+      return;
+    }
+    arrow.addEventListener('click', () => {
+      if (isEditor) {
+        showEditorNotice();
+        return;
+      }
+      const step = 'prev' === arrow.dataset.dir ? -1 : 1;
+      if (loading) {
+        queued += step;
+        return;
+      }
+      load(getPage() + step, getTerm());
+      if ('yes' === wrapper.dataset.scrollTop) {
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        wrapper.scrollIntoView({
+          behavior: reduced ? 'auto' : 'smooth',
+          block: 'start'
+        });
+      }
+    });
+  });
+}
+
+},{}],77:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.default = _default;
+/**
+ * Smart Tiles: slides between mosaics when the widget shows more than one.
+ *
+ * Hidden slides are inert (not focusable, hidden from assistive technology).
+ * Autoplay pauses on hover and while focus is inside, and never starts when
+ * the visitor prefers reduced motion. Touch swipes change the mosaic, and the
+ * viewport takes the height of the visible mosaic.
+ *
+ * @param {Object} $scope Widget element.
+ */
+function _default($scope) {
+  const wrapper = $scope[0].querySelector('.raven-smart-tiles--slider');
+  if (!wrapper) {
+    return;
+  }
+  const viewport = wrapper.querySelector('.raven-smart-tiles__viewport');
+  const track = wrapper.querySelector('.raven-smart-tiles__track');
+  const slides = Array.from(track.children);
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const autoplay = reducedMotion ? 0 : parseInt(wrapper.dataset.autoplay, 10) || 0;
+  const supportsInert = 'inert' in HTMLElement.prototype;
+  const focusable = 'a[href], button, input, select, textarea, [tabindex]';
+  let current = 0;
+  let timer = null;
+  let hovered = false;
+  let focused = false;
+  const isRtl = () => 'rtl' === window.getComputedStyle(wrapper).direction;
+  const setHidden = (slide, hidden) => {
+    slide.inert = hidden;
+    if (hidden) {
+      slide.setAttribute('aria-hidden', 'true');
+      slide.setAttribute('inert', '');
+    } else {
+      slide.removeAttribute('aria-hidden');
+      slide.removeAttribute('inert');
+    }
+    if (supportsInert) {
+      return;
+    }
+
+    // Fallback for browsers without `inert`: take the links out of the tab order.
+    slide.querySelectorAll(focusable).forEach(element => {
+      if (hidden) {
+        if (!element.hasAttribute('data-raven-tabindex')) {
+          element.setAttribute('data-raven-tabindex', element.getAttribute('tabindex') || '');
+        }
+        element.setAttribute('tabindex', '-1');
+        return;
+      }
+      if (element.hasAttribute('data-raven-tabindex')) {
+        const original = element.getAttribute('data-raven-tabindex');
+        if (original) {
+          element.setAttribute('tabindex', original);
+        } else {
+          element.removeAttribute('tabindex');
+        }
+        element.removeAttribute('data-raven-tabindex');
+      }
+    });
+  };
+
+  // The viewport is as tall as the visible mosaic, not the tallest one.
+  const fitHeight = () => {
+    viewport.style.height = `${slides[current].offsetHeight}px`;
+  };
+  const goTo = index => {
+    current = (index + slides.length) % slides.length;
+    track.style.transform = `translateX(${(isRtl() ? 1 : -1) * current * 100}%)`;
+    slides.forEach((slide, slideIndex) => {
+      const active = slideIndex === current;
+      slide.classList.toggle('raven-smart-tiles__slide--active', active);
+      setHidden(slide, !active);
+    });
+    fitHeight();
+  };
+  const stop = () => {
+    if (timer) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+  };
+  const start = () => {
+    stop();
+    if (autoplay > 0 && !hovered && !focused) {
+      timer = window.setInterval(() => goTo(current + 1), autoplay);
+    }
+  };
+  const prev = wrapper.querySelector('.raven-smart-tiles__arrow--prev');
+  const next = wrapper.querySelector('.raven-smart-tiles__arrow--next');
+  if (prev) {
+    prev.addEventListener('click', () => {
+      goTo(current - 1);
+      start();
+    });
+  }
+  if (next) {
+    next.addEventListener('click', () => {
+      goTo(current + 1);
+      start();
+    });
+  }
+  wrapper.addEventListener('mouseenter', () => {
+    hovered = true;
+    stop();
+  });
+  wrapper.addEventListener('mouseleave', () => {
+    hovered = false;
+    start();
+  });
+  wrapper.addEventListener('focusin', () => {
+    focused = true;
+    stop();
+  });
+  wrapper.addEventListener('focusout', event => {
+    if (wrapper.contains(event.relatedTarget)) {
+      return;
+    }
+    focused = false;
+    start();
+  });
+
+  // Touch swipe: a mostly horizontal move of 40px or more changes the mosaic; vertical moves scroll the page (touch-action: pan-y).
+  let swipe = null;
+  let swiped = false;
+  viewport.addEventListener('pointerdown', event => {
+    if ('mouse' === event.pointerType) {
+      return;
+    }
+    swipe = {
+      x: event.clientX,
+      y: event.clientY
+    };
+    swiped = false;
+  });
+  viewport.addEventListener('pointerup', event => {
+    if (!swipe) {
+      return;
+    }
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) {
+      return;
+    }
+    swiped = true;
+    goTo(current + (dx < 0 !== isRtl() ? 1 : -1));
+    start();
+  });
+  viewport.addEventListener('pointercancel', () => {
+    swipe = null;
+  });
+
+  // A swipe that ends on a tile must not open it.
+  viewport.addEventListener('click', event => {
+    if (swiped) {
+      event.preventDefault();
+      swiped = false;
+    }
+  }, true);
+  if (window.ResizeObserver) {
+    new window.ResizeObserver(fitHeight).observe(track);
+  } else {
+    window.addEventListener('resize', fitHeight);
+  }
+  goTo(0);
+  start();
+}
+
+},{}],78:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -14940,7 +17685,7 @@ const jxRavenSocialGoogle = data => {
 };
 exports.Google = jxRavenSocialGoogle;
 
-},{"@wordpress/i18n":109}],71:[function(require,module,exports){
+},{"@wordpress/i18n":121}],79:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -15022,7 +17767,7 @@ var _default = () => {
 };
 exports.default = _default;
 
-},{}],72:[function(require,module,exports){
+},{}],80:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -15215,7 +17960,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],73:[function(require,module,exports){
+},{"../utils/module":11}],81:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -15225,103 +17970,98 @@ exports.default = _default;
 var _module = _interopRequireDefault(require("../utils/module"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 const RavenStripeButton = _module.default.extend({
+  isSubmitting: false,
   getDefaultSettings() {
     return {
       selectors: {
         form: '.elementor-stripe-form',
-        errors: '.elementor-message-danger',
-        button: '.elementor-payment-button'
+        errors: '.elementor-message-danger:not(.elementor-stripe-error-message)',
+        button: '.elementor-payment-button',
+        requestErrors: '.elementor-stripe-error-message'
       }
     };
   },
+  // Everything is looked up inside this widget, so several Stripe buttons can share a page.
   getDefaultElements() {
     const settings = this.getSettings();
     return {
       form: this.$element[0].querySelector(settings.selectors.form),
+      button: this.$element[0].querySelector(settings.selectors.button),
       errors: this.$element[0].querySelectorAll(settings.selectors.errors)
     };
   },
   bindEvents() {
-    const submitButton = document.querySelector('.elementor-payment-button');
-    if (_.isNull(this.elements.form) && _.isNull(submitButton)) {
+    if (_.isNull(this.elements.form) || _.isNull(this.elements.button)) {
       return;
     }
-    submitButton.addEventListener('click', e => this.handleSubmit(e));
+    this.elements.button.addEventListener('click', e => this.handleSubmit(e));
+  },
+  parseBody(response) {
+    if (!response || !response.body) {
+      return null;
+    }
+    try {
+      return 'string' === typeof response.body ? JSON.parse(response.body) : response.body;
+    } catch (e) {
+      return null;
+    }
+  },
+  clearErrors() {
+    this.$element[0].querySelectorAll(this.getSettings().selectors.requestErrors).forEach(error => error.remove());
+  },
+  // Pre-rendered messages describe a misconfigured widget (e.g. no price); show them only once a request failed.
+  showError(message) {
+    this.elements.errors.forEach(error => error.classList.remove('elementor-hidden'));
+    if (!message || 0 < this.elements.errors.length) {
+      return;
+    }
+    const errorDiv = document.createElement('div');
+    errorDiv.className = 'elementor-message elementor-stripe-error-message elementor-message-danger';
+    errorDiv.textContent = message;
+    this.elements.form.appendChild(errorDiv);
   },
   handleSubmit(event) {
     event.preventDefault();
-    if (elementorFrontend.isEditMode()) {
+    if (elementorFrontend.isEditMode() || this.isSubmitting) {
       return;
     }
-    if (this.elements.errors.innerHTML !== '') {
-      document.querySelectorAll('.elementor-stripe-error-message').forEach(e => e.remove());
-    }
-    const stripeForm = this.elements.form,
-      formData = new FormData(stripeForm),
+    this.clearErrors();
+    const formData = new FormData(this.elements.form),
       action = formData.get('action'),
-      postId = formData.get('post_id'),
-      widgetId = formData.get('widget_id'),
-      customErrorMsg = formData.get('custom_error_msg'),
-      customErrorMsgGlobal = formData.get('custom_error_msg_global'),
-      customErrorMsgPayment = formData.get('custom_error_msg_payment'),
       nonce = formData.get('stripe_form_submit_nonce'),
-      pageUrl = document.URL,
-      // Should the page open in a new tab or not
-      openInNewWindow = formData.get('open_in_new_window'),
-      target = 'yes' === openInNewWindow ? '_blank' : '_self'; // Create error container
-
-    const createErrorContainer = errorMsg => {
-      const errorDiv = document.createElement('div'),
-        errorCont = stripeForm.appendChild(errorDiv);
-      errorCont.className = 'elementor-message elementor-stripe-error-message elementor-message-danger';
-      errorCont.innerHTML = errorMsg;
-    };
+      useCustomMessages = formData.get('custom_error_msg'),
+      globalErrorMessage = this.elements.form.dataset.errorGlobal,
+      paymentErrorMessage = this.elements.form.dataset.errorPayment,
+      // Should the page open in a new tab or not.
+      target = 'yes' === formData.get('open_in_new_window') ? '_blank' : '_self';
     const data = {
       action,
-      postId,
-      widgetId,
-      pageUrl,
+      postId: formData.get('post_id'),
+      widgetId: formData.get('widget_id'),
+      pageUrl: document.URL,
       nonce
     };
-    if ('undefined' !== typeof this.elements.errors && 0 < this.elements.errors.length) {
-      this.elements.errors.forEach(error => {
-        error.classList.remove('elementor-hidden');
-      });
-    }
+    const handleResponse = response => {
+      const code = response && response.response ? parseInt(response.response.code, 10) : 0,
+        result = this.parseBody(response),
+        serverMessage = result && result.error && result.error.message;
+      if (200 === code && result && result.url) {
+        window.open(result.url, target);
+        return;
+      }
+      if (401 === code || 403 === code) {
+        this.showError(useCustomMessages || !serverMessage ? paymentErrorMessage : serverMessage);
+        return;
+      }
+      this.showError(useCustomMessages || !serverMessage ? globalErrorMessage : serverMessage);
+    };
+    this.isSubmitting = true;
     wp.ajax.post({
       action,
       data,
       nonce
-    }).done(response => {
-      const code = response.response.code;
-      const result = response.body && JSON.parse(response.body);
-      switch (code) {
-        case 200:
-          window.open(result.url, target);
-          break;
-        case 401:
-        case 403:
-          if (customErrorMsg) {
-            createErrorContainer(customErrorMsgPayment);
-          } else {
-            createErrorContainer(result.error.message);
-          }
-          break;
-        default:
-          if (customErrorMsg) {
-            createErrorContainer(customErrorMsgGlobal);
-          } else {
-            createErrorContainer(result.error.message);
-          }
-      }
-    }).fail(result => {
-      result = result.body && JSON.parse(result.body);
-      if (customErrorMsg) {
-        createErrorContainer(customErrorMsgGlobal);
-        return;
-      }
-      createErrorContainer(result.error.message);
-      console.log(result); // eslint-disable-line
+    }).done(handleResponse).fail(handleResponse).always(() => {
+      this.isSubmitting = false;
     });
   }
 });
@@ -15331,7 +18071,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],74:[function(require,module,exports){
+},{"../utils/module":11}],82:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -15765,7 +18505,248 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9,"@wordpress/i18n":109}],75:[function(require,module,exports){
+},{"../utils/module":11,"@wordpress/i18n":121}],83:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.default = _default;
+var _module = _interopRequireDefault(require("../utils/module"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+const NUMBER_PATTERN = /^[-+]?(\d+\.?\d*|\.\d+)$/;
+
+// "1.200,50", "12.000", "1,5": dots group thousands, a comma before the last 1-2 digits is the decimal mark.
+const DECIMAL_COMMA_PATTERN = /^[-+]?(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/;
+const ISO_DATE_PATTERN = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]\d{1,2}:\d{2}(?::\d{2})?)?$/;
+const NUMERIC_DATE_PATTERN = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/;
+
+// "March 1, 2024", "Mar 1 2024", "March 2024".
+const MONTH_FIRST_PATTERN = /^([a-z]+)\.?(?:\s+(\d{1,2})(?:st|nd|rd|th)?,?)?\s+(\d{4})$/i;
+
+// "1 March 2024", "1st Mar, 2024".
+const DAY_FIRST_PATTERN = /^(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)\.?,?\s+(\d{4})$/i;
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+const Table = _module.default.extend({
+  sortColumn: -1,
+  sortAscending: true,
+  getDefaultSettings() {
+    return {
+      selectors: {
+        table: '.raven-table',
+        headCells: '.raven-table__head .raven-table__head-cell',
+        body: '.raven-table__body'
+      },
+      classes: {
+        sorting: 'raven-table--sorting',
+        header: 'raven-table-header-sort',
+        ascending: 'raven-table-header-sort--up',
+        descending: 'raven-table-header-sort--down'
+      }
+    };
+  },
+  getDefaultElements() {
+    const selectors = this.getSettings('selectors');
+    const $table = this.$element.find(selectors.table);
+    return {
+      $table,
+      $headCells: $table.find(selectors.headCells),
+      $body: $table.find(selectors.body)
+    };
+  },
+  bindEvents() {
+    const classes = this.getSettings('classes');
+    if (!this.elements.$table.hasClass(classes.sorting)) {
+      return;
+    }
+    this.elements.$headCells.addClass(classes.header).attr({
+      tabindex: 0,
+      'aria-sort': 'none'
+    }).on('click', event => {
+      this.sortBy(event.currentTarget);
+    }).on('keydown', event => {
+      if ('Enter' !== event.key && ' ' !== event.key && 'Spacebar' !== event.key) {
+        return;
+      }
+      event.preventDefault();
+      this.sortBy(event.currentTarget);
+    });
+  },
+  /**
+   * Column index of a header cell, counting the col spans before it.
+   *
+   * @param {HTMLElement} headCell Header cell.
+   * @return {number} Column index.
+   */
+  getColumnIndex(headCell) {
+    let index = 0;
+    let cell = headCell.previousElementSibling;
+    while (cell) {
+      index += cell.colSpan || 1;
+      cell = cell.previousElementSibling;
+    }
+    return index;
+  },
+  getCellText(row, columnIndex) {
+    let index = 0;
+    for (const cell of row.cells) {
+      if (columnIndex < index + (cell.colSpan || 1)) {
+        return cell.textContent.trim();
+      }
+      index += cell.colSpan || 1;
+    }
+    return '';
+  },
+  /**
+   * Cell text without spaces, currency and percent signs; a Unicode minus becomes `-`.
+   *
+   * @param {string} text Cell text.
+   * @return {string} Number text.
+   */
+  getNumberText(text) {
+    return text.replace(/[\s%$€£¥]/g, '').replace(/\u2212/g, '-');
+  },
+  /**
+   * Number value of a cell text, or NaN.
+   *
+   * @param {string}  text         Cell text.
+   * @param {boolean} decimalComma Read `1.200,50` as 1200.5 (else commas group thousands).
+   * @return {number} Number value.
+   */
+  toNumber(text, decimalComma) {
+    let value = this.getNumberText(text);
+    value = decimalComma ? value.replace(/\./g, '').replace(',', '.') : value.replace(/,/g, '');
+    return NUMBER_PATTERN.test(value) ? parseFloat(value) : NaN;
+  },
+  /**
+   * Whether numbers in the column use a decimal comma: every value fits that format, and
+   * some value ends in a comma and 1-2 digits (`1,5`, `1.200,50`) or the site's locale
+   * writes decimals with a comma (so `1.200` is 1200).
+   *
+   * @param {Array} values Column texts.
+   * @return {boolean} Decimal comma.
+   */
+  isDecimalComma(values) {
+    const numbers = values.map(value => this.getNumberText(value));
+    const localeComma = 'yes' === this.elements.$table.attr('data-decimal-comma');
+    return (localeComma || numbers.some(value => /,\d{1,2}$/.test(value))) && numbers.every(value => DECIMAL_COMMA_PATTERN.test(value));
+  },
+  /**
+   * Month number (1-12) of an English month name or its abbreviation, else 0.
+   *
+   * @param {string} name Month name.
+   * @return {number} Month number.
+   */
+  getMonth(name) {
+    const lower = name.toLowerCase();
+    if (lower.length < 3) {
+      return 0;
+    }
+    return MONTHS.findIndex(month => 0 === month.indexOf(lower)) + 1;
+  },
+  /**
+   * Sortable YYYYMMDD number of a date text, or NaN when the text isn't one of the
+   * supported date forms. Parsed by hand so every browser sorts the same.
+   *
+   * @param {string}  text     Cell text.
+   * @param {boolean} dayFirst Read `01/02/2024` as day/month (else month/day).
+   * @return {number} Date value.
+   */
+  toDate(text, dayFirst) {
+    let match = text.match(ISO_DATE_PATTERN);
+    let parts = match ? [match[1], match[2], match[3]] : null;
+    if (!parts && (match = text.match(NUMERIC_DATE_PATTERN))) {
+      parts = dayFirst ? [match[3], match[2], match[1]] : [match[3], match[1], match[2]];
+    }
+    if (!parts && (match = text.match(MONTH_FIRST_PATTERN))) {
+      parts = [match[3], this.getMonth(match[1]), match[2] || 1];
+    }
+    if (!parts && (match = text.match(DAY_FIRST_PATTERN))) {
+      parts = [match[3], this.getMonth(match[2]), match[1]];
+    }
+    if (!parts) {
+      return NaN;
+    }
+    const [year, month, day] = parts.map(Number);
+    if (month < 1 || month > 12 || day < 1 || day > 31) {
+      return NaN;
+    }
+    return year * 10000 + month * 100 + day;
+  },
+  /**
+   * Whether numeric dates in the column are day/month: true when one of them can only be
+   * read that way (`25/12/2023`), false when one can only be month/day (`12/25/2023`),
+   * else the order of the site's date format.
+   *
+   * @param {Array} values Column texts.
+   * @return {boolean} Day first.
+   */
+  isDayFirst(values) {
+    const parts = values.map(value => value.match(NUMERIC_DATE_PATTERN)).filter(Boolean);
+    if (parts.some(match => Number(match[1]) > 12)) {
+      return true;
+    }
+    if (parts.some(match => Number(match[2]) > 12)) {
+      return false;
+    }
+    return 'yes' === this.elements.$table.attr('data-day-first');
+  },
+  /**
+   * Comparator for the column: numbers when every value is numeric, dates when every value
+   * is a date, else case-insensitive natural text order. Empty cells always go last.
+   *
+   * @param {Array} values Column texts.
+   * @return {Function} Comparator for two values.
+   */
+  getComparator(values) {
+    const filled = values.filter(value => '' !== value);
+    const decimalComma = this.isDecimalComma(filled);
+    if (filled.length && filled.every(value => !isNaN(this.toNumber(value, decimalComma)))) {
+      return (a, b) => this.toNumber(a, decimalComma) - this.toNumber(b, decimalComma);
+    }
+    const dayFirst = this.isDayFirst(filled);
+    if (filled.length && filled.every(value => !isNaN(this.toDate(value, dayFirst)))) {
+      return (a, b) => this.toDate(a, dayFirst) - this.toDate(b, dayFirst);
+    }
+    return (a, b) => a.localeCompare(b, undefined, {
+      numeric: true,
+      sensitivity: 'base'
+    });
+  },
+  sortBy(headCell) {
+    const classes = this.getSettings('classes');
+    const columnIndex = this.getColumnIndex(headCell);
+    const body = this.elements.$body[0];
+    if (!body) {
+      return;
+    }
+    this.sortAscending = this.sortColumn === columnIndex ? !this.sortAscending : true;
+    this.sortColumn = columnIndex;
+    const rows = Array.from(body.rows).map((row, position) => ({
+      row,
+      position,
+      text: this.getCellText(row, columnIndex)
+    }));
+    const compare = this.getComparator(rows.map(item => item.text));
+    const direction = this.sortAscending ? 1 : -1;
+    rows.sort((a, b) => {
+      if ('' === a.text || '' === b.text) {
+        return ('' === a.text) - ('' === b.text) || a.position - b.position;
+      }
+      return compare(a.text, b.text) * direction || a.position - b.position;
+    });
+    rows.forEach(item => body.appendChild(item.row));
+    this.elements.$headCells.removeClass(`${classes.ascending} ${classes.descending}`).attr('aria-sort', 'none');
+    jQuery(headCell).addClass(this.sortAscending ? classes.ascending : classes.descending).attr('aria-sort', this.sortAscending ? 'ascending' : 'descending');
+  }
+});
+function _default($scope) {
+  new Table({
+    $element: $scope
+  });
+}
+
+},{"../utils/module":11}],84:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -15920,7 +18901,7 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],76:[function(require,module,exports){
+},{"../utils/module":11}],85:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -16118,7 +19099,1094 @@ var _default = $scope => {
 };
 exports.default = _default;
 
-},{"../utils/module":9}],77:[function(require,module,exports){
+},{"../utils/module":11}],86:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.default = void 0;
+var _module = _interopRequireDefault(require("../utils/module"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+// Content at most this much taller than the fold is shown in full, without a button (JetTricks' maskHeightAdv).
+const FOLD_TOLERANCE = 20;
+const SKIPPED_TAGS = ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'];
+let instanceCount = 0;
+const RavenUnfold = _module.default.extend({
+  getDefaultSettings() {
+    return {
+      selectors: {
+        wrapper: '.raven-unfold',
+        mask: '.raven-unfold__mask',
+        content: '.raven-unfold__content',
+        trigger: '.raven-unfold__trigger',
+        button: '.raven-unfold__button'
+      },
+      classes: {
+        open: 'raven-unfold--open',
+        foldable: 'raven-unfold--foldable',
+        short: 'raven-unfold--short',
+        unfolding: 'raven-unfold--unfolding'
+      }
+    };
+  },
+  getDefaultElements() {
+    const selectors = this.getSettings('selectors');
+    const $wrapper = this.$element.find(selectors.wrapper).first();
+    const $mask = $wrapper.children(selectors.mask);
+
+    // Direct children only, so an Unfold nested in a template keeps its own elements.
+    return {
+      $wrapper,
+      $mask,
+      $content: $mask.children(selectors.content),
+      $button: $wrapper.children(selectors.trigger).children(selectors.button)
+    };
+  },
+  bindEvents() {
+    const {
+      $wrapper,
+      $mask,
+      $content,
+      $button
+    } = this.elements;
+    if (!$wrapper.length || !$content.length) {
+      return;
+    }
+    instanceCount++;
+    this.isOpen = false;
+    this.autoFoldTimer = null;
+    this.focusScrollTimer = null;
+    this.unfoldingTimer = null;
+    this.config = $wrapper.data('settings') || {};
+    this.eventNamespace = `.ravenUnfold${instanceCount}`;
+    this.makeMaskIdUnique();
+    $button.on(`click${this.eventNamespace}`, event => {
+      event.preventDefault();
+      this.toggle();
+    });
+
+    // Keyboard focus on a link or button below the fold unfolds the content.
+    $mask.on(`focusin${this.eventNamespace}`, event => this.onFocusIn(event.target));
+
+    // The mask is never meant to scroll; focusing clipped content would scroll it and hide the top of the content.
+    $mask.on(`scroll${this.eventNamespace}`, () => {
+      $mask[0].scrollTop = 0;
+    });
+    if (this.config.hideOutsideClick) {
+      jQuery(document).on(`click${this.eventNamespace}`, event => {
+        if (this.isOpen && !$wrapper[0].contains(event.target)) {
+          this.fold();
+        }
+      });
+    }
+    jQuery(window).on(`resize${this.eventNamespace} orientationchange${this.eventNamespace}`, this.debounce(() => this.update(), 100));
+
+    // Re-measure when the content size changes: images/fonts loading, hidden tabs or carousel slides becoming visible.
+    if ('ResizeObserver' in window) {
+      this.resizeObserver = new window.ResizeObserver(() => this.update());
+      this.resizeObserver.observe($content[0]);
+    }
+
+    // Editor: re-measure when the fold settings change. They only update CSS variables, so the widget isn't re-rendered.
+    // The settings model also catches undo/redo, which doesn't go through the panel controls (onElementChange).
+    if (this.isEdit && this.getModelCID() && elementorFrontend.config.elements.data[this.getModelCID()]) {
+      this.settingsModel = elementorFrontend.config.elements.data[this.getModelCID()];
+      this.onSettingsModelChange = model => {
+        if (!$wrapper[0].isConnected) {
+          this.unbindEvents();
+          return;
+        }
+        if (Object.keys(model.changed).some(name => /^(mask_height|word_count)/.test(name))) {
+          setTimeout(() => this.update(), 100);
+        }
+      };
+      this.settingsModel.on('change', this.onSettingsModelChange);
+    }
+    this.update();
+  },
+  // The same widget can be on a page more than once (a template used twice, loop items); aria-controls needs a unique id.
+  makeMaskIdUnique() {
+    const {
+      $mask,
+      $button
+    } = this.elements;
+    const maskId = $mask.attr('id');
+    if (!maskId || document.getElementById(maskId) === $mask[0]) {
+      return;
+    }
+    $mask.attr('id', `${maskId}-${instanceCount}`);
+    $button.attr('aria-controls', `${maskId}-${instanceCount}`);
+  },
+  unbindEvents() {
+    if (!this.eventNamespace) {
+      return;
+    }
+    this.elements.$button.off(this.eventNamespace);
+    this.elements.$mask.off(this.eventNamespace);
+    jQuery(document).off(this.eventNamespace);
+    jQuery(window).off(this.eventNamespace);
+    clearTimeout(this.autoFoldTimer);
+    clearTimeout(this.focusScrollTimer);
+    clearTimeout(this.unfoldingTimer);
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+    }
+    if (this.settingsModel) {
+      this.settingsModel.off('change', this.onSettingsModelChange);
+    }
+  },
+  update() {
+    const {
+      $wrapper,
+      $mask,
+      $content
+    } = this.elements;
+    const classes = this.getSettings('classes');
+    const content = $content[0];
+
+    // Not rendered (e.g. inside a hidden tab): the ResizeObserver runs this again once it is visible.
+    if (!content.getClientRects().length) {
+      return;
+    }
+    const contentHeight = content.offsetHeight;
+    const foldHeight = this.getFoldHeight();
+    const isShort = contentHeight <= foldHeight + FOLD_TOLERANCE;
+    $wrapper.toggleClass(classes.short, isShort).toggleClass(classes.foldable, !isShort);
+    if (isShort) {
+      clearTimeout(this.autoFoldTimer);
+      this.setUnfolding(false);
+      this.setOpenState(false);
+      $mask.css({
+        transitionDuration: '',
+        height: ''
+      });
+      return;
+    }
+    $mask.css({
+      transitionDuration: '0ms',
+      height: `${this.isOpen ? contentHeight : foldHeight}px`
+    });
+  },
+  onFocusIn(target) {
+    const mask = this.elements.$mask[0];
+    if (this.isOpen || !this.elements.$wrapper.hasClass(this.getSettings('classes.foldable'))) {
+      return;
+    }
+    mask.scrollTop = 0;
+    const maskBottom = mask.getBoundingClientRect().top + mask.clientTop + mask.clientHeight;
+
+    // Fully visible above the fold: stay folded.
+    if (target.getBoundingClientRect().bottom <= maskBottom) {
+      return;
+    }
+    this.unfold();
+
+    // Once open, bring the focused element into view; it was placed at the clipped fold edge.
+    clearTimeout(this.focusScrollTimer);
+    this.focusScrollTimer = setTimeout(() => {
+      if (target.ownerDocument.activeElement === target) {
+        target.scrollIntoView({
+          block: 'nearest'
+        });
+      }
+    }, this.getDuration(this.config.unfoldDuration));
+  },
+  toggle() {
+    if (this.isOpen) {
+      this.fold();
+      return;
+    }
+    this.unfold();
+  },
+  unfold() {
+    this.animateTo(this.elements.$content[0].offsetHeight, this.config.unfoldDuration, this.config.unfoldEasing);
+    this.setUnfolding(true);
+    this.setOpenState(true);
+    clearTimeout(this.autoFoldTimer);
+    if (this.config.autoHide) {
+      this.autoFoldTimer = setTimeout(() => this.fold(), (parseFloat(this.config.autoHideTime) || 5) * 1000);
+    }
+  },
+  fold() {
+    clearTimeout(this.autoFoldTimer);
+    this.animateTo(this.getFoldHeight(), this.config.foldDuration, this.config.foldEasing);
+    this.setUnfolding(false);
+    this.setOpenState(false);
+  },
+  // The Gradient Mask fades out with the unfold animation, then is removed so the open content isn't masked at all.
+  setUnfolding(isUnfolding) {
+    const {
+      $wrapper
+    } = this.elements;
+    const unfoldingClass = this.getSettings('classes.unfolding');
+    clearTimeout(this.unfoldingTimer);
+    $wrapper.toggleClass(unfoldingClass, isUnfolding);
+    if (isUnfolding) {
+      this.unfoldingTimer = setTimeout(() => $wrapper.removeClass(unfoldingClass), this.getDuration(this.config.unfoldDuration));
+    }
+  },
+  animateTo(height, duration, easing) {
+    this.elements.$mask.css({
+      transitionDuration: `${this.getDuration(duration)}ms`,
+      transitionTimingFunction: easing || 'ease',
+      height: `${height}px`
+    });
+  },
+  // Reduced motion: open and fold instantly.
+  getDuration(duration) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return 0;
+    }
+    return parseFloat(duration) || 0;
+  },
+  setOpenState(isOpen) {
+    this.isOpen = isOpen;
+    this.elements.$wrapper.toggleClass(this.getSettings('classes.open'), isOpen);
+    this.elements.$button.attr('aria-expanded', isOpen ? 'true' : 'false');
+  },
+  getFoldHeight() {
+    const styles = window.getComputedStyle(this.elements.$wrapper[0]);
+    if ('word_count' === this.config.heightType) {
+      const count = parseInt(styles.getPropertyValue('--raven-unfold-word-count'), 10);
+      return this.getWordsHeight(count > 0 ? count : 20);
+    }
+    const height = parseFloat(styles.getPropertyValue('--raven-unfold-fold-height'));
+    return isNaN(height) ? 50 : height;
+  },
+  // Height from the top of the content to the bottom of its Nth word (Infinity when there are fewer words).
+  getWordsHeight(count) {
+    const content = this.elements.$content[0];
+    const walker = document.createTreeWalker(content, window.NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || SKIPPED_TAGS.includes(parent.tagName) || !parent.getClientRects().length) {
+          return window.NodeFilter.FILTER_REJECT;
+        }
+        return window.NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const wordPattern = /\S+/g;
+    let words = 0;
+    let node = walker.nextNode();
+    while (node) {
+      wordPattern.lastIndex = 0;
+      let match = wordPattern.exec(node.nodeValue);
+      while (match) {
+        words++;
+        if (words === count) {
+          const range = document.createRange();
+          range.setStart(node, match.index);
+          range.setEnd(node, match.index + match[0].length);
+          const rects = range.getClientRects();
+          const rect = rects.length ? rects[rects.length - 1] : range.getBoundingClientRect();
+          return Math.ceil(rect.bottom - content.getBoundingClientRect().top);
+        }
+        match = wordPattern.exec(node.nodeValue);
+      }
+      node = walker.nextNode();
+    }
+    return Infinity;
+  },
+  debounce(callback, wait) {
+    let timeout = null;
+    return function debounced() {
+      clearTimeout(timeout);
+      timeout = setTimeout(callback, wait);
+    };
+  }
+});
+var _default = $scope => {
+  new RavenUnfold({
+    $element: $scope
+  });
+};
+exports.default = _default;
+
+},{"../utils/module":11}],87:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.default = _default;
+var _module = _interopRequireDefault(require("../utils/module"));
+var _i18n = require("@wordpress/i18n");
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+const $ = jQuery;
+
+// Give up on an Instagram embed that has not loaded by then and show the fallback.
+const INSTAGRAM_TIMEOUT = 8000;
+
+// How long YouTube shows its title bar after a preview starts.
+const YOUTUBE_REVEAL_DELAY = 3000;
+
+// Origins allowed to report the state of a YouTube or Vimeo card preview.
+const EMBED_ORIGINS = /^https:\/\/(www\.youtube\.com|www\.youtube-nocookie\.com|player\.vimeo\.com)$/;
+
+/**
+ * Video Cards widget.
+ *
+ * @since 4.65.0
+ */
+const VideoCards = _module.default.extend({
+  getDefaultSettings() {
+    return {
+      selectors: {
+        wrapper: '.raven-video-cards',
+        card: '.raven-video-cards-card',
+        item: '.raven-video-cards-item',
+        viewport: '.raven-video-cards-viewport',
+        marquee: '.raven-video-cards-marquee',
+        track: '.raven-video-cards-track',
+        group: '.raven-video-cards-group',
+        preview: 'video.raven-video-cards-preview',
+        embedPreview: '.raven-video-cards-embed-preview',
+        lightbox: '.raven-video-cards-lightbox',
+        lightboxContent: '.raven-video-cards-lightbox .modal-content',
+        lightboxClose: '.raven-video-cards-lightbox .close'
+      }
+    };
+  },
+  getDefaultElements() {
+    const selectors = this.getSettings('selectors');
+    return {
+      $wrapper: this.$element.find(selectors.wrapper),
+      $viewport: this.$element.find(selectors.viewport),
+      $marquee: this.$element.find(selectors.marquee),
+      $track: this.$element.find(selectors.track),
+      $group: this.$element.find(selectors.group),
+      $lightbox: this.$element.find(selectors.lightbox),
+      $lightboxContent: this.$element.find(selectors.lightboxContent),
+      $lightboxClose: this.$element.find(selectors.lightboxClose)
+    };
+  },
+  onInit() {
+    elementorModules.frontend.handlers.Base.prototype.onInit.apply(this, arguments);
+    this.namespace = '.ravenVideoCards' + this.getID();
+    this.reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const layout = this.getElementSettings('layout');
+    if ('carousel' === layout) {
+      this.initCarousel().then(() => this.initPreviews());
+    } else {
+      if ('marquee' === layout) {
+        this.initMarquee();
+      }
+      this.initPreviews();
+    }
+    $(window).on('resize' + this.namespace, this.debounce(() => this.onResize(), 200));
+  },
+  bindEvents() {
+    this.$element.on('click.ravenVideoCards', '.raven-video-cards-card', event => this.onCardClick(event));
+    this.$element.on('click.ravenVideoCards', '.raven-video-cards-lightbox', event => {
+      // Backdrop click.
+      if (event.target === event.currentTarget) {
+        this.closeLightbox();
+      }
+    });
+    this.$element.on('click.ravenVideoCards', '.raven-video-cards-lightbox .close', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      this.closeLightbox();
+    });
+  },
+  unbindEvents() {
+    this.$element.off('.ravenVideoCards');
+  },
+  onDestroy() {
+    this.closeLightbox();
+    this.unbindEvents();
+    $(window).off(this.namespace);
+    $(document).off(this.namespace);
+    if (this.previewObserver) {
+      this.previewObserver.disconnect();
+    }
+    if (this.embedMessageHandler) {
+      window.removeEventListener('message', this.embedMessageHandler);
+    }
+    if (this.marqueeObserver) {
+      this.marqueeObserver.disconnect();
+    }
+    this.destroyCarousel();
+  },
+  onElementChange(propertyName) {
+    if (!/^(gap|slides_per_view|marquee_card_width)/.test(propertyName)) {
+      return;
+    }
+
+    // The editor applies the new CSS after this runs, so measure a moment later.
+    if (!this.onStyleChange) {
+      this.onStyleChange = this.debounce(() => this.onResize(), 150);
+    }
+    this.onStyleChange();
+  },
+  debounce(callback, wait) {
+    let timeout;
+    return () => {
+      clearTimeout(timeout);
+      timeout = setTimeout(callback, wait);
+    };
+  },
+  /**
+   * Read a numeric CSS custom property set by the responsive controls.
+   *
+   * @param {string} name     Property name.
+   * @param {number} fallback Value when the property is missing.
+   * @return {number} Property value.
+   */
+  getCssNumber(name, fallback) {
+    const wrapper = this.elements.$wrapper[0];
+    if (!wrapper) {
+      return fallback;
+    }
+    const value = parseFloat(window.getComputedStyle(wrapper).getPropertyValue(name));
+    return isNaN(value) ? fallback : value;
+  },
+  onResize() {
+    const layout = this.getElementSettings('layout');
+    if ('carousel' === layout && this.swiper) {
+      const perView = this.getCssNumber('--raven-video-cards-slides', 3);
+      const gap = this.getCssNumber('--raven-video-cards-gap', 24);
+      if (perView !== this.swiper.params.slidesPerView || gap !== this.swiper.params.spaceBetween) {
+        this.destroyCarousel();
+        this.initCarousel().then(() => this.initPreviews());
+      }
+    }
+    if ('marquee' === layout) {
+      this.buildMarquee();
+    }
+  },
+  // Carousel.
+
+  async initCarousel() {
+    const $viewport = this.elements.$viewport;
+    if (!$viewport.length || !elementorFrontend.utils.swiper) {
+      return;
+    }
+    const Swiper = elementorFrontend.utils.swiper;
+    this.swiper = await new Swiper($viewport, this.getSwiperOptions());
+    this.bindCarouselPause();
+  },
+  destroyCarousel() {
+    if (!this.swiper) {
+      return;
+    }
+    this.elements.$viewport.off(this.namespace);
+    this.swiper.destroy(true, true);
+    this.swiper = null;
+  },
+  getSwiperOptions() {
+    const settings = this.getElementSettings();
+    const perView = this.getCssNumber('--raven-video-cards-slides', 3);
+    const slidesCount = this.elements.$viewport.find('.swiper-slide').length;
+    const canMove = slidesCount > perView;
+    const options = {
+      slidesPerView: perView,
+      spaceBetween: this.getCssNumber('--raven-video-cards-gap', 24),
+      speed: parseInt(settings.transition_speed, 10) || 600,
+      loop: 'yes' === settings.loop && canMove,
+      watchOverflow: true,
+      grabCursor: canMove,
+      a11y: {
+        enabled: true,
+        prevSlideMessage: (0, _i18n.__)('Previous videos', 'jupiterx-core'),
+        nextSlideMessage: (0, _i18n.__)('Next videos', 'jupiterx-core')
+      }
+    };
+    if ('yes' === settings.show_arrows) {
+      options.navigation = {
+        prevEl: this.$element.find('.raven-video-cards-arrow-prev')[0],
+        nextEl: this.$element.find('.raven-video-cards-arrow-next')[0]
+      };
+    }
+    if ('yes' === settings.show_dots) {
+      options.pagination = {
+        el: this.$element.find('.raven-video-cards-dots')[0],
+        clickable: true
+      };
+    }
+    if ('yes' === settings.auto_advance && canMove && !this.reducedMotion) {
+      options.autoplay = {
+        delay: Math.max(1000, parseInt(settings.auto_advance_interval, 10) || 5000),
+        disableOnInteraction: false
+      };
+    }
+    return options;
+  },
+  hasAutoAdvance() {
+    return !!(this.swiper && this.swiper.params.autoplay && this.swiper.params.autoplay.enabled);
+  },
+  bindCarouselPause() {
+    if (!this.hasAutoAdvance() || 'yes' !== this.getElementSettings('pause_on_hover')) {
+      return;
+    }
+    const $viewport = this.elements.$viewport;
+    $viewport.on('mouseenter' + this.namespace + ' focusin' + this.namespace, () => {
+      this.carouselHovered = true;
+      this.pauseCarousel();
+    });
+    $viewport.on('mouseleave' + this.namespace + ' focusout' + this.namespace, event => {
+      if (event.relatedTarget && $viewport[0].contains(event.relatedTarget)) {
+        return;
+      }
+      this.carouselHovered = false;
+      this.resumeCarousel();
+    });
+  },
+  /**
+   * Stop auto-advance at once, freezing a slide that is mid-transition
+   * instead of letting it finish under the cursor.
+   */
+  pauseCarousel() {
+    if (!this.hasAutoAdvance()) {
+      return;
+    }
+    this.swiper.autoplay.stop();
+    if (this.swiper.animating) {
+      const translate = this.swiper.getTranslate();
+      this.swiper.setTransition(0);
+      this.swiper.setTranslate(translate);
+      this.swiper.animating = false;
+      this.carouselFrozen = true;
+    }
+  },
+  resumeCarousel() {
+    if (!this.hasAutoAdvance() || this.carouselHovered || this.isLightboxOpen()) {
+      return;
+    }
+    if (this.carouselFrozen) {
+      this.carouselFrozen = false;
+      this.swiper.slideTo(this.swiper.activeIndex);
+    }
+    this.swiper.autoplay.start();
+  },
+  // Marquee.
+
+  initMarquee() {
+    if (this.reducedMotion || !this.elements.$marquee.length) {
+      return;
+    }
+    this.buildMarquee();
+
+    // Images and fonts change the group width after load.
+    if (window.ResizeObserver) {
+      this.marqueeObserver = new window.ResizeObserver(this.debounce(() => this.buildMarquee(), 150));
+      this.marqueeObserver.observe(this.elements.$group[0]);
+    }
+  },
+  /**
+   * Fill the track with enough copies of the cards for a seamless loop and
+   * set the distance and duration of one cycle from the speed setting.
+   */
+  buildMarquee() {
+    if (this.reducedMotion || !this.elements.$marquee.length) {
+      return;
+    }
+    const marquee = this.elements.$marquee[0];
+    const track = this.elements.$track[0];
+    const group = this.elements.$group[0];
+    const groupWidth = group.getBoundingClientRect().width;
+    if (!groupWidth) {
+      return;
+    }
+    const gap = this.getCssNumber('--raven-video-cards-gap', 24);
+    const cycle = groupWidth + gap;
+    const copies = Math.max(1, Math.ceil((marquee.clientWidth + gap) / cycle));
+    if (this.marqueeCycle === cycle && this.marqueeCopies === copies) {
+      return;
+    }
+    this.marqueeCycle = cycle;
+    this.marqueeCopies = copies;
+    $(track).children('.is-clone').remove();
+    for (let i = 0; i < copies; i++) {
+      const clone = group.cloneNode(true);
+      clone.classList.add('is-clone');
+      clone.setAttribute('aria-hidden', 'true');
+      clone.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+      clone.querySelectorAll('a, button').forEach(node => node.setAttribute('tabindex', '-1'));
+
+      // Copies start from their still, so initPreviews binds and plays them like the originals.
+      clone.querySelectorAll('.raven-video-cards-embed-preview iframe').forEach(node => node.remove());
+      clone.querySelectorAll('.raven-video-cards-media.is-playing').forEach(node => node.classList.remove('is-playing'));
+      clone.querySelectorAll('video[data-raven-bound]').forEach(node => node.removeAttribute('data-raven-bound'));
+      track.appendChild(clone);
+    }
+    const speed = this.getElementSettings('marquee_speed');
+    const pixelsPerSecond = Math.max(1, parseFloat(speed && speed.size) || 40);
+    track.style.setProperty('--raven-video-cards-marquee-distance', cycle + 'px');
+    track.style.setProperty('--raven-video-cards-marquee-duration', cycle / pixelsPerSecond + 's');
+    this.elements.$wrapper.addClass('raven-video-cards-marquee-ready');
+    if (this.previewsReady) {
+      this.initPreviews();
+    }
+  },
+  // Card previews: self-hosted videos, and YouTube or Vimeo embeds in Muted Autoplay.
+
+  initPreviews() {
+    const mode = this.getElementSettings('preview_mode');
+    const videos = this.$element.find('video.raven-video-cards-preview').get();
+    const embeds = this.$element.find('.raven-video-cards-embed-preview').get();
+    this.previewsReady = true;
+    if (!videos.length && !embeds.length || 'poster' === mode) {
+      return;
+    }
+    videos.forEach(video => {
+      video.muted = true;
+      if (video.dataset.ravenBound) {
+        return;
+      }
+      video.dataset.ravenBound = '1';
+      video.addEventListener('playing', () => $(video).closest('.raven-video-cards-media').addClass('is-playing'));
+      video.addEventListener('pause', () => $(video).closest('.raven-video-cards-media').removeClass('is-playing'));
+    });
+    if ('hover' === mode) {
+      this.$element.off('mouseenter.ravenVideoCards mouseleave.ravenVideoCards');
+      this.$element.on('mouseenter.ravenVideoCards', '.raven-video-cards-item', event => {
+        const video = $(event.currentTarget).find('video.raven-video-cards-preview')[0];
+        if (video) {
+          this.playPreview(video);
+        }
+      });
+      this.$element.on('mouseleave.ravenVideoCards', '.raven-video-cards-item', event => {
+        const video = $(event.currentTarget).find('video.raven-video-cards-preview')[0];
+        if (video) {
+          video.pause();
+          video.currentTime = 0;
+        }
+      });
+      return;
+    }
+    if ('autoplay' !== mode || this.reducedMotion) {
+      return;
+    }
+    const previews = videos.concat(embeds);
+
+    // Play only the previews on screen.
+    if (!window.IntersectionObserver) {
+      previews.forEach(preview => this.playPreview(preview));
+      return;
+    }
+    if (this.previewObserver) {
+      this.previewObserver.disconnect();
+    }
+    this.previewObserver = new window.IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !this.isLightboxOpen()) {
+          this.playPreview(entry.target);
+        } else {
+          this.pausePreview(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.25
+    });
+    previews.forEach(preview => this.previewObserver.observe(preview));
+  },
+  pausePreview(preview) {
+    if ('VIDEO' === preview.tagName) {
+      preview.pause();
+      return;
+    }
+    this.sendEmbedCommand(preview, 'pause');
+  },
+  pauseAllPreviews() {
+    this.$element.find('video.raven-video-cards-preview, .raven-video-cards-embed-preview').each((index, preview) => this.pausePreview(preview));
+  },
+  playPreview(video) {
+    if ('VIDEO' !== video.tagName) {
+      this.playEmbedPreview(video);
+      return;
+    }
+    video.muted = true;
+    const promise = video.play();
+    if (promise && promise.catch) {
+      promise.catch(() => {});
+    }
+  },
+  /**
+   * Load a YouTube or Vimeo preview the first time its card is on screen,
+   * then resume it on later visits. The still stays on top until the
+   * player reports that it is playing, so a blocked autoplay leaves the
+   * card as it was.
+   *
+   * @since 4.65.0
+   *
+   * @param {HTMLElement} holder Embed preview holder.
+   */
+  playEmbedPreview(holder) {
+    const iframe = holder.querySelector('iframe');
+    if (iframe) {
+      this.sendEmbedCommand(holder, 'play');
+      return;
+    }
+    const src = this.getSafeUrl(holder.getAttribute('data-src'));
+    if (!src) {
+      return;
+    }
+    this.bindEmbedMessages();
+    const frame = this.createIframe(src, '');
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+    frame.removeAttribute('allowfullscreen');
+    frame.setAttribute('tabindex', '-1');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.addEventListener('load', () => this.subscribeToEmbed(holder));
+    holder.appendChild(frame);
+  },
+  /**
+   * Ask the player to report its state: YouTube after a "listening"
+   * handshake, Vimeo through its player API events.
+   *
+   * @param {HTMLElement} holder Embed preview holder.
+   */
+  subscribeToEmbed(holder) {
+    // The player may not be listening yet when the frame loads; repeating the handshake is harmless.
+    if ('youtube' === holder.getAttribute('data-source')) {
+      [0, 250, 500, 1000, 2000, 4000].forEach(delay => setTimeout(() => {
+        this.postToEmbed(holder, {
+          event: 'listening',
+          id: this.getID(),
+          channel: 'widget'
+        });
+      }, delay));
+      return;
+    }
+    ['playing', 'pause', 'error'].forEach(value => this.postToEmbed(holder, {
+      method: 'addEventListener',
+      value
+    }));
+  },
+  sendEmbedCommand(holder, command) {
+    if (!holder.querySelector('iframe')) {
+      return;
+    }
+    if ('youtube' === holder.getAttribute('data-source')) {
+      this.postToEmbed(holder, {
+        event: 'command',
+        func: 'play' === command ? 'playVideo' : 'pauseVideo',
+        args: []
+      });
+      return;
+    }
+    this.postToEmbed(holder, {
+      method: command
+    });
+  },
+  postToEmbed(holder, message) {
+    const iframe = holder.querySelector('iframe');
+    if (!iframe || !iframe.contentWindow) {
+      return;
+    }
+    try {
+      iframe.contentWindow.postMessage(JSON.stringify(message), new URL(iframe.src).origin);
+    } catch (error) {}
+  },
+  bindEmbedMessages() {
+    if (this.embedMessageHandler) {
+      return;
+    }
+    this.embedMessageHandler = event => {
+      if (!EMBED_ORIGINS.test(event.origin)) {
+        return;
+      }
+      const iframe = this.$element.find('.raven-video-cards-embed-preview iframe').get().find(node => node.contentWindow === event.source);
+      if (!iframe) {
+        return;
+      }
+      const message = this.parseMessage(event.data);
+      const playing = this.getEmbedPlaying(message);
+
+      // Vimeo announces itself once ready; subscribe again in case the load event came first.
+      if (message && 'ready' === message.event && iframe.parentNode) {
+        this.subscribeToEmbed(iframe.parentNode);
+      }
+      if (null === playing) {
+        return;
+      }
+      iframe.setAttribute('data-playing', playing ? '1' : '');
+
+      // YouTube shows its title bar for the first seconds of playback, so the still covers it until then.
+      if (playing && 'youtube' === iframe.parentNode.getAttribute('data-source') && !iframe.hasAttribute('data-revealed')) {
+        iframe.setAttribute('data-revealed', '');
+        setTimeout(() => {
+          $(iframe).closest('.raven-video-cards-media').toggleClass('is-playing', !!iframe.getAttribute('data-playing'));
+        }, YOUTUBE_REVEAL_DELAY);
+        return;
+      }
+      $(iframe).closest('.raven-video-cards-media').toggleClass('is-playing', playing);
+
+      // A preview that starts while the lightbox is open or off screen waits for its next visit.
+      if (playing && this.isLightboxOpen()) {
+        this.sendEmbedCommand(iframe.parentNode, 'pause');
+      }
+    };
+    window.addEventListener('message', this.embedMessageHandler);
+  },
+  /**
+   * Read a YouTube or Vimeo player message.
+   *
+   * @param {Object|null} message Parsed message.
+   * @return {boolean|null} Whether the player is playing, or null when the message says nothing about it.
+   */
+  getEmbedPlaying(message) {
+    if (!message || 'object' !== typeof message) {
+      return null;
+    }
+
+    // YouTube: 1 is playing, 2 paused. Buffering and the loop restart say nothing, so the still does not flash back.
+    let state = null;
+    if ('onStateChange' === message.event) {
+      state = message.info;
+    } else if ('infoDelivery' === message.event && message.info) {
+      state = message.info.playerState;
+    }
+    if (1 === state || 2 === state) {
+      return 1 === state;
+    }
+
+    // A video that can't play (removed, private, blocked) keeps its still.
+    if (['onError', 'error'].includes(message.event)) {
+      return false;
+    }
+
+    // Vimeo sends "play" before it knows the video can play, so only "playing" reveals it.
+    if ('playing' === message.event) {
+      return true;
+    }
+    if ('pause' === message.event) {
+      return false;
+    }
+    return null;
+  },
+  // Lightbox.
+
+  onCardClick(event) {
+    if (event.isDefaultPrevented() || $(event.target).closest('a').length) {
+      return;
+    }
+    const $card = $(event.currentTarget);
+    if (!$card.attr('data-src')) {
+      return;
+    }
+    event.preventDefault();
+    this.openLightbox($card);
+  },
+  isLightboxOpen() {
+    return this.elements.$lightbox.is(':visible');
+  },
+  /**
+   * Only allow http(s) URLs into the lightbox.
+   *
+   * @param {string} url URL from the card.
+   * @return {string} The URL or an empty string.
+   */
+  getSafeUrl(url) {
+    try {
+      const parsed = new URL(url, window.location.href);
+      return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '';
+    } catch (error) {
+      return '';
+    }
+  },
+  setLightboxRatio(ratio) {
+    if (ratio > 0) {
+      this.elements.$lightbox[0].style.setProperty('--raven-video-cards-lightbox-ratio', ratio);
+    }
+  },
+  openLightbox($card) {
+    const source = $card.attr('data-source');
+    const src = this.getSafeUrl($card.attr('data-src'));
+    const original = this.getSafeUrl($card.attr('data-original'));
+    const label = $card.find('.raven-video-cards-trigger').attr('aria-label') || '';
+    const $content = this.elements.$lightboxContent;
+    if (!src) {
+      return;
+    }
+    this.cleanupLightboxContent();
+    $content.removeClass('is-instagram');
+    this.setLightboxRatio(parseFloat($card.attr('data-ratio')) || 16 / 9);
+    if ('hosted' === source) {
+      const video = document.createElement('video');
+      video.src = src;
+      video.controls = true;
+      video.playsInline = true;
+      video.setAttribute('playsinline', '');
+      video.setAttribute('aria-label', label);
+      video.addEventListener('loadedmetadata', () => {
+        if (video.videoWidth && video.videoHeight) {
+          this.setLightboxRatio(video.videoWidth / video.videoHeight);
+        }
+      });
+      $content.append(video);
+
+      // The click is the user gesture, so this can play with sound.
+      const promise = video.play();
+      if (promise && promise.catch) {
+        promise.catch(() => {});
+      }
+    } else if ('instagram' === source) {
+      this.buildInstagramEmbed(src, original, label);
+    } else {
+      $content.append(this.createIframe(src, label));
+    }
+
+    // Same open behavior as the Advanced Video lightbox.
+    this.previousZIndex = this.$element[0].style.zIndex;
+    this.$element.css('z-index', 9999);
+    $('.jupiterx-main').addClass('raven-lightbox-open');
+    this.elements.$wrapper.addClass('raven-video-cards-lightbox-open');
+    this.elements.$lightbox.show();
+    if (this.hasAutoAdvance()) {
+      this.pauseCarousel();
+    }
+    this.pauseAllPreviews();
+    this.lastTrigger = $card.find('.raven-video-cards-trigger')[0] || null;
+    this.elements.$lightboxClose.trigger('focus');
+    $(document).off('keydown' + this.namespace).on('keydown' + this.namespace, event => this.onLightboxKeydown(event));
+  },
+  createIframe(src, title) {
+    const iframe = document.createElement('iframe');
+    iframe.src = src;
+    iframe.title = title;
+    iframe.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+    iframe.setAttribute('allowfullscreen', '');
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    return iframe;
+  },
+  /**
+   * Instagram embeds can be private, removed, or blocked. The iframe load
+   * event also fires for error pages, so the embed only counts as loaded once
+   * Instagram's embed page reports a rendered post; otherwise the fallback
+   * replaces it. A link to the original post sits under the embed either way.
+   *
+   * @param {string} src      Embed URL.
+   * @param {string} original Post URL.
+   * @param {string} label    Accessible title.
+   */
+  buildInstagramEmbed(src, original, label) {
+    const $lightbox = this.elements.$lightbox;
+    const $content = this.elements.$lightboxContent.addClass('is-instagram');
+    const $frame = $('<div class="raven-video-cards-lightbox-frame"></div>');
+    const linkText = $lightbox.attr('data-fallback-link');
+    const createLink = () => $('<a class="raven-video-cards-lightbox-link" target="_blank" rel="noopener noreferrer"></a>').attr('href', original).text(linkText);
+    const $fallback = $('<div class="raven-video-cards-lightbox-fallback"></div>').append($('<p></p>').text($lightbox.attr('data-fallback-text'))).append(createLink());
+    const $link = createLink();
+    const iframe = this.createIframe(src, label);
+    this.instagramMessageHandler = event => {
+      if (event.source !== iframe.contentWindow || !/^https:\/\/(www\.)?instagram\.com$/.test(event.origin)) {
+        return;
+      }
+      const message = this.parseMessage(event.data);
+
+      // A removed or private post only ever reports LOADING.
+      if (!message || !['MEASURE', 'MOUNTED'].includes(message.type)) {
+        return;
+      }
+      clearTimeout(this.instagramTimer);
+      iframe.classList.add('is-loaded');
+      $frame.addClass('is-loaded');
+
+      // Fit the lightbox to the post instead of leaving empty space under it.
+      if ('MEASURE' === message.type && message.details && message.details.height > 0) {
+        $content.css('height', 'min(88vh, ' + (Math.ceil(message.details.height) + $link.outerHeight()) + 'px)');
+      }
+    };
+    window.addEventListener('message', this.instagramMessageHandler);
+    this.instagramTimer = setTimeout(() => {
+      if (!iframe.classList.contains('is-loaded')) {
+        iframe.remove();
+        $frame.addClass('is-failed');
+      }
+    }, INSTAGRAM_TIMEOUT);
+    $frame.append($fallback, iframe);
+    $content.append($frame, $link);
+  },
+  parseMessage(data) {
+    if ('string' !== typeof data) {
+      return data;
+    }
+    try {
+      return JSON.parse(data);
+    } catch (error) {
+      return null;
+    }
+  },
+  cleanupLightboxContent() {
+    clearTimeout(this.instagramTimer);
+    if (this.instagramMessageHandler) {
+      window.removeEventListener('message', this.instagramMessageHandler);
+      this.instagramMessageHandler = null;
+    }
+    this.elements.$lightboxContent.css('height', '');
+
+    // Pause before removing so no audio keeps playing while the node is collected.
+    this.elements.$lightboxContent.find('video').each((index, video) => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    });
+    this.elements.$lightboxContent.empty();
+  },
+  closeLightbox() {
+    if (!this.elements || !this.isLightboxOpen()) {
+      return;
+    }
+    this.cleanupLightboxContent();
+    this.elements.$lightbox.hide();
+    this.elements.$wrapper.removeClass('raven-video-cards-lightbox-open');
+    this.$element.css('z-index', this.previousZIndex || '');
+    if (!$('.raven-modal:visible').length) {
+      $('.jupiterx-main').removeClass('raven-lightbox-open');
+    }
+    $(document).off('keydown' + this.namespace);
+    this.resumeCarousel();
+
+    // Restart on-screen autoplay previews paused while the lightbox was open.
+    if (this.previewObserver) {
+      this.initPreviews();
+    }
+    if (this.lastTrigger && document.body.contains(this.lastTrigger)) {
+      this.lastTrigger.focus({
+        preventScroll: true
+      });
+    }
+  },
+  onLightboxKeydown(event) {
+    if ('Escape' === event.key) {
+      event.preventDefault();
+      this.closeLightbox();
+      return;
+    }
+    if ('Tab' !== event.key) {
+      return;
+    }
+
+    // Keep focus inside the dialog.
+    const focusable = this.elements.$lightbox.find('button, a[href], iframe, video[controls]').filter(':visible').get();
+    if (!focusable.length) {
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const activeElement = this.elements.$lightbox[0].ownerDocument.activeElement;
+    if (event.shiftKey && activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    } else if (!this.elements.$lightbox[0].contains(activeElement)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+});
+function _default($scope) {
+  new VideoCards({
+    $element: $scope
+  });
+}
+
+},{"../utils/module":11,"@wordpress/i18n":121}],88:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -16295,7 +20363,7 @@ class baseTabs extends elementorModules.frontend.handlers.Base {
 }
 var _default = exports.default = baseTabs;
 
-},{}],78:[function(require,module,exports){
+},{}],89:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -16358,7 +20426,7 @@ async function triggerEvent(widgetObject, eventType, eventTrigger, positionInVid
   jQuery('body').trigger('raven-video-playList', currentEvent);
 }
 
-},{"../video-playlist/playlist-event":85}],79:[function(require,module,exports){
+},{"../video-playlist/playlist-event":96}],90:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -16753,7 +20821,7 @@ function _default($scope) {
   });
 }
 
-},{"../video-playlist/base-tabs":77,"../video-playlist/event-trigger":78,"../video-playlist/inner-tabs":80,"../video-playlist/player-hosted":82,"../video-playlist/player-vimeo":83,"../video-playlist/player-youtube":84,"../video-playlist/scroll-utils":86,"../video-playlist/url-params":87}],80:[function(require,module,exports){
+},{"../video-playlist/base-tabs":88,"../video-playlist/event-trigger":89,"../video-playlist/inner-tabs":91,"../video-playlist/player-hosted":93,"../video-playlist/player-vimeo":94,"../video-playlist/player-youtube":95,"../video-playlist/scroll-utils":97,"../video-playlist/url-params":98}],91:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -16827,7 +20895,7 @@ function onTabContentButtonsClick(event, widgetObject) {
   (0, _eventTrigger.triggerEvent)(widgetObject, eventType, 'click');
 }
 
-},{"../video-playlist/event-trigger":78}],81:[function(require,module,exports){
+},{"../video-playlist/event-trigger":89}],92:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -16852,7 +20920,7 @@ class PlayerBase {
 }
 var _default = exports.default = PlayerBase;
 
-},{}],82:[function(require,module,exports){
+},{}],93:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -16965,7 +21033,7 @@ class playerHosted extends _playerBase.default {
 }
 var _default = exports.default = playerHosted;
 
-},{"../video-playlist/player-base":81}],83:[function(require,module,exports){
+},{"../video-playlist/player-base":92}],94:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -17067,7 +21135,7 @@ class playerVimeo extends _playerBase.default {
 }
 var _default = exports.default = playerVimeo;
 
-},{"../video-playlist/player-base":81}],84:[function(require,module,exports){
+},{"../video-playlist/player-base":92}],95:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -17233,7 +21301,7 @@ class playerYoutube extends _playerBase.default {
 }
 var _default = exports.default = playerYoutube;
 
-},{"../video-playlist/player-base":81}],85:[function(require,module,exports){
+},{"../video-playlist/player-base":92}],96:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -17275,7 +21343,7 @@ class PlaylistEvent {
 }
 var _default = exports.default = PlaylistEvent;
 
-},{}],86:[function(require,module,exports){
+},{}],97:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -17302,7 +21370,7 @@ function handleVideosPanelScroll(elements, event) {
   }
 }
 
-},{}],87:[function(require,module,exports){
+},{}],98:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -17341,7 +21409,7 @@ function setVideoParams(playlistId, playlistItemsArray, videoId) {
   window.history.replaceState({}, '', location.pathname + '?' + params);
 }
 
-},{}],88:[function(require,module,exports){
+},{}],99:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -17727,7 +21795,169 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],89:[function(require,module,exports){
+},{"../utils/module":11}],100:[function(require,module,exports){
+"use strict";
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.default = _default;
+var _module = _interopRequireDefault(require("../utils/module"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+const REVEALED_CLASS = 'raven-view-more-revealed';
+const EDITOR_TARGET_CLASS = 'raven-view-more-target-editor';
+const EFFECTS = ['fade', 'zoom-in', 'zoom-out', 'move-up', 'fall-perspective'];
+
+/**
+ * Clean a CSS ID typed in the widget the way the server does: a leading `#`
+ * is dropped, any other character (Unicode included) is kept, and an ID with
+ * whitespace inside is rejected.
+ *
+ * @param {string} value Raw ID.
+ * @return {string} Clean ID, or an empty string.
+ */
+const sanitizeId = value => {
+  const id = String(value || '').trim().replace(/^#+/, '');
+  return /\s/.test(id) ? '' : id;
+};
+
+/**
+ * Outline, in the editor, every section a View More widget of the page reveals.
+ * Rebuilt from the rendered buttons, so renamed or removed IDs lose the outline.
+ */
+const markEditorTargets = () => {
+  document.querySelectorAll(`.${EDITOR_TARGET_CLASS}`).forEach(target => target.classList.remove(EDITOR_TARGET_CLASS));
+  document.querySelectorAll('.raven-view-more__button[aria-controls]').forEach(button => {
+    button.getAttribute('aria-controls').split(/\s+/).forEach(id => {
+      const target = id ? document.getElementById(id) : null;
+      if (target) {
+        target.classList.add(EDITOR_TARGET_CLASS);
+      }
+    });
+  });
+};
+let editorObserver = null;
+
+/**
+ * In the editor, outline again whenever an element's CSS ID changes or
+ * elements are re-rendered (one observer for the page, batched per frame).
+ */
+const observeEditor = () => {
+  if (editorObserver || !window.MutationObserver) {
+    return;
+  }
+  let scheduled = false;
+  editorObserver = new window.MutationObserver(() => {
+    if (scheduled) {
+      return;
+    }
+    scheduled = true;
+    window.requestAnimationFrame(() => {
+      scheduled = false;
+      markEditorTargets();
+    });
+  });
+  editorObserver.observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['id']
+  });
+};
+const ViewMore = _module.default.extend({
+  targets: [],
+  getDefaultSettings() {
+    return {
+      selectors: {
+        button: '.raven-view-more__button'
+      }
+    };
+  },
+  getDefaultElements() {
+    const selectors = this.getSettings('selectors');
+    return {
+      $button: this.$element.find(selectors.button)
+    };
+  },
+  bindEvents() {
+    this.targets = this.getTargets();
+    if (elementorFrontend.isEditMode()) {
+      markEditorTargets();
+      observeEditor();
+      return;
+    }
+
+    // None of the sections is on this page: there is nothing to reveal.
+    if (!this.targets.length) {
+      this.elements.$button.removeAttr('aria-controls').prop('hidden', true);
+      return;
+    }
+
+    // Point aria-controls at the sections that exist on this page only.
+    this.elements.$button.attr('aria-controls', this.targets.map(target => target.id).join(' '));
+    this.elements.$button.on('click', () => this.revealSections());
+  },
+  onDestroy() {
+    _module.default.prototype.onDestroy.apply(this, arguments);
+
+    // Runs once the removed widget has left the preview.
+    setTimeout(markEditorTargets);
+  },
+  getTargets() {
+    const sections = this.getElementSettings('sections') || [];
+    const targets = [];
+    sections.forEach(section => {
+      const id = sanitizeId(section.section_id);
+      const target = id ? document.getElementById(id) : null;
+      if (target && !targets.includes(target)) {
+        targets.push(target);
+      }
+    });
+    return targets;
+  },
+  revealSections() {
+    const pending = this.targets.filter(target => !target.classList.contains(REVEALED_CLASS));
+    const revealing = 'all' === this.getElementSettings('reveal_mode') ? pending : pending.slice(0, 1);
+    revealing.forEach(target => this.revealSection(target));
+
+    // The sections were display:none; once they are laid out, let sliders,
+    // carousels and masonry grids inside them measure again.
+    window.requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    if (pending.length > revealing.length) {
+      return;
+    }
+    const button = this.elements.$button[0];
+    const hadFocus = button === button.ownerDocument.activeElement;
+    button.setAttribute('aria-expanded', 'true');
+    button.hidden = true;
+
+    // The button is gone, so move keyboard focus to the content it revealed.
+    if (hadFocus && revealing.length) {
+      if (!revealing[0].hasAttribute('tabindex')) {
+        revealing[0].setAttribute('tabindex', '-1');
+      }
+      revealing[0].focus({
+        preventScroll: true
+      });
+    }
+  },
+  revealSection(target) {
+    const effect = this.getElementSettings('reveal_effect');
+    const duration = parseInt(this.getElementSettings('reveal_duration'), 10);
+    if (EFFECTS.includes(effect)) {
+      target.style.setProperty('--raven-view-more-duration', `${isNaN(duration) ? 500 : duration}ms`);
+      target.classList.add(`raven-view-more-effect-${effect}`);
+    }
+    target.classList.add(REVEALED_CLASS);
+  }
+});
+function _default($scope) {
+  new ViewMore({
+    $element: $scope
+  });
+}
+
+},{"../utils/module":11}],101:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -18379,14 +22609,14 @@ function _default($scope) {
   });
 }
 
-},{"../utils/module":9}],90:[function(require,module,exports){
+},{"../utils/module":11}],102:[function(require,module,exports){
 function _interopRequireDefault(e) {
   return e && e.__esModule ? e : {
     "default": e
   };
 }
 module.exports = _interopRequireDefault, module.exports.__esModule = true, module.exports["default"] = module.exports;
-},{}],91:[function(require,module,exports){
+},{}],103:[function(require,module,exports){
 /**
  * @popperjs/core v2.11.8 - MIT License
  */
@@ -20207,7 +24437,7 @@ exports.popperOffsets = popperOffsets$1;
 exports.preventOverflow = preventOverflow$1;
 
 
-},{}],92:[function(require,module,exports){
+},{}],104:[function(require,module,exports){
 'use strict';
 
 function _interopDefault (ex) { return (ex && (typeof ex === 'object') && 'default' in ex) ? ex['default'] : ex; }
@@ -20244,7 +24474,7 @@ function compile( expression ) {
 
 module.exports = compile;
 
-},{"@tannin/evaluate":93,"@tannin/postfix":95}],93:[function(require,module,exports){
+},{"@tannin/evaluate":105,"@tannin/postfix":107}],105:[function(require,module,exports){
 'use strict';
 
 /**
@@ -20360,7 +24590,7 @@ function evaluate( postfix, variables ) {
 
 module.exports = evaluate;
 
-},{}],94:[function(require,module,exports){
+},{}],106:[function(require,module,exports){
 'use strict';
 
 function _interopDefault (ex) { return (ex && (typeof ex === 'object') && 'default' in ex) ? ex['default'] : ex; }
@@ -20386,7 +24616,7 @@ function pluralForms( expression ) {
 
 module.exports = pluralForms;
 
-},{"@tannin/compile":92}],95:[function(require,module,exports){
+},{"@tannin/compile":104}],107:[function(require,module,exports){
 'use strict';
 
 var PRECEDENCE, OPENERS, TERMINATORS, PATTERN;
@@ -20516,7 +24746,7 @@ function postfix( expression ) {
 
 module.exports = postfix;
 
-},{}],96:[function(require,module,exports){
+},{}],108:[function(require,module,exports){
 "use strict";
 
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
@@ -20617,7 +24847,7 @@ function createAddHook(hooks, storeKey) {
 }
 var _default = exports.default = createAddHook;
 
-},{"./validateHookName.js":105,"./validateNamespace.js":106,"@babel/runtime/helpers/interopRequireDefault":90}],97:[function(require,module,exports){
+},{"./validateHookName.js":117,"./validateNamespace.js":118,"@babel/runtime/helpers/interopRequireDefault":102}],109:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -20643,7 +24873,7 @@ function createCurrentHook(hooks, storeKey) {
 }
 var _default = exports.default = createCurrentHook;
 
-},{}],98:[function(require,module,exports){
+},{}],110:[function(require,module,exports){
 "use strict";
 
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
@@ -20686,7 +24916,7 @@ function createDidHook(hooks, storeKey) {
 }
 var _default = exports.default = createDidHook;
 
-},{"./validateHookName.js":105,"@babel/runtime/helpers/interopRequireDefault":90}],99:[function(require,module,exports){
+},{"./validateHookName.js":117,"@babel/runtime/helpers/interopRequireDefault":102}],111:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -20728,7 +24958,7 @@ function createDoingHook(hooks, storeKey) {
 }
 var _default = exports.default = createDoingHook;
 
-},{}],100:[function(require,module,exports){
+},{}],112:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -20769,7 +24999,7 @@ function createHasHook(hooks, storeKey) {
 }
 var _default = exports.default = createHasHook;
 
-},{}],101:[function(require,module,exports){
+},{}],113:[function(require,module,exports){
 "use strict";
 
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
@@ -20836,7 +25066,7 @@ function createHooks() {
 }
 var _default = exports.default = createHooks;
 
-},{"./createAddHook":96,"./createCurrentHook":97,"./createDidHook":98,"./createDoingHook":99,"./createHasHook":100,"./createRemoveHook":102,"./createRunHook":103,"@babel/runtime/helpers/interopRequireDefault":90}],102:[function(require,module,exports){
+},{"./createAddHook":108,"./createCurrentHook":109,"./createDidHook":110,"./createDoingHook":111,"./createHasHook":112,"./createRemoveHook":114,"./createRunHook":115,"@babel/runtime/helpers/interopRequireDefault":102}],114:[function(require,module,exports){
 "use strict";
 
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
@@ -20923,7 +25153,7 @@ function createRemoveHook(hooks, storeKey, removeAll = false) {
 }
 var _default = exports.default = createRemoveHook;
 
-},{"./validateHookName.js":105,"./validateNamespace.js":106,"@babel/runtime/helpers/interopRequireDefault":90}],103:[function(require,module,exports){
+},{"./validateHookName.js":117,"./validateNamespace.js":118,"@babel/runtime/helpers/interopRequireDefault":102}],115:[function(require,module,exports){
 (function (process){(function (){
 "use strict";
 
@@ -20988,7 +25218,7 @@ function createRunHook(hooks, storeKey, returnFirstArg = false) {
 var _default = exports.default = createRunHook;
 
 }).call(this)}).call(this,require('_process'))
-},{"_process":116}],104:[function(require,module,exports){
+},{"_process":128}],116:[function(require,module,exports){
 "use strict";
 
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
@@ -21081,7 +25311,7 @@ exports.removeAction = removeAction;
 exports.addFilter = addFilter;
 exports.addAction = addAction;
 
-},{"./createHooks":101,"@babel/runtime/helpers/interopRequireDefault":90}],105:[function(require,module,exports){
+},{"./createHooks":113,"@babel/runtime/helpers/interopRequireDefault":102}],117:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21117,7 +25347,7 @@ function validateHookName(hookName) {
 }
 var _default = exports.default = validateHookName;
 
-},{}],106:[function(require,module,exports){
+},{}],118:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21147,7 +25377,7 @@ function validateNamespace(namespace) {
 }
 var _default = exports.default = validateNamespace;
 
-},{}],107:[function(require,module,exports){
+},{}],119:[function(require,module,exports){
 "use strict";
 
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
@@ -21556,7 +25786,7 @@ const createI18n = (initialData, initialDomain, hooks) => {
 };
 exports.createI18n = createI18n;
 
-},{"@babel/runtime/helpers/interopRequireDefault":90,"tannin":118}],108:[function(require,module,exports){
+},{"@babel/runtime/helpers/interopRequireDefault":102,"tannin":130}],120:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21708,7 +25938,7 @@ const isRTL = exports.isRTL = i18n.isRTL.bind(i18n);
  */
 const hasTranslation = exports.hasTranslation = i18n.hasTranslation.bind(i18n);
 
-},{"./create-i18n":107,"@wordpress/hooks":104}],109:[function(require,module,exports){
+},{"./create-i18n":119,"@wordpress/hooks":116}],121:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -21840,7 +26070,7 @@ function _interopRequireWildcard(e, r) {
   return n.default = e, t && t.set(e, n), n;
 }
 
-},{"./create-i18n":107,"./default-i18n":108,"./sprintf":110}],110:[function(require,module,exports){
+},{"./create-i18n":119,"./default-i18n":120,"./sprintf":122}],122:[function(require,module,exports){
 "use strict";
 
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
@@ -21885,7 +26115,7 @@ function sprintf(format, ...args) {
   }
 }
 
-},{"@babel/runtime/helpers/interopRequireDefault":90,"memize":114,"sprintf-js":117}],111:[function(require,module,exports){
+},{"@babel/runtime/helpers/interopRequireDefault":102,"memize":126,"sprintf-js":129}],123:[function(require,module,exports){
 /*!
  * Chart.js v2.9.4
  * https://www.chartjs.org
@@ -38059,7 +42289,7 @@ return src;
 
 })));
 
-},{"moment":115}],112:[function(require,module,exports){
+},{"moment":127}],124:[function(require,module,exports){
 /*
  * International Telephone Input v17.0.21
  * https://github.com/jackocnr/intl-tel-input.git
@@ -39413,13 +43643,13 @@ return src;
         };
     }();
 });
-},{}],113:[function(require,module,exports){
+},{}],125:[function(require,module,exports){
 /**
  * Exposing intl-tel-input as a component
  */
 module.exports = require("./build/js/intlTelInput");
 
-},{"./build/js/intlTelInput":112}],114:[function(require,module,exports){
+},{"./build/js/intlTelInput":124}],126:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -39580,7 +43810,7 @@ function memize(fn, options) {
   return memoized;
 }
 
-},{}],115:[function(require,module,exports){
+},{}],127:[function(require,module,exports){
 //! moment.js
 //! version : 2.30.1
 //! authors : Tim Wood, Iskren Chernev, Moment.js contributors
@@ -45270,7 +49500,7 @@ function memize(fn, options) {
 
 })));
 
-},{}],116:[function(require,module,exports){
+},{}],128:[function(require,module,exports){
 // shim for using process in browser
 var process = module.exports = {};
 
@@ -45456,7 +49686,7 @@ process.chdir = function (dir) {
 };
 process.umask = function() { return 0; };
 
-},{}],117:[function(require,module,exports){
+},{}],129:[function(require,module,exports){
 /* global window, exports, define */
 
 !function() {
@@ -45689,7 +49919,7 @@ process.umask = function() { return 0; };
     /* eslint-enable quote-props */
 }(); // eslint-disable-line
 
-},{}],118:[function(require,module,exports){
+},{}],130:[function(require,module,exports){
 'use strict';
 
 function _interopDefault (ex) { return (ex && (typeof ex === 'object') && 'default' in ex) ? ex['default'] : ex; }
@@ -45910,7 +50140,7 @@ Tannin.prototype.dcnpgettext = function( domain, context, singular, plural, n ) 
 
 module.exports = Tannin;
 
-},{"@tannin/plural-forms":94}],119:[function(require,module,exports){
+},{"@tannin/plural-forms":106}],131:[function(require,module,exports){
 (function (process){(function (){
 /**!
 * tippy.js v6.3.7
@@ -48411,4 +52641,4 @@ exports.sticky = sticky;
 
 
 }).call(this)}).call(this,require('_process'))
-},{"@popperjs/core":91,"_process":116}]},{},[1]);
+},{"@popperjs/core":103,"_process":128}]},{},[1]);

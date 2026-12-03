@@ -60,11 +60,18 @@ class Editor {
 	 * @since 2.5.0
 	 */
 	private function get_recent_order() {
-		$recent_order = wc_get_orders( [
+		$args = [
 			'limit'   => 1,
 			'orderby' => 'date',
 			'order'   => 'DESC',
-		] );
+		];
+
+		// Editors who can't manage orders only preview their own orders.
+		if ( ! current_user_can( 'edit_shop_orders' ) ) {
+			$args['customer_id'] = get_current_user_id();
+		}
+
+		$recent_order = wc_get_orders( $args );
 
 		if ( ! empty( $recent_order ) ) {
 			return $recent_order[0]->get_id();

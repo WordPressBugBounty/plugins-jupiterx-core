@@ -31,6 +31,8 @@ function jupiterx_nav_menu_widget( $instance, $widget, $args ) {
 
 	$space       = isset( $instance['widget_nav_menu_space_between'] ) ? $instance['widget_nav_menu_space_between'] : '';
 	$orientation = isset( $instance['widget_nav_menu_orientation'] ) ? $instance['widget_nav_menu_orientation'] : 'horizontal';
+	$space       = is_numeric( $space ) ? (float) $space : '';
+	$orientation = 'vertical' === $orientation ? 'vertical' : 'horizontal';
 
 	$selector = '.jupiterx-widget-nav-menu-' . $orientation . ' > .menu-item';
 	$property = 'vertical' === $orientation ? 'margin-bottom' : 'margin-right';

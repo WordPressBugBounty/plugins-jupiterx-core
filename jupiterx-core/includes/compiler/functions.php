@@ -270,7 +270,9 @@ function jupiterx_flush_compiler( $id, $file_format = false, $admin = false ) {
 	// Remove all file formats.
 	jupiterx_remove_dir( $dir );
 
-	jupiterx_flush_cache_plugins();
+	$post_id = (int) str_replace( 'jupiterx-post-', '', $id );
+
+	jupiterx_flush_cache_plugins( $post_id );
 }
 
 /**
@@ -295,9 +297,11 @@ function jupiterx_flush_admin_compiler( $id, $file_format = false ) {
  *
  * @since 1.0.0
  *
+ * @param int $post_id The Id of Post.
+ *
  * @return void
  */
-function jupiterx_flush_cache_plugins() {
+function jupiterx_flush_cache_plugins( $post_id = 0 ) {
 
 	if ( function_exists( 'w3tc_pgcache_flush' ) ) {
 		w3tc_pgcache_flush();
@@ -308,7 +312,11 @@ function jupiterx_flush_cache_plugins() {
 	}
 
 	if ( function_exists( 'rocket_clean_domain' ) ) {
-		rocket_clean_domain();
+		if ( $post_id && function_exists( 'rocket_clean_post' ) ) {
+			rocket_clean_post( $post_id );
+		} else {
+			rocket_clean_domain();
+		}
 	}
 
 	if ( class_exists( 'WpFastestCache' ) ) {

@@ -255,6 +255,11 @@ class Module {
 					'type'        => esc_html__( 'Raven Heading: Title', 'jupiterx-core' ),
 					'editor_type' => 'AREA',
 				],
+				[
+					'field'       => 'title_second',
+					'type'        => esc_html__( 'Raven Heading: Second Part', 'jupiterx-core' ),
+					'editor_type' => 'AREA',
+				],
 				'link' => [
 					'field'       => 'url',
 					'type'        => esc_html__( 'Raven Heading: Link', 'jupiterx-core' ),
@@ -344,6 +349,23 @@ class Module {
 					'type'        => esc_html__( 'Raven Advanced Video: Vimeo link', 'jupiterx-core' ),
 					'editor_type' => 'LINE',
 				],
+				'external_url' => [
+					'field'       => 'url',
+					'type'        => esc_html__( 'Raven Advanced Video: External URL', 'jupiterx-core' ),
+					'editor_type' => 'LINK',
+				],
+			],
+		];
+
+		// Audio Player.
+		$fields['raven-audio'] = [
+			'conditions' => [ 'widgetType' => 'raven-audio' ],
+			'fields'     => [
+				[
+					'field'       => 'external_url',
+					'type'        => esc_html__( 'Raven Audio Player: URL', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
 			],
 		];
 
@@ -378,6 +400,13 @@ class Module {
 				],
 			],
 			'integration-class' => __NAMESPACE__ . '\Modules\Video_Playlist',
+		];
+
+		// Video Cards.
+		$fields['raven-video-cards'] = [
+			'conditions' => [ 'widgetType' => 'raven-video-cards' ],
+			'fields'     => [],
+			'integration-class' => __NAMESPACE__ . '\Modules\Video_Cards',
 		];
 
 		// Advanced Accordion.
@@ -454,6 +483,28 @@ class Module {
 			'conditions' => [ 'widgetType' => 'raven-business-hours' ],
 			'fields'     => [],
 			'integration-class' => __NAMESPACE__ . '\Modules\Business_Hours',
+		];
+
+		// Banner.
+		$fields['raven-banner'] = [
+			'conditions' => [ 'widgetType' => 'raven-banner' ],
+			'fields'     => [
+				[
+					'field'       => 'title',
+					'type'        => esc_html__( 'Raven Banner: Title', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'description',
+					'type'        => esc_html__( 'Raven Banner: Description', 'jupiterx-core' ),
+					'editor_type' => 'AREA',
+				],
+				'link' => [
+					'field'       => 'url',
+					'type'        => esc_html__( 'Raven Banner: Link', 'jupiterx-core' ),
+					'editor_type' => 'LINK',
+				],
+			],
 		];
 
 		// Call to Action.
@@ -568,6 +619,28 @@ class Module {
 			],
 		];
 
+		// Unfold.
+		$fields['raven-unfold'] = [
+			'conditions' => [ 'widgetType' => 'raven-unfold' ],
+			'fields'     => [
+				[
+					'field'       => 'editor',
+					'type'        => esc_html__( 'Raven Unfold: Content', 'jupiterx-core' ),
+					'editor_type' => 'VISUAL',
+				],
+				[
+					'field'       => 'button_unfold_text',
+					'type'        => esc_html__( 'Raven Unfold: Unfold Text', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'button_fold_text',
+					'type'        => esc_html__( 'Raven Unfold: Fold Text', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+			],
+		];
+
 		// Content Switch.
 		$fields['raven-content-switch'] = [
 			'conditions' => [ 'widgetType' => 'raven-content-switch' ],
@@ -584,12 +657,12 @@ class Module {
 				],
 				[
 					'field'       => 'secondary_section_label',
-					'type'        => esc_html__( 'Raven Content Switch: Primary Label', 'jupiterx-core' ),
+					'type'        => esc_html__( 'Raven Content Switch: Secondary Label', 'jupiterx-core' ),
 					'editor_type' => 'LINE',
 				],
 				[
 					'field'       => 'secondary_text_content',
-					'type'        => esc_html__( 'Raven Content Switch: Primary Content', 'jupiterx-core' ),
+					'type'        => esc_html__( 'Raven Content Switch: Secondary Content', 'jupiterx-core' ),
 					'editor_type' => 'VISUAL',
 				],
 			],
@@ -632,6 +705,11 @@ class Module {
 					'editor_type' => 'LINE',
 				],
 				[
+					'field'       => 'subtitle_text_front',
+					'type'        => esc_html__( 'Raven Flip Box: Front Subtitle', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
 					'field'       => 'description_text_front',
 					'type'        => esc_html__( 'Raven Flip Box: Front Title', 'jupiterx-core' ),
 					'editor_type' => 'AREA',
@@ -639,6 +717,11 @@ class Module {
 				[
 					'field'       => 'title_text_back',
 					'type'        => esc_html__( 'Raven Flip Box: Back Title', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'subtitle_text_back',
+					'type'        => esc_html__( 'Raven Flip Box: Back Subtitle', 'jupiterx-core' ),
 					'editor_type' => 'LINE',
 				],
 				[
@@ -659,6 +742,18 @@ class Module {
 			],
 		];
 
+		// Field List.
+		$fields['raven-field-list'] = [
+			'conditions' => [ 'widgetType' => 'raven-field-list' ],
+			'fields'     => [
+				[
+					'field'       => 'empty_text',
+					'type'        => esc_html__( 'Raven Field List: Text when empty', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+			],
+		];
+
 		// Hotspot.
 		$fields['raven-hotspot'] = [
 			'conditions' => [ 'widgetType' => 'raven-hotspot' ],
@@ -671,6 +766,23 @@ class Module {
 			'conditions' => [ 'widgetType' => 'raven-image-accordion' ],
 			'fields'     => [],
 			'integration-class' => __NAMESPACE__ . '\Modules\Image_Accordion',
+		];
+
+		// Image Sequence.
+		$fields['raven-image-sequence'] = [
+			'conditions' => [ 'widgetType' => 'raven-image-sequence' ],
+			'fields'     => [
+				[
+					'field'       => 'caption',
+					'type'        => esc_html__( 'Raven Image Sequence: Caption', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				'link' => [
+					'field'       => 'url',
+					'type'        => esc_html__( 'Raven Image Sequence: Link', 'jupiterx-core' ),
+					'editor_type' => 'LINK',
+				],
+			],
 		];
 
 		// Image Comparison.
@@ -741,6 +853,154 @@ class Module {
 				],
 			],
 			'integration-class' => __NAMESPACE__ . '\Modules\Media_Gallery',
+		];
+
+		// Listing Filter.
+		$fields['raven-listing-filter'] = [
+			'conditions' => [ 'widgetType' => 'raven-listing-filter' ],
+			'fields'     => [
+				[
+					'field'       => 'label',
+					'type'        => esc_html__( 'Raven Listing Filter: Label', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'all_label',
+					'type'        => esc_html__( 'Raven Listing Filter: "All" option', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+			],
+			'integration-class' => __NAMESPACE__ . '\Modules\Listing_Filter',
+		];
+
+		// Listing Range Filter.
+		$fields['raven-listing-range-filter'] = [
+			'conditions' => [ 'widgetType' => 'raven-listing-range-filter' ],
+			'fields'     => [
+				[
+					'field'       => 'label',
+					'type'        => esc_html__( 'Raven Range Filter: Label', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'prefix',
+					'type'        => esc_html__( 'Raven Range Filter: Prefix', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'suffix',
+					'type'        => esc_html__( 'Raven Range Filter: Suffix', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+			],
+		];
+
+		// Listing Search Filter.
+		$fields['raven-listing-search-filter'] = [
+			'conditions' => [ 'widgetType' => 'raven-listing-search-filter' ],
+			'fields'     => [
+				[
+					'field'       => 'label',
+					'type'        => esc_html__( 'Raven Search Filter: Label', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'placeholder',
+					'type'        => esc_html__( 'Raven Search Filter: Placeholder', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'button_text',
+					'type'        => esc_html__( 'Raven Search Filter: Button text', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+			],
+		];
+
+		// Listing Sort Filter.
+		$fields['raven-listing-sort-filter'] = [
+			'conditions' => [ 'widgetType' => 'raven-listing-sort-filter' ],
+			'fields'     => [
+				[
+					'field'       => 'label',
+					'type'        => esc_html__( 'Raven Sort Filter: Label', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'placeholder',
+					'type'        => esc_html__( 'Raven Sort Filter: Placeholder', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+			],
+			'integration-class' => __NAMESPACE__ . '\Modules\Listing_Sort_Filter',
+		];
+
+		// Listing Apply Filters.
+		$fields['raven-listing-apply-filters'] = [
+			'conditions' => [ 'widgetType' => 'raven-listing-apply-filters' ],
+			'fields'     => [
+				[
+					'field'       => 'apply_text',
+					'type'        => esc_html__( 'Raven Apply Filters: Apply text', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'reset_text',
+					'type'        => esc_html__( 'Raven Apply Filters: Reset text', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+			],
+		];
+
+		// Listing Active Filters.
+		$fields['raven-listing-active-filters'] = [
+			'conditions' => [ 'widgetType' => 'raven-listing-active-filters' ],
+			'fields'     => [
+				[
+					'field'       => 'label',
+					'type'        => esc_html__( 'Raven Active Filters: Label', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'clear_text',
+					'type'        => esc_html__( 'Raven Active Filters: "Clear all" text', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+			],
+		];
+
+		// Listing Date Filter.
+		$fields['raven-listing-date-filter'] = [
+			'conditions' => [ 'widgetType' => 'raven-listing-date-filter' ],
+			'fields'     => [
+				[
+					'field'       => 'label',
+					'type'        => esc_html__( 'Raven Date Filter: Label', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'from_placeholder',
+					'type'        => esc_html__( 'Raven Date Filter: From label', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'to_placeholder',
+					'type'        => esc_html__( 'Raven Date Filter: To label', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+			],
+		];
+
+		// Listing Rating Filter.
+		$fields['raven-listing-rating-filter'] = [
+			'conditions' => [ 'widgetType' => 'raven-listing-rating-filter' ],
+			'fields'     => [
+				[
+					'field'       => 'label',
+					'type'        => esc_html__( 'Raven Rating Filter: Label', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+			],
 		];
 
 		// My Account.
@@ -885,11 +1145,32 @@ class Module {
 			],
 		];
 
+		// Logo Grid.
+		$fields['raven-logo-grid'] = [
+			'conditions' => [ 'widgetType' => 'raven-logo-grid' ],
+			'fields'     => [],
+			'integration-class' => __NAMESPACE__ . '\Modules\Logo_Grid',
+		];
+
 		// Price List.
 		$fields['raven-price-list'] = [
 			'conditions' => [ 'widgetType' => 'raven-price-list' ],
-			'fields'     => [],
-			'integration-class' => __NAMESPACE__ . '\Modules\Price_List',
+			'fields'     => [
+				[
+					'field'       => 'meta_separator',
+					'type'        => esc_html__( 'Raven Price List: Meta Separator', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'legend_title',
+					'type'        => esc_html__( 'Raven Price List: Legend Title', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+			],
+			'integration-class' => [
+				__NAMESPACE__ . '\Modules\Price_List',
+				__NAMESPACE__ . '\Modules\Price_List_Tags',
+			],
 		];
 
 		// Pricing Table.
@@ -1018,6 +1299,13 @@ class Module {
 			],
 		];
 
+		// Scroll Navigation.
+		$fields['raven-scroll-navigation'] = [
+			'conditions' => [ 'widgetType' => 'raven-scroll-navigation' ],
+			'fields'     => [],
+			'integration-class' => __NAMESPACE__ . '\Modules\Scroll_Navigation',
+		];
+
 		// Search Form.
 		$fields['raven-search-form'] = [
 			'conditions' => [ 'widgetType' => 'raven-search-form' ],
@@ -1078,6 +1366,18 @@ class Module {
 			'integration-class' => __NAMESPACE__ . '\Modules\Slider',
 		];
 
+		// Smart Tiles.
+		$fields['raven-smart-tiles'] = [
+			'conditions' => [ 'widgetType' => 'raven-smart-tiles' ],
+			'fields'     => [
+				[
+					'field'       => 'excerpt_ending',
+					'type'        => esc_html__( 'Raven Smart Tiles: Excerpt Ending', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+			],
+		];
+
 		// Social Share.
 		$fields['raven-social-share'] = [
 			'conditions' => [ 'widgetType' => 'raven-social-share' ],
@@ -1085,11 +1385,69 @@ class Module {
 			'integration-class' => __NAMESPACE__ . '\Modules\Social_Share',
 		];
 
+		// Smart Listing.
+		$fields['raven-smart-listing'] = [
+			'conditions' => [ 'widgetType' => 'raven-smart-listing' ],
+			'fields'     => [
+				[
+					'field'       => 'title',
+					'type'        => esc_html__( 'Raven Smart Listing: Title', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				'title_link' => [
+					'field'       => 'url',
+					'type'        => esc_html__( 'Raven Smart Listing: Title Link', 'jupiterx-core' ),
+					'editor_type' => 'LINK',
+				],
+				[
+					'field'       => 'all_label',
+					'type'        => esc_html__( 'Raven Smart Listing: All Label', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'featured_read_more_text',
+					'type'        => esc_html__( 'Raven Smart Listing: Featured Read More', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'read_more_text',
+					'type'        => esc_html__( 'Raven Smart Listing: Read More', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'featured_excerpt_ending',
+					'type'        => esc_html__( 'Raven Smart Listing: Featured Excerpt Ending', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'excerpt_ending',
+					'type'        => esc_html__( 'Raven Smart Listing: Excerpt Ending', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'no_posts_message',
+					'type'        => esc_html__( 'Raven Smart Listing: No Posts Message', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+			],
+		];
+
 		// Sticky Media Scroller.
 		$fields['raven-sticky-media-scroller'] = [
 			'conditions' => [ 'widgetType' => 'raven-sticky-media-scroller' ],
 			'fields'     => [],
 			'integration-class' => __NAMESPACE__ . '\Modules\Sticky_Media_Scroller',
+		];
+
+		// Table.
+		$fields['raven-table'] = [
+			'conditions' => [ 'widgetType' => 'raven-table' ],
+			'fields'     => [],
+			'integration-class' => [
+				__NAMESPACE__ . '\Modules\Table_Header',
+				__NAMESPACE__ . '\Modules\Table_Body',
+				__NAMESPACE__ . '\Modules\Table_Footer',
+			],
 		];
 
 		// Table of Contents.
@@ -1109,6 +1467,18 @@ class Module {
 			'conditions' => [ 'widgetType' => 'raven-team-members' ],
 			'fields'     => [],
 			'integration-class' => __NAMESPACE__ . '\Modules\Team_Members',
+		];
+
+		// View More.
+		$fields['raven-view-more'] = [
+			'conditions' => [ 'widgetType' => 'raven-view-more' ],
+			'fields'     => [
+				[
+					'field'       => 'button_text',
+					'type'        => esc_html__( 'Raven View More: Button Text', 'jupiterx-core' ),
+					'editor_type' => 'LINE',
+				],
+			],
 		];
 
 		return $fields;

@@ -1904,7 +1904,7 @@ class Shopping_Cart extends Base_Widget {
 
 				jupiterx_open_markup_e( 'jupiterx_mini_cart_title', 'p', 'class=jupiterx-mini-cart-title' );
 
-					jupiterx_output_e( 'jupiterx_mini_cart_title_text', $settings['quick_view_heading'] );
+					jupiterx_output_e( 'jupiterx_mini_cart_title_text', esc_html( $settings['quick_view_heading'] ) );
 
 				jupiterx_close_markup_e( 'jupiterx_mini_cart_title', 'p' );
 

@@ -45,13 +45,40 @@ class ACF_Gallery extends Data_Tag {
 
 		if ( is_array( $value ) && ! empty( $value ) ) {
 			foreach ( $value as $image ) {
-				$images[] = [
-					'id' => $image['ID'],
-				];
+				$id = $this->get_attachment_id( $image );
+
+				if ( $id ) {
+					$images[] = [
+						'id' => $id,
+					];
+				}
 			}
 		}
 
 		return $images;
+	}
+
+	/**
+	 * Attachment ID of one gallery item, for each return format of the field:
+	 * Array (image array), ID, or URL.
+	 *
+	 * @param mixed $image One item of the field value.
+	 * @return int Attachment ID, or 0 when it can't be found.
+	 */
+	private function get_attachment_id( $image ) {
+		if ( is_array( $image ) ) {
+			return isset( $image['ID'] ) ? (int) $image['ID'] : 0;
+		}
+
+		if ( is_numeric( $image ) ) {
+			return (int) $image;
+		}
+
+		if ( is_string( $image ) && '' !== $image ) {
+			return (int) attachment_url_to_postid( $image );
+		}
+
+		return 0;
 	}
 
 	protected function register_controls() {

@@ -588,7 +588,7 @@ abstract class Skin_Base extends Elementor_Skin_Base {
 		}
 
 		$this->parent->add_render_attribute( $link, [
-			'href' => $url,
+			'href' => esc_url( $url ),
 			'class' => 'elementor-clickable',
 		] );
 

@@ -85,7 +85,7 @@ class User_Info extends Tag {
 
 		if ( 'meta' === $type ) {
 			$key = $this->get_settings( 'meta_key' );
-			if ( ! empty( $key ) ) {
+			if ( ! empty( $key ) && ! \JupiterX_Core\Raven\Core\Dynamic_Tags\Module::is_sensitive_user_meta_key( $key ) ) {
 				echo wp_kses_post( get_user_meta( $user->ID, $key, true ) );
 				return;
 			}

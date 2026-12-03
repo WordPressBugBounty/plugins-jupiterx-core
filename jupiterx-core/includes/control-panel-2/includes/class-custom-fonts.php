@@ -49,7 +49,10 @@ class JupiterX_Core_Control_Panel_Custom_Fonts {
 
 		$action = filter_input( INPUT_POST, 'sub_action', FILTER_UNSAFE_RAW );
 
-		if ( ! empty( $action ) && method_exists( $this, $action ) ) {
+		// Only sub actions sent by the control panel.
+		$allowed_actions = [ 'save_post', 'remove_post' ];
+
+		if ( ! empty( $action ) && in_array( $action, $allowed_actions, true ) && method_exists( $this, $action ) ) {
 			call_user_func( [ $this, $action ] );
 		}
 	}

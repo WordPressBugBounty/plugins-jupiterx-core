@@ -606,6 +606,22 @@ abstract class Field_Base {
 		$index = array_search( $key, $keys, true );
 		$pos   = false === $index ? count( $array ) : $index + 1;
 
+		// Keep the new controls in the anchor control's inner tab. Without these keys the editor
+		// shows them under every tab of the field (Content and Advanced).
+		if ( false !== $index ) {
+			foreach ( [ 'tabs_wrapper', 'inner_tab' ] as $tab_key ) {
+				if ( empty( $array[ $key ][ $tab_key ] ) ) {
+					continue;
+				}
+
+				foreach ( $new as $name => $control ) {
+					if ( ! isset( $control[ $tab_key ] ) ) {
+						$new[ $name ][ $tab_key ] = $array[ $key ][ $tab_key ];
+					}
+				}
+			}
+		}
+
 		return array_merge( array_slice( $array, 0, $pos ), $new, array_slice( $array, $pos ) );
 	}
 

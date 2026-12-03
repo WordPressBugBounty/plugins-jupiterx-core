@@ -272,7 +272,10 @@ class JupiterX_Core_Control_Panel_Floating_Elements {
 
 		$action = filter_input( INPUT_POST, 'sub_action', FILTER_UNSAFE_RAW );
 
-		if ( ! empty( $action ) && method_exists( $this, $action ) ) {
+		// Only sub actions sent by the control panel.
+		$allowed_actions = [ 'remove_post', 'delete_post_permanently', 'restore_post', 'rename_post', 'set_as_entire_site', 'remove_from_entire_site' ];
+
+		if ( ! empty( $action ) && in_array( $action, $allowed_actions, true ) && method_exists( $this, $action ) ) {
 			call_user_func( [ $this, $action ] );
 		}
 	}
@@ -307,26 +310,25 @@ class JupiterX_Core_Control_Panel_Floating_Elements {
 			? \Elementor\Modules\FloatingButtons\Module::FLOATING_ELEMENTS_TYPE_META_KEY
 			: '_elementor_floating_elements_type';
 
-		$args = [
-			'post_type'   => self::POST_TYPE,
-			'post_title'  => $title ? $title : esc_html__( 'Floating Element', 'jupiterx-core' ),
-			'post_status' => 'draft',
-			'meta_input'  => [
-				'_elementor_template_type' => self::DOCUMENT_TYPE,
-				'_elementor_edit_mode'     => 'builder',
-				$meta_key                  => $element_type,
+		// Create it the way Elementor's own "Add New" does, so the document is saved once
+		// (canvas template, _elementor_version) before the editor opens it.
+		$document = Plugin::$instance->documents->create(
+			self::DOCUMENT_TYPE,
+			[
+				'post_type'   => self::POST_TYPE,
+				'post_title'  => $title ? $title : esc_html__( 'Floating Element', 'jupiterx-core' ),
+				'post_status' => 'draft',
 			],
-		];
+			[
+				$meta_key => $element_type,
+			]
+		);
 
-		$post_id = wp_insert_post( $args, true );
-
-		if ( is_wp_error( $post_id ) ) {
-			wp_send_json_error( $post_id->get_error_message() );
+		if ( is_wp_error( $document ) ) {
+			wp_send_json_error( $document->get_error_message() );
 		}
 
-		$document = Plugin::$instance->documents->get( $post_id );
-
-		if ( ! $document ) {
+		if ( ! $document || ! $document->get_main_id() ) {
 			wp_send_json_error( esc_html__( 'Could not load the document.', 'jupiterx-core' ) );
 		}
 

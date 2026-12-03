@@ -1969,7 +1969,7 @@ abstract class Base extends Skin_Base {
 
 		?>
 		<div class="raven-load-more" data-settings="<?php echo esc_attr( wp_json_encode( $settings ) ); ?>">
-			<a class="raven-load-more-button" href="#"><span class="raven-post-button-text"><?php \Elementor\Utils::print_unescaped_internal_string( $load_more_text ); ?></span></a>
+			<a class="raven-load-more-button" href="#"><span class="raven-post-button-text"><?php echo wp_kses_post( $load_more_text ); ?></span></a>
 		</div>
 		<?php
 	}
@@ -2008,13 +2008,13 @@ abstract class Base extends Skin_Base {
 		$prev_button = sprintf(
 			'<a class="%1$s" href="#">%2$s</a>',
 			'raven-pagination-prev raven-pagination-item raven-pagination-disabled',
-			$this->get_instance_value( 'page_based_prev_text' )
+			wp_kses_post( $this->get_instance_value( 'page_based_prev_text' ) )
 		);
 
 		$next_button = sprintf(
 			'<a class="%1$s" href="#">%2$s</a>',
 			'raven-pagination-next raven-pagination-item',
-			$this->get_instance_value( 'page_based_next_text' )
+			wp_kses_post( $this->get_instance_value( 'page_based_next_text' ) )
 		);
 
 		?>

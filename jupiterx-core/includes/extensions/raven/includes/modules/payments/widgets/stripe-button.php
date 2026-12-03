@@ -53,6 +53,15 @@ class Stripe_Button extends Payment_Button {
 	}
 
 	/**
+	 * The form carries a per-user nonce, so it must not be served from Elementor's element cache.
+	 *
+	 * @return bool
+	 */
+	protected function is_dynamic_content(): bool {
+		return true;
+	}
+
+	/**
 	 * Stripe currency supported list
 	 *
 	 * @since 2.5.9
@@ -231,7 +240,8 @@ class Stripe_Button extends Payment_Button {
 		$settings = $this->get_settings_for_display();
 		$errors   = [];
 
-		if ( empty( $settings['product_name'] ) || empty( $settings['stripe_product_price'] ) ) {
+		// Only flag what breaks the checkout (the submit handler falls back to "Product" when the name is empty).
+		if ( empty( $settings['stripe_product_price'] ) ) {
 			$errors[ self::ERROR_MESSAGE_GLOBAL ] = $this->get_custom_message( self::ERROR_MESSAGE_GLOBAL );
 		}
 
@@ -251,9 +261,9 @@ class Stripe_Button extends Payment_Button {
 		$settings = $this->get_settings_for_display();
 		?>
 
-		<form class="elementor-stripe-form">
+		<form class="elementor-stripe-form" data-error-global="<?php echo esc_attr( $this->get_custom_message( self::ERROR_MESSAGE_GLOBAL ) ); ?>" data-error-payment="<?php echo esc_attr( $this->get_custom_message( self::ERROR_MESSAGE_PAYMENT_METHOD ) ); ?>">
 			<input type="hidden" name="action" value="submit_stripe_form"/>
-			<input type="hidden" name="post_id" value="<?php echo esc_attr( get_the_ID() ); ?>"/>
+			<input type="hidden" name="post_id" value="<?php echo esc_attr( \JupiterX_Core\Raven\Utils::get_current_post_id() ); ?>"/>
 			<input type="hidden" name="widget_id" value="<?php echo esc_attr( $this->get_id() ); ?>"/>
 			<input type="hidden" name="current_url" value="<?php echo esc_attr( $_SERVER['PHP_SELF'] ); // phpcs:ignore ?>"/>
 			<input type="hidden" name="custom_error_msg" value="<?php echo esc_attr( $settings['custom_messages'] ); ?>" />
@@ -268,8 +278,11 @@ class Stripe_Button extends Payment_Button {
 		$this->add_render_attribute( 'input', 'class', 'elementor-stripe' );
 		parent::render_button( null, 'button' );
 
+		// Configuration errors are shown right away to users who can fix them; visitors only see them after a failed checkout.
+		$hidden_class = current_user_can( 'edit_post', \JupiterX_Core\Raven\Utils::get_current_post_id() ) ? '' : ' elementor-hidden';
+
 		foreach ( $this->get_errors() as $type => $message ) { ?>
-			<div class="elementor-message elementor-message-danger elementor-hidden elementor-error-message-<?php Utils::print_unescaped_internal_string( $type ); ?>">
+			<div class="elementor-message elementor-message-danger<?php echo esc_attr( $hidden_class ); ?> elementor-error-message-<?php Utils::print_unescaped_internal_string( $type ); ?>">
 				<?php echo esc_html( $message ); ?>
 			</div>
 			<?php

@@ -67,11 +67,19 @@ class JupiterX_Core_API_License {
 		$site_key     = $request->get_param( 'site_key' );
 		$access_token = $request->get_param( 'access_token' );
 
-		if ( empty( $site_key ) || empty( $access_token ) ) {
+		if ( empty( $site_key ) || empty( $access_token ) || ! is_string( $site_key ) || ! is_string( $access_token ) ) {
 			return new \WP_REST_Response( [ 'message' => __( 'Invalid request.', 'jupiterx-core' ) ], 400 );
 		}
 
-		if ( $this->get_option( self::API_KEY_OPTION_NAME ) === $site_key && $this->get_option( self::ACCESS_TOKEN_OPTION_NAME ) === $access_token ) {
+		$stored_site_key     = (string) $this->get_option( self::API_KEY_OPTION_NAME );
+		$stored_access_token = (string) $this->get_option( self::ACCESS_TOKEN_OPTION_NAME );
+
+		if (
+			! empty( $stored_site_key ) &&
+			! empty( $stored_access_token ) &&
+			hash_equals( $stored_site_key, $site_key ) &&
+			hash_equals( $stored_access_token, $access_token )
+		) {
 			$this->remove_option( self::PURCHASE_CODE_OPTION_NAME );
 			$this->remove_option( self::ACCESS_TOKEN_OPTION_NAME );
 			$this->remove_option( self::API_KEY_OPTION_NAME );

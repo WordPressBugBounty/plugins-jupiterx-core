@@ -571,6 +571,10 @@ class Social_Share extends Base_Widget {
 				$label   = $network['label'];
 				$network = $network['network'];
 
+				if ( ! is_string( $network ) || ! isset( $networks[ $network ] ) ) {
+					continue;
+				}
+
 				$this->add_render_attribute(
 					'wrapper_' . $network,
 					[
@@ -680,7 +684,7 @@ class Social_Share extends Base_Widget {
 
 	private static function render_share_icon( $network_name ) {
 		$network_icon_data = self::get_network_icon_data( $network_name );
-		$icon              = sprintf( '<i class="%s" aria-hidden="true"></i>', $network_icon_data['value'] );
+		$icon              = sprintf( '<i class="%s" aria-hidden="true"></i>', esc_attr( $network_icon_data['value'] ) );
 
 		if ( Plugin::$instance->experiments->is_feature_active( 'e_font_icon_svg' ) ) {
 			$icon = Icons_Manager::render_font_icon( $network_icon_data );

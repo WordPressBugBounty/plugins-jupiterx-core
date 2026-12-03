@@ -29,7 +29,7 @@ class Author_Meta extends Tag {
 
 	public function render() {
 		$key = $this->get_settings( 'key' );
-		if ( empty( $key ) ) {
+		if ( empty( $key ) || \JupiterX_Core\Raven\Core\Dynamic_Tags\Module::is_sensitive_user_meta_key( $key ) ) {
 			return;
 		}
 

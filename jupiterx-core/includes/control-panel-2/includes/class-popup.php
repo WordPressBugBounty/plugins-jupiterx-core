@@ -30,6 +30,7 @@ class JupiterX_Core_Control_Panel_Popup {
 
 	public function __construct() {
 		add_action( 'wp_ajax_jupiterx_add_new_popup', [ $this, 'ajax_handler' ] );
+		add_action( 'admin_post_jupiterx_new_popup', [ $this, 'create_popup' ] );
 		add_action( 'wp_ajax_jupiterx_popups', [ $this, 'handle_ajax' ] );
 		add_action( 'wp_ajax_jupiterx_popups_get_posts', [ $this, 'get_posts' ] );
 		add_action( 'wp_ajax_jupiterx_get_import_form', [ $this, 'import_form' ] );
@@ -41,6 +42,62 @@ class JupiterX_Core_Control_Panel_Popup {
 		add_action( 'wp_ajax_jupiterx_popup_save_conditions_triggers', [ $this, 'save_conditions_triggers' ] );
 		add_action( 'wp_ajax_jupiterx_popup_get_conditions', [ $this, 'get_popup_conditions' ] );
 		add_action( 'wp_ajax_jupiterx_popup_get_triggers', [ $this, 'get_popup_triggers' ] );
+	}
+
+	/**
+	 * Nonce action for the popup editor UI loaded for non-admin popup managers.
+	 */
+	const EDITOR_NONCE = 'jupiterx_popup_editor';
+
+	/**
+	 * Whether the current user can create popups and set their display conditions and triggers.
+	 *
+	 * Admins always can. Other roles need to be able to create popups and to edit other users'
+	 * posts and pages (Editor level), since conditions place the popup on any page of the site.
+	 *
+	 * @return bool
+	 */
+	public static function current_user_can_manage_popups() {
+		if ( current_user_can( 'manage_options' ) ) {
+			return true;
+		}
+
+		$post_type = get_post_type_object( 'jupiterx-popups' );
+
+		return $post_type
+			&& current_user_can( $post_type->cap->create_posts )
+			&& current_user_can( 'edit_others_posts' )
+			&& current_user_can( 'edit_others_pages' );
+	}
+
+	/**
+	 * Check the nonce and capability of popup condition/trigger requests.
+	 *
+	 * Accepts the control panel nonce (admins) or the popup editor nonce (non-admin popup managers).
+	 * Sends a JSON error and stops when the request is not allowed.
+	 *
+	 * @param int|null $popup_id Popup ID the request reads or writes, null when not tied to a popup.
+	 *
+	 * @return void
+	 */
+	private function verify_conditions_request( $popup_id = null ) {
+		$nonce = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		if ( ! wp_verify_nonce( $nonce, 'jupiterx_control_panel' ) && ! wp_verify_nonce( $nonce, self::EDITOR_NONCE ) ) {
+			wp_send_json_error( esc_html__( 'You do not have access to this section.', 'jupiterx-core' ), 403 );
+		}
+
+		if ( ! self::current_user_can_manage_popups() ) {
+			wp_send_json_error( esc_html__( 'You do not have access to this section.', 'jupiterx-core' ) );
+		}
+
+		if ( null === $popup_id ) {
+			return;
+		}
+
+		if ( 'jupiterx-popups' !== get_post_type( $popup_id ) || ! current_user_can( 'edit_post', $popup_id ) ) {
+			wp_send_json_error( esc_html__( 'You do not have access to this section.', 'jupiterx-core' ) );
+		}
 	}
 
 	/**
@@ -57,7 +114,10 @@ class JupiterX_Core_Control_Panel_Popup {
 
 		$action = filter_input( INPUT_POST, 'sub_action', FILTER_UNSAFE_RAW );
 
-		if ( ! empty( $action ) && method_exists( $this, $action ) ) {
+		// Only sub actions sent by the control panel.
+		$allowed_actions = [ 'remove_post', 'delete_post_permanently', 'restore_post', 'change_post_status', 'rename_post' ];
+
+		if ( ! empty( $action ) && in_array( $action, $allowed_actions, true ) && method_exists( $this, $action ) ) {
 			call_user_func( [ $this, $action ] );
 		}
 	}
@@ -492,7 +552,56 @@ class JupiterX_Core_Control_Panel_Popup {
 
 		$title = ! empty( $_POST[ 'title' ] ) ? htmlspecialchars( $_POST[ 'title' ] ) : ''; //phpcs:ignore
 
-		$args = [
+		$post_id = $this->insert_popup( $title );
+
+		if ( is_wp_error( $post_id ) ) {
+			wp_send_json_error( $post_id->get_error_message() );
+		}
+
+		wp_send_json_success( [
+			'url' => Plugin::$instance->documents->get( $post_id )->get_edit_url(),
+		] );
+	}
+
+	/**
+	 * Create a popup from the popups list screen of non-admin popup managers and open it in Elementor.
+	 *
+	 * @return void
+	 */
+	public function create_popup() {
+		check_admin_referer( 'jupiterx_new_popup' );
+
+		if ( ! self::current_user_can_manage_popups() ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to create popups.', 'jupiterx-core' ), 403 );
+		}
+
+		$post_id = $this->insert_popup( '' );
+
+		if ( is_wp_error( $post_id ) ) {
+			wp_die( esc_html( $post_id->get_error_message() ) );
+		}
+
+		wp_update_post( [
+			'ID'         => $post_id,
+			/* translators: %d: popup ID */
+			'post_title' => sprintf( esc_html__( 'Popup #%d', 'jupiterx-core' ), $post_id ),
+		] );
+
+		$document = Plugin::$instance->documents->get( $post_id );
+
+		wp_safe_redirect( $document ? $document->get_edit_url() : get_edit_post_link( $post_id, 'raw' ) );
+		exit;
+	}
+
+	/**
+	 * Insert a draft popup set up as an Elementor popup document.
+	 *
+	 * @param string $title Popup title.
+	 *
+	 * @return int|\WP_Error
+	 */
+	private function insert_popup( $title ) {
+		return wp_insert_post( [
 			'post_type'   => 'jupiterx-popups',
 			'post_title'  => $title,
 			'post_status' => 'draft',
@@ -500,18 +609,7 @@ class JupiterX_Core_Control_Panel_Popup {
 				'_elementor_template_type' => 'jupiterx-popups',
 				'_elementor_edit_mode' => 'builder',
 			],
-		];
-
-		$post_id    = wp_insert_post( $args );
-		$editor_url = Plugin::$instance->documents->get( $post_id )->get_edit_url();
-
-		if ( is_wp_error( $post_id ) ) {
-			wp_send_json_error( $post_id->get_error_message() );
-		}
-
-		wp_send_json_success( [
-			'url' => $editor_url,
-		] );
+		], true );
 	}
 
 	/**
@@ -894,11 +992,7 @@ class JupiterX_Core_Control_Panel_Popup {
 	 * @SuppressWarnings(PHPMD.NPathComplexity)
 	 */
 	public function get_options() {
-		check_ajax_referer( 'jupiterx_control_panel', 'nonce' );
-
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( esc_html__( 'You do not have access to this section.', 'jupiterx-core' ) );
-		}
+		$this->verify_conditions_request();
 
 		$type = ! empty( $_GET[ 'type' ] ) ? htmlspecialchars( $_GET[ 'type' ] ) : ''; //phpcs:ignore
 
@@ -911,11 +1005,11 @@ class JupiterX_Core_Control_Panel_Popup {
 
 		$options = [];
 
-		if ( class_exists( 'JupiterX_Popups_Conditions_Manager' ) && 'condition' === $type ) {
+		if ( class_exists( 'JupiterX_Popups_Conditions_Manager' ) && 'condition' === $type && isset( JupiterX_Popups_Conditions_Manager::$conditions[ $condition_name ] ) ) {
 			$options = call_user_func( [ JupiterX_Popups_Conditions_Manager::$conditions[ $condition_name ], 'get_options' ], $search_value );
 		}
 
-		if ( class_exists( 'JupiterX_Popups_Triggers_Manager' ) && 'trigger' === $type ) {
+		if ( class_exists( 'JupiterX_Popups_Triggers_Manager' ) && 'trigger' === $type && isset( JupiterX_Popups_Triggers_Manager::$triggers[ $condition_name ] ) ) {
 			$options = call_user_func( [ JupiterX_Popups_Triggers_Manager::$triggers[ $condition_name ], 'get_options' ], $search_value );
 		}
 
@@ -929,18 +1023,15 @@ class JupiterX_Core_Control_Panel_Popup {
 	 * @since 3.7.0
 	 */
 	public function save_conditions_triggers() {
-		check_ajax_referer( 'jupiterx_control_panel', 'nonce' );
-
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( esc_html__( 'You do not have access to this section.', 'jupiterx-core' ) );
-		}
-
 		$popup_id   = ! empty( $_POST[ 'popup_id' ] ) ? (int) htmlspecialchars( $_POST[ 'popup_id' ] ) : ''; //phpcs:ignore
 		$conditions = filter_input( INPUT_POST, 'conditions', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
 		$triggers   = filter_input( INPUT_POST, 'triggers', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
 
-		if ( empty( $popup_id ) ) {
-			return;
+		$this->verify_conditions_request( (int) $popup_id );
+
+		// Trigger values reach jQuery on the front end (e.g. the scroll-to-element selector), so markup needs unfiltered_html.
+		if ( ! current_user_can( 'unfiltered_html' ) && ( $this->has_markup( $conditions ) || $this->has_markup( $triggers ) ) ) {
+			wp_send_json_error( esc_html__( 'Conditions and triggers cannot contain HTML.', 'jupiterx-core' ) );
 		}
 
 		update_post_meta( $popup_id, '_jupiterx_popup_conditions', $conditions );
@@ -956,13 +1047,9 @@ class JupiterX_Core_Control_Panel_Popup {
 	 * @since 3.7.0
 	 */
 	public function get_popup_conditions() {
-		check_ajax_referer( 'jupiterx_control_panel', 'nonce' );
-
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( esc_html__( 'You do not have access to this section.', 'jupiterx-core' ) );
-		}
-
 		$popup_id = ! empty( $_POST[ 'popup_id' ] ) ? (int) htmlspecialchars( $_POST[ 'popup_id' ] ) : ''; //phpcs:ignore
+
+		$this->verify_conditions_request( (int) $popup_id );
 
 		$conditions = get_post_meta( $popup_id, '_jupiterx_popup_conditions', true );
 
@@ -976,17 +1063,34 @@ class JupiterX_Core_Control_Panel_Popup {
 	 * @since 3.7.0
 	 */
 	public function get_popup_triggers() {
-		check_ajax_referer( 'jupiterx_control_panel', 'nonce' );
-
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( esc_html__( 'You do not have access to this section.', 'jupiterx-core' ) );
-		}
-
 		$popup_id = ! empty( $_POST[ 'popup_id' ] ) ? (int) htmlspecialchars( $_POST[ 'popup_id' ] ) : ''; //phpcs:ignore
+
+		$this->verify_conditions_request( (int) $popup_id );
 
 		$conditions = get_post_meta( $popup_id, '_jupiterx_popup_triggers', true );
 
 		wp_send_json_success( $conditions );
+	}
+
+	/**
+	 * Whether any string in the (nested) value contains a tag opener.
+	 *
+	 * @param mixed $value Value.
+	 *
+	 * @return bool
+	 */
+	private function has_markup( $value ) {
+		if ( is_array( $value ) ) {
+			foreach ( $value as $item ) {
+				if ( $this->has_markup( $item ) ) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		return is_string( $value ) && false !== strpos( $value, '<' );
 	}
 }
 

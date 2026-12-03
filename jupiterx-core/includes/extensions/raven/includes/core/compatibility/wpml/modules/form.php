@@ -10,7 +10,7 @@ class Form extends \WPML_Elementor_Module_With_Items {
 	}
 
 	public function get_fields() {
-		return [ 'label', 'placeholder', 'field_options', 'step_previous_button', 'step_next_button' ];
+		return [ 'label', 'placeholder', 'field_options', 'step_previous_button', 'step_next_button', 'calc_prefix', 'calc_suffix' ];
 	}
 
 	protected function get_title( $field ) {
@@ -29,6 +29,12 @@ class Form extends \WPML_Elementor_Module_With_Items {
 
 			case 'step_next_button':
 				return esc_html__( 'Raven Form: Step Next Button', 'jupiterx-core' );
+
+			case 'calc_prefix':
+				return esc_html__( 'Raven Form: Calculated field prefix', 'jupiterx-core' );
+
+			case 'calc_suffix':
+				return esc_html__( 'Raven Form: Calculated field suffix', 'jupiterx-core' );
 
 			default:
 				return '';
@@ -50,6 +56,10 @@ class Form extends \WPML_Elementor_Module_With_Items {
 				return 'LINE';
 
 			case 'step_next_button':
+				return 'LINE';
+
+			case 'calc_prefix':
+			case 'calc_suffix':
 				return 'LINE';
 
 			default:

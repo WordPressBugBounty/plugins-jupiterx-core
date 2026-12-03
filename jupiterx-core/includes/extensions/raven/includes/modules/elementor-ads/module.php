@@ -618,6 +618,13 @@ class Module extends Module_Base
 				'elementor-tools',
 				esc_html__( 'Tools', 'jupiterx-core' ),
 			],
+			// Kit import/export ("Website Templates") is only reachable as a Tools tab once the Elementor menu is flattened.
+			[
+				esc_html__( 'Website Templates', 'jupiterx-core' ),
+				$cap_manage,
+				'admin.php?page=elementor-tools#tab-import-export-kit',
+				esc_html__( 'Website Templates', 'jupiterx-core' ),
+			],
 		];
 
 		//Enable Elementor -> Accessibility sub-menu

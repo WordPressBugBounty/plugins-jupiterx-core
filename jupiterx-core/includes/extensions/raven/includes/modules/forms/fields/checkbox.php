@@ -22,6 +22,8 @@ use Elementor\Utils as ElementorUtils;
  */
 class Checkbox extends Field_Base {
 
+	use Option_Cards;
+
 	/**
 	 * Get field type.
 	 *
@@ -49,6 +51,11 @@ class Checkbox extends Field_Base {
 		$options = preg_split( "/(\r\n|\n|\r)/", $field['field_options'], -1, PREG_SPLIT_NO_EMPTY );
 
 		if ( empty( $options ) ) {
+			return;
+		}
+
+		if ( $this->is_cards_layout() ) {
+			$this->render_option_cards( $options, 'checkbox' );
 			return;
 		}
 

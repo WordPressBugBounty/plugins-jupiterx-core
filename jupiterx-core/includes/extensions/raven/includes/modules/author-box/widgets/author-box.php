@@ -671,14 +671,14 @@ class Author_Box extends Base_Widget {
 				<?php if ( $print_name ) : ?>
 					<<?php Utils::print_validated_html_tag( $link_tag ); ?> <?php $this->print_render_attribute_string( 'author_link' ); ?>>
 						<<?php Utils::print_validated_html_tag( $author_name_tag ); ?> class="raven-author-box-name">
-							<?php Utils::print_unescaped_internal_string( $author['display_name'] ); ?>
+							<?php echo esc_html( $author['display_name'] ); ?>
 						</<?php Utils::print_validated_html_tag( $author_name_tag ); ?>>
 					</<?php Utils::print_validated_html_tag( $link_tag ); ?>>
 				<?php endif; ?>
 
 				<?php if ( $print_bio ) : ?>
 					<div class= "raven-author-box-bio">
-						<?php Utils::print_unescaped_internal_string( $author['bio'] ); ?>
+						<?php echo wp_kses_post( $author['bio'] ); ?>
 					</div>
 				<?php endif; ?>
 

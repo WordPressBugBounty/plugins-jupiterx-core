@@ -59,8 +59,8 @@ class Module extends Module_Base {
 		$this->maybe_switch_wpml_language( $lang );
 
 		if ( false !== $archive_query ) {
-			$archive_query          = $archive_query ? json_decode( $archive_query, true ) : [];
-			$archive_query['paged'] = $paged;
+			$archive_query          = $archive_query ? self::sanitize_archive_query( json_decode( $archive_query, true ) ) : [];
+			$archive_query['paged'] = absint( $paged );
 		}
 
 		if ( empty( $post_id ) ) {
@@ -73,7 +73,13 @@ class Module extends Module_Base {
 
 		$elementor = \Elementor\Plugin::$instance;
 
-		$meta = $elementor->documents->get( $post_id )->get_elements_data();
+		$document = Utils::can_render_post( $post_id ) ? $elementor->documents->get( absint( $post_id ) ) : null;
+
+		if ( empty( $document ) ) {
+			wp_send_json_error();
+		}
+
+		$meta = $document->get_elements_data();
 
 		$posts_data = Utils::find_element_recursive( $meta, $model_id );
 
@@ -96,6 +102,111 @@ class Module extends Module_Base {
 		$queried_posts = $widget->ajax_get_queried_posts( $archive_query );
 
 		wp_send_json_success( $queried_posts );
+	}
+
+	/**
+	 * Sanitize the archive query sent back by the browser for archive templates.
+	 *
+	 * The client echoes the archive's own query vars, so only public query vars (plus a few
+	 * pagination/taxonomy keys) are kept, post types must be viewable and page size is bounded.
+	 *
+	 * @param mixed $query Decoded archive query.
+	 *
+	 * @return array
+	 */
+	public static function sanitize_archive_query( $query ) {
+		global $wp;
+
+		if ( ! is_array( $query ) ) {
+			return [];
+		}
+
+		$public_vars = ( $wp instanceof \WP ) ? apply_filters( 'query_vars', $wp->public_query_vars ) : []; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+		$allowed     = array_merge( $public_vars, [ 'paged', 'posts_per_page', 'ignore_sticky_posts', 'tax_query' ] );
+		$query       = array_intersect_key( $query, array_flip( $allowed ) );
+
+		if ( isset( $query['post_type'] ) ) {
+			$post_types = [];
+
+			foreach ( (array) $query['post_type'] as $post_type ) {
+				// 'any' would also match non-public post types that are not excluded from search.
+				if ( 'any' === $post_type ) {
+					$post_types = array_merge( $post_types, array_values( array_filter( get_post_types( [ 'exclude_from_search' => false ] ), 'is_post_type_viewable' ) ) );
+					continue;
+				}
+
+				if ( is_string( $post_type ) && is_post_type_viewable( $post_type ) ) {
+					$post_types[] = $post_type;
+				}
+			}
+
+			$post_types = array_values( array_unique( $post_types ) );
+
+			// An empty string lets WP_Query pick the default (or the taxonomy's object types), as on the archive itself.
+			$query['post_type'] = '';
+
+			if ( ! empty( $post_types ) ) {
+				$query['post_type'] = 1 === count( $post_types ) ? $post_types[0] : $post_types;
+			}
+		}
+
+		if ( isset( $query['tax_query'] ) ) {
+			$query['tax_query'] = self::sanitize_archive_tax_query( $query['tax_query'] );
+		}
+
+		$posts_per_page          = isset( $query['posts_per_page'] ) ? intval( $query['posts_per_page'] ) : 0;
+		$query['posts_per_page'] = ( $posts_per_page < 1 || $posts_per_page > 500 ) ? absint( get_option( 'posts_per_page' ) ) : $posts_per_page;
+		$query['post_status']    = 'publish';
+
+		return $query;
+	}
+
+	/**
+	 * Keep only tax_query clauses on public taxonomies (and WooCommerce product visibility).
+	 *
+	 * @param mixed $tax_query Tax query.
+	 * @param int   $depth     Nesting depth.
+	 *
+	 * @return array
+	 */
+	private static function sanitize_archive_tax_query( $tax_query, $depth = 0 ) {
+		if ( ! is_array( $tax_query ) || $depth > 2 ) {
+			return [];
+		}
+
+		$sanitized = [];
+
+		foreach ( $tax_query as $key => $clause ) {
+			if ( 'relation' === $key ) {
+				$sanitized['relation'] = 'OR' === strtoupper( (string) $clause ) ? 'OR' : 'AND';
+				continue;
+			}
+
+			if ( ! is_array( $clause ) ) {
+				continue;
+			}
+
+			if ( isset( $clause['taxonomy'] ) ) {
+				if (
+					! is_string( $clause['taxonomy'] ) ||
+					! taxonomy_exists( $clause['taxonomy'] ) ||
+					( 'product_visibility' !== $clause['taxonomy'] && ! is_taxonomy_viewable( $clause['taxonomy'] ) )
+				) {
+					continue;
+				}
+
+				$sanitized[] = array_intersect_key( $clause, array_flip( [ 'taxonomy', 'field', 'terms', 'operator', 'include_children' ] ) );
+				continue;
+			}
+
+			$nested = self::sanitize_archive_tax_query( $clause, $depth + 1 );
+
+			if ( ! empty( $nested ) ) {
+				$sanitized[] = $nested;
+			}
+		}
+
+		return $sanitized;
 	}
 
 	private function get_ajax_language() {

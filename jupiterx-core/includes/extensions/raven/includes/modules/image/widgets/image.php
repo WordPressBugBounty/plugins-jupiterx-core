@@ -494,9 +494,9 @@ class Image extends Base_Widget {
 		// WPML compatibility.
 		$settings['image']['id'] = apply_filters( 'wpml_object_id', $settings['image']['id'], 'attachment', true );
 
-		$image          = Group_Control_Image_Size::get_attachment_image_html( $settings );
+		$image          = $this->add_custom_size_dimensions( Group_Control_Image_Size::get_attachment_image_html( $settings ), $settings );
 		$has_caption    = ! empty( $settings['caption'] );
-		$loop_animation = $settings['loop_animation'];
+		$loop_animation = implode( ' ', array_filter( array_map( 'sanitize_html_class', explode( ' ', (string) $settings['loop_animation'] ) ) ) );
 
 		$this->add_render_attribute( 'wrapper', 'class', 'raven-image' );
 
@@ -508,7 +508,7 @@ class Image extends Base_Widget {
 			// WPML compatibility.
 			$settings['switch_image']['id'] = apply_filters( 'wpml_object_id', $settings['switch_image']['id'], 'attachment', true );
 
-			$switch_image = Group_Control_Image_Size::get_attachment_image_html( $settings, 'switch_image' );
+			$switch_image = $this->add_custom_size_dimensions( Group_Control_Image_Size::get_attachment_image_html( $settings, 'switch_image' ), $settings, 'switch_image' );
 			$this->add_render_attribute( 'wrapper', 'class', 'raven-switch-image' );
 		}
 
@@ -526,7 +526,7 @@ class Image extends Base_Widget {
 		if ( $link ) {
 
 			$this->add_render_attribute( 'link', [
-				'href'                         => $link['url'],
+				'href'                         => esc_url( $link['url'], array_merge( wp_allowed_protocols(), [ 'skype', 'viber' ] ) ),
 				'class'                        => 'elementor-clickable',
 				'data-elementor-open-lightbox' => $settings['lightbox'],
 			] );
@@ -582,6 +582,89 @@ class Image extends Base_Widget {
 			<?php endif; ?>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Custom-size images: Elementor prints the <img> without width and height, so the browser
+	 * can't reserve its space before it loads (0 px wide until lazy-load, then a layout shift).
+	 * Add the custom dimensions; with only one of them set, the other follows the image's ratio.
+	 * Other sizes are left as they are.
+	 *
+	 * @param string $html     Image HTML.
+	 * @param array  $settings Widget settings.
+	 * @param string $key      Image setting key.
+	 * @return string
+	 */
+	private function add_custom_size_dimensions( $html, $settings, $key = 'image' ) {
+		if ( ! $this->is_custom_size_without_dimensions( $html, $settings, $key ) ) {
+			return $html;
+		}
+
+		$size = $this->get_custom_size( $settings, $key );
+
+		if ( empty( $size ) ) {
+			return $html;
+		}
+
+		$html = preg_replace( '/<img\s/i', '<img width="' . $size[0] . '" height="' . $size[1] . '" ', $html, 1 );
+
+		// Elementor's image loading optimization adds `loading` to images with dimensions itself
+		// (as for named sizes), and would repeat the one in Elementor's custom-size HTML.
+		if ( '1' === get_option( 'elementor_optimized_image_loading', '1' ) && class_exists( 'Elementor\Modules\ImageLoadingOptimization\Module' ) ) {
+			$html = str_replace( ' loading="lazy"', '', $html );
+		}
+
+		return $html;
+	}
+
+	/**
+	 * Whether the image uses the custom size, its <img> has no width yet, and it shows the resized
+	 * file (Elementor falls back to another size or the original when the resize fails, e.g. for
+	 * SVGs, sizes over 5000 px or offloaded media; those keep their natural size).
+	 *
+	 * @param string $html     Image HTML.
+	 * @param array  $settings Widget settings.
+	 * @param string $key      Image setting key.
+	 * @return bool
+	 */
+	private function is_custom_size_without_dimensions( $html, $settings, $key ) {
+		if ( 'custom' !== ( $settings[ $key . '_size' ] ?? '' ) || empty( $settings[ $key ]['id'] ) ) {
+			return false;
+		}
+
+		// Elementor's resized images are saved in uploads/{BFITHUMB_UPLOAD_DIR}/.
+		$folder = preg_quote( defined( 'BFITHUMB_UPLOAD_DIR' ) ? BFITHUMB_UPLOAD_DIR : 'bfi_thumb', '/' );
+
+		// An <img> tag without a width attribute, whose src is in that folder.
+		return (bool) preg_match( '/^\s*<img(?![^>]*\swidth=)[^>]*\ssrc="[^"]*\/' . $folder . '\//i', $html );
+	}
+
+	/**
+	 * Width and height of a custom-size image; a missing one follows the image's ratio.
+	 *
+	 * @param array  $settings Widget settings.
+	 * @param string $key      Image setting key.
+	 * @return int[] Width and height, or empty when the image's own size is unknown.
+	 */
+	private function get_custom_size( $settings, $key ) {
+		$dimension = (array) ( $settings[ $key . '_custom_dimension' ] ?? [] );
+		$width     = absint( $dimension['width'] ?? 0 );
+		$height    = absint( $dimension['height'] ?? 0 );
+		$meta      = wp_get_attachment_metadata( $settings[ $key ]['id'] );
+
+		if ( ! $width || ! $height ) {
+			if ( empty( $meta['width'] ) || empty( $meta['height'] ) ) {
+				return [];
+			}
+
+			// The same maths as Elementor's resizer (bfi_image_resize_dimensions), so the size
+			// matches the file. A resized image has at least one custom dimension.
+			$ratio  = $meta['width'] / $meta['height'];
+			$width  = $width ? $width : max( 1, intval( $height * $ratio ) );
+			$height = $height ? $height : max( 1, intval( $width / $ratio ) );
+		}
+
+		return [ $width, $height ];
 	}
 
 	private function get_link_url( $settings ) {

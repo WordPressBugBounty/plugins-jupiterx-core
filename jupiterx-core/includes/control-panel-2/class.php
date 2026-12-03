@@ -131,6 +131,13 @@ class JupiterX_Control_Panel_2
 	 */
 	public function enqueue_admin_scripts()
 	{
+		// Localized data contains the control panel nonce and site settings; admins only.
+		if (! current_user_can('manage_options')) {
+			$this->enqueue_popup_editor_scripts();
+
+			return;
+		}
+
 		if (! $this->is_current_screen()) {
 			return;
 		}
@@ -149,6 +156,63 @@ class JupiterX_Control_Panel_2
 			'jupiterx-control-panel-2',
 			'jupiterxControlPanel2',
 			$this->get_localize_data()
+		);
+
+		wp_enqueue_style(
+			'jupiterx-control-panel-2',
+			jupiterx_core()->plugin_url() . 'includes/control-panel-2/dist/control-panel.css',
+			[],
+			jupiterx_core()->version()
+		);
+
+		wp_set_script_translations('jupiterx-control-panel-2', 'jupiterx-core', jupiterx_core()->plugin_dir() . 'languages');
+	}
+
+	/**
+	 * Load the popup conditions/triggers UI in the Elementor editor for non-admin popup managers.
+	 *
+	 * Same bundle as the control panel, but localized with popup editor data only: no theme
+	 * options, license details or control panel nonce.
+	 */
+	private function enqueue_popup_editor_scripts()
+	{
+		if (! doing_action('elementor/editor/before_enqueue_scripts') || ! class_exists('JupiterX_Core_Control_Panel_Popup')) {
+			return;
+		}
+
+		$post_id = ! empty($_GET['post']) && ! is_array($_GET['post']) ? absint($_GET['post']) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		if (
+			'jupiterx-popups' !== get_post_type($post_id)
+			|| ! current_user_can('edit_post', $post_id)
+			|| ! JupiterX_Core_Control_Panel_Popup::current_user_can_manage_popups()
+		) {
+			return;
+		}
+
+		wp_enqueue_script(
+			'jupiterx-control-panel-2',
+			jupiterx_core()->plugin_url() . 'includes/control-panel-2/dist/control-panel.js',
+			['lodash', 'wp-element', 'wp-i18n', 'wp-util'],
+			jupiterx_core()->version(),
+			true
+		);
+
+		wp_localize_script(
+			'jupiterx-control-panel-2',
+			'jupiterxControlPanel2',
+			[
+				'nonce' => wp_create_nonce(JupiterX_Core_Control_Panel_Popup::EDITOR_NONCE),
+				'urls' => [
+					'controlPanel' => jupiterx_core()->plugin_url() . 'includes/control-panel-2/',
+					'imgUrl' => jupiterx_core()->plugin_url() . 'includes/control-panel-2/img',
+				],
+				'adminAjaxURL' => admin_url('admin-ajax.php'),
+				'popupConditions' => $this->get_popup_conditions(),
+				'popupTriggers' => $this->get_popup_triggers(),
+				'timezones' => timezone_identifiers_list(),
+				'topBar' => $this->check_elementor_top_bar(),
+			]
 		);
 
 		wp_enqueue_style(
@@ -188,6 +252,13 @@ class JupiterX_Control_Panel_2
 			if (jupiterx_is_white_label() && jupiterx_get_option('white_label_text_occurence')) {
 				$menu_name = esc_html(jupiterx_get_option('white_label_text_occurence'));
 			}
+		}
+
+		// The control panel (its bundle, localized data and AJAX) is admin-only.
+		if (! current_user_can('manage_options')) {
+			$this->register_non_admin_menu($menu_name, $menu_icon);
+
+			return;
 		}
 
 		add_menu_page(
@@ -350,6 +421,29 @@ class JupiterX_Control_Panel_2
 	}
 
 	/**
+	 * Register the menu for users who can't open the control panel.
+	 *
+	 * They only get a link to the popups list screen; every other item (incl. Floating Elements,
+	 * whose Elementor post type requires manage_options) lives in the control panel.
+	 *
+	 * @param string $menu_name Menu name.
+	 * @param string $menu_icon Menu icon.
+	 */
+	private function register_non_admin_menu($menu_name, $menu_icon)
+	{
+		if (
+			! class_exists('Elementor\Plugin')
+			|| ! post_type_exists('jupiterx-popups')
+			|| ! $this->is_white_label_cpanel_item('templates::popups')
+		) {
+			return;
+		}
+
+		// The list screen's own cap check (edit_posts) still applies; publish_posts keeps the audience the Popups item had.
+		add_menu_page($menu_name, $menu_name, 'publish_posts', 'edit.php?post_type=jupiterx-popups', '', $menu_icon, '3.5');
+	}
+
+	/**
 	 * Remove the default first Jupiter X submenu (same slug as the parent) when Home is hidden in white label.
 	 *
 	 * Must be public: registered on `admin_menu` and invoked by WordPress outside this class.
@@ -450,6 +544,22 @@ class JupiterX_Control_Panel_2
 		if ('jupiterx-popups' !== $popup) {
 			return;
 		}
+
+		// The control panel's popups header (Add New, Import) is admin-only; popup managers get a plain Add New link.
+		if (
+			! current_user_can('manage_options')
+			&& class_exists('JupiterX_Core_Control_Panel_Popup')
+			&& JupiterX_Core_Control_Panel_Popup::current_user_can_manage_popups()
+		) {
+			$new_popup_url = wp_nonce_url(admin_url('admin-post.php?action=jupiterx_new_popup'), 'jupiterx_new_popup');
+	?>
+		<div class="jupiterx-popups-header" style="margin: 20px 20px 0 2px;">
+			<h1 style="display: inline-block; margin: 0 10px 0 0; font-size: 23px; font-weight: 400;"><?php esc_html_e('Popups', 'jupiterx-core'); ?></h1>
+			<a href="<?php echo esc_url($new_popup_url); ?>" class="button"><?php esc_html_e('Add New Popup', 'jupiterx-core'); ?></a>
+		</div>
+	<?php
+			return;
+		}
 	?>
 		<div id="jx-popup-root" class="jx-popup"></div>
 	<?php
@@ -489,7 +599,8 @@ class JupiterX_Control_Panel_2
 		global $current_screen;
 		$post_type = $current_screen->post_type;
 
-		if ('jupiterx-popups' === $post_type || 'e-floating-buttons' === $post_type) {
+		// Non-admins get the popups list as the top-level item (see register_non_admin_menu()).
+		if (current_user_can('manage_options') && ('jupiterx-popups' === $post_type || 'e-floating-buttons' === $post_type)) {
 			$parent_file = 'jupiterx';
 		}
 
@@ -539,12 +650,16 @@ class JupiterX_Control_Panel_2
 			],
 			'installedPlugins' => array_keys(get_plugins()),
 			'activePlugins' => array_values(get_option('active_plugins')),
-			'options' => get_option('jupiterx', []),
+			'options' => $this->get_public_options($jx_settings),
 			'postTypes' => array_values(jupiterx_get_custom_post_types('objects')),
 			'themeLicense' => $this->components['license']->get_details(),
 			'siteReviews' => JupiterX_Core_Site_Reviews::settings(),
 			'isPremium' => jupiterx_is_premium(),
 			'isPro' => jupiterx_is_pro(),
+			'seo' => [
+				'conflictingPlugin' => class_exists('JupiterX_Core_SEO') ? JupiterX_Core_SEO::get_conflicting_plugin() : '',
+				'schemaTypes' => class_exists('JupiterX_Core_SEO') ? JupiterX_Core_SEO::get_schema_types() : [],
+			],
 			'searchFilters' => $this->components['templates']->get_filters(),
 			'adminAjaxURL' => admin_url('admin-ajax.php'),
 			'siteName' => get_bloginfo('name'),
@@ -582,6 +697,28 @@ class JupiterX_Control_Panel_2
 		);
 
 		return $data;
+	}
+
+	/**
+	 * Get theme options without license secrets, which the control panel UI never reads.
+	 *
+	 * @param array $options Theme options.
+	 *
+	 * @return array
+	 */
+	private function get_public_options($options)
+	{
+		if (! is_array($options)) {
+			return [];
+		}
+
+		foreach (array_keys($options) as $key) {
+			if (in_array($key, ['api_key', 'api_access_token'], true) || 0 === strpos($key, 'envato_purchase_code_')) {
+				unset($options[$key]);
+			}
+		}
+
+		return $options;
 	}
 
 	/**
@@ -814,6 +951,14 @@ class JupiterX_Control_Panel_2
 						'whiteLabelKey' => 'settings::woocommerce',
 						'whiteLabelEnabled' => $this->is_white_label_cpanel_item('settings::woocommerce'),
 					],
+					'seo' => [
+						'id' => 'seo',
+						'href' => '/settings#seo',
+						'label' => __('SEO', 'jupiterx-core'),
+						'whiteLabel' => true,
+						'whiteLabelKey' => 'settings::seo',
+						'whiteLabelEnabled' => $this->is_white_label_cpanel_item('settings::seo'),
+					],
 					'integrations' => [
 						'id' => 'integrations',
 						'href' => '/settings#integrations',
@@ -938,6 +1083,14 @@ class JupiterX_Control_Panel_2
 						'whiteLabelKey' => 'maintenance::export',
 						'whiteLabelEnabled' => $this->is_white_label_cpanel_item('maintenance::export'),
 					],
+					'import' => [
+						'id' => 'import',
+						'href' => '/import',
+						'label' => __('Import', 'jupiterx-core'),
+						'whiteLabel' => true,
+						'whiteLabelKey' => 'maintenance::import',
+						'whiteLabelEnabled' => $this->is_white_label_cpanel_item('maintenance::import'),
+					],
 				],
 			],
 			'free-vs-pro' => [
@@ -961,6 +1114,12 @@ class JupiterX_Control_Panel_2
 		// Hide Tools > Export if constant is not defined.
 		if (! $this->show_tab('JUPITERX_CONTROL_PANEL_EXPORT_IMPORT')) {
 			unset($tabs['maintenance']['subTabs']['export']);
+			unset($tabs['maintenance']['subTabs']['import']);
+		}
+
+		// Import stores settings raw, so it needs the same capabilities the import handler checks.
+		if (! current_user_can('import') || ! current_user_can('unfiltered_html')) {
+			unset($tabs['maintenance']['subTabs']['import']);
 		}
 
 		// Hide Free Vs Pro on premium theme.

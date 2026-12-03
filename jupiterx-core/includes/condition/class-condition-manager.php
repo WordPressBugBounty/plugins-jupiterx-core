@@ -148,6 +148,11 @@ class JupiterX_Core_Condition_Manager {
 	 */
 	public function save_editor_conditions() {
 		check_ajax_referer( 'elementor_ajax', 'nonce' );
+
+		if ( ! current_user_can( 'edit_others_posts' ) || ! current_user_can( 'edit_others_pages' ) ) {
+			wp_send_json_error( esc_html__( 'You do not have access to this section', 'jupiterx-core' ) );
+		}
+
 		$this->save_post_conditions();
 	}
 
@@ -158,7 +163,17 @@ class JupiterX_Core_Condition_Manager {
 			wp_send_json_error( 'You do not have access to this section', 'jupiterx-core' );
 		}
 
-		$action = filter_input( INPUT_POST, 'sub_action', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
+		$action  = filter_input( INPUT_POST, 'sub_action', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
+		$allowed = [
+			'get_list_singular',
+			'load_post_conditions',
+			'save_post_conditions',
+			'retrieve_select_options',
+		];
+
+		if ( ! in_array( $action, $allowed, true ) ) {
+			wp_send_json_error( esc_html__( 'Invalid action.', 'jupiterx-core' ) );
+		}
 
 		call_user_func( [ $this, $action ] );
 	}
@@ -636,6 +651,10 @@ class JupiterX_Core_Condition_Manager {
 		$conditions = filter_input( INPUT_POST, 'conditions', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
 		$conditions = $this->filter_condition_before_saving( $conditions );
 
+		if ( empty( $post ) || ! current_user_can( 'edit_post', (int) $post ) ) {
+			wp_send_json_error( esc_html__( 'You do not have access to this section', 'jupiterx-core' ) );
+		}
+
 		if ( 'jupiterx-loop-item' === get_post_meta( $post, '_elementor_template_type', true ) ) {
 			delete_post_meta( $post, self::JUPITERX_CONDITIONS_COMPONENT_META_NAME );
 			delete_post_meta( $post, self::JUPITERX_CONDITIONS_COMPONENT_META_STRING );
@@ -701,6 +720,10 @@ class JupiterX_Core_Condition_Manager {
 	 */
 	private function load_post_conditions() {
 		$post = filter_input( INPUT_POST, 'post', FILTER_SANITIZE_NUMBER_INT );
+
+		if ( empty( $post ) || ! current_user_can( 'edit_post', (int) $post ) ) {
+			wp_send_json_error();
+		}
 
 		$result = get_post_meta( $post, self::JUPITERX_CONDITIONS_COMPONENT_META_NAME, true );
 

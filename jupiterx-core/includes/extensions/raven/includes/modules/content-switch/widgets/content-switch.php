@@ -3,6 +3,7 @@
 namespace JupiterX_Core\Raven\Modules\Content_Switch\Widgets;
 
 use Elementor\Plugin;
+use Elementor\Utils;
 use JupiterX_Core\Raven\Base\Base_Widget;
 use JupiterX_Core\Raven\Controls\Query as Control_Query;
 
@@ -50,6 +51,27 @@ class Content_Switch extends Base_Widget
 				'options' => [
 					'primary' => esc_html__('Primary', 'jupiterx-core'),
 					'secondary' => esc_html__('Secondary', 'jupiterx-core'),
+				],
+			]
+		);
+
+		// h4 by default, as the labels always were, so existing switches keep their markup.
+		$this->add_control(
+			'label_html_tag',
+			[
+				'label' => esc_html__( 'Label HTML Tag', 'jupiterx-core' ),
+				'type' => 'select',
+				'default' => 'h4',
+				'options' => [
+					'h1' => 'H1',
+					'h2' => 'H2',
+					'h3' => 'H3',
+					'h4' => 'H4',
+					'h5' => 'H5',
+					'h6' => 'H6',
+					'div' => 'div',
+					'span' => 'span',
+					'p' => 'p',
 				],
 			]
 		);
@@ -352,6 +374,7 @@ class Content_Switch extends Base_Widget
 				'options' => [
 					'rounded' => esc_html__('Rounded', 'jupiterx-core'),
 					'rectangle' => esc_html__('Rectangle', 'jupiterx-core'),
+					'pill' => esc_html__( 'Pill', 'jupiterx-core' ),
 				],
 				'default' => 'rounded',
 				'selector' => '{{WRAPPER}} .button raven-content-switch-button',
@@ -372,6 +395,9 @@ class Content_Switch extends Base_Widget
 				'default' => [
 					'size' => 66,
 				],
+				'condition' => [
+					'switch_button_type!' => 'pill',
+				],
 				'selectors' => [
 					'{{WRAPPER}} .raven-content-toggle-switcher' => '--raven-content-switch-knob-translate: calc(-{{SIZE}}{{UNIT}}/2);',
 					'body.rtl {{WRAPPER}} .raven-content-toggle-switcher' => '--raven-content-switch-knob-translate: calc({{SIZE}}{{UNIT}}/2);',
@@ -381,6 +407,8 @@ class Content_Switch extends Base_Widget
 				],
 			]
 		);
+
+		$this->pill_controls();
 
 		$this->start_controls_tabs('switch_button_tabs');
 
@@ -473,7 +501,7 @@ class Content_Switch extends Base_Widget
 				'label' => esc_html__('Text Color', 'jupiterx-core'),
 				'type' => 'color',
 				'selectors' => [
-					'{{WRAPPER}} .raven-content-switch-primary-label h4' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .raven-content-switch-primary-label h4, {{WRAPPER}} .raven-content-switch-primary-label > *' => 'color: {{VALUE}};',
 				],
 			]
 		);
@@ -484,7 +512,7 @@ class Content_Switch extends Base_Widget
 				'label' => esc_html__('Selected Text Color', 'jupiterx-core'),
 				'type' => 'color',
 				'selectors' => [
-					'{{WRAPPER}} .raven-content-switch-primary-label.selected h4' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .raven-content-switch-primary-label.selected h4, {{WRAPPER}} .raven-content-switch-primary-label.selected > *' => 'color: {{VALUE}};',
 				],
 			]
 		);
@@ -494,7 +522,7 @@ class Content_Switch extends Base_Widget
 			[
 				'name' => 'switch_label_primary_typography',
 				'scheme' => '2',
-				'selector' => '{{WRAPPER}} .raven-content-switch-primary-label h4',
+				'selector' => '{{WRAPPER}} .raven-content-switch-primary-label h4, {{WRAPPER}} .raven-content-switch-primary-label > *',
 			]
 		);
 
@@ -513,7 +541,7 @@ class Content_Switch extends Base_Widget
 				'label' => esc_html__('Text Color', 'jupiterx-core'),
 				'type' => 'color',
 				'selectors' => [
-					'{{WRAPPER}} .raven-content-switch-secondary-label h4' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .raven-content-switch-secondary-label h4, {{WRAPPER}} .raven-content-switch-secondary-label > *' => 'color: {{VALUE}};',
 				],
 			]
 		);
@@ -524,7 +552,7 @@ class Content_Switch extends Base_Widget
 				'label' => esc_html__('Selected Text Color', 'jupiterx-core'),
 				'type' => 'color',
 				'selectors' => [
-					'{{WRAPPER}} .raven-content-switch-secondary-label.selected h4' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .raven-content-switch-secondary-label.selected h4, {{WRAPPER}} .raven-content-switch-secondary-label.selected > *' => 'color: {{VALUE}};',
 				],
 			]
 		);
@@ -534,7 +562,7 @@ class Content_Switch extends Base_Widget
 			[
 				'name' => 'switch_label_secondary_typography',
 				'scheme' => '2',
-				'selector' => '{{WRAPPER}} .raven-content-switch-secondary-label h4',
+				'selector' => '{{WRAPPER}} .raven-content-switch-secondary-label h4, {{WRAPPER}} .raven-content-switch-secondary-label > *',
 			]
 		);
 
@@ -587,6 +615,102 @@ class Content_Switch extends Base_Widget
 		);
 
 		$this->end_controls_section();
+	}
+
+	/**
+	 * Pill style controls: the switch with both labels inside it.
+	 *
+	 * Shown only for the Pill switch style, so they add no CSS to other switches.
+	 *
+	 * @since 4.64.0
+	 * @access private
+	 */
+	private function pill_controls() {
+		$condition = [ 'switch_button_type' => 'pill' ];
+		$selector  = '{{WRAPPER}} .raven-content-switch-button.pill';
+
+		$this->add_responsive_control(
+			'switch_pill_width',
+			[
+				'label' => esc_html__( 'Width', 'jupiterx-core' ),
+				'type' => 'slider',
+				'size_units' => [ 'px', '%' ],
+				'range' => [
+					'px' => [
+						'min' => 50,
+						'max' => 600,
+					],
+					'%' => [
+						'min' => 10,
+						'max' => 100,
+					],
+				],
+				'condition' => $condition,
+				'selectors' => [
+					$selector => 'width: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'switch_pill_height',
+			[
+				'label' => esc_html__( 'Height', 'jupiterx-core' ),
+				'type' => 'slider',
+				'size_units' => [ 'px' ],
+				'range' => [
+					'px' => [
+						'min' => 20,
+						'max' => 150,
+					],
+				],
+				'condition' => $condition,
+				'selectors' => [
+					$selector => 'min-height: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			'border',
+			[
+				'name' => 'switch_pill_border',
+				'condition' => $condition,
+				'selector' => $selector,
+			]
+		);
+
+		$this->add_responsive_control(
+			'switch_pill_border_radius',
+			[
+				'label' => esc_html__( 'Border Radius', 'jupiterx-core' ),
+				'type' => 'dimensions',
+				'size_units' => [ 'px', '%' ],
+				'condition' => $condition,
+				'selectors' => [
+					$selector => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+				],
+			]
+		);
+
+		$this->add_responsive_control(
+			'switch_pill_highlight_offset',
+			[
+				'label' => esc_html__( 'Highlight Offset', 'jupiterx-core' ),
+				'type' => 'slider',
+				'size_units' => [ 'px' ],
+				'range' => [
+					'px' => [
+						'min' => 0,
+						'max' => 20,
+					],
+				],
+				'condition' => $condition,
+				'selectors' => [
+					$selector => '--raven-content-switch-pill-offset: {{SIZE}}{{UNIT}};',
+				],
+			]
+		);
 	}
 
 	protected function render()
@@ -672,18 +796,24 @@ class Content_Switch extends Base_Widget
 		$secondary_is_default = 'secondary' === $default_state ? 'selected' : '';
 		$input_active_normal  = 'primary' === $default_state ? 'raven-content-switch-input-active' : 'raven-content-switch-input-normal';
 		$switch_button_type   = $settings['switch_button_type'];
+		$label_tag            = Utils::validate_html_tag( $settings['label_html_tag'] );
 
 		$this->add_render_attribute('raven_content_switch_input', 'class', 'raven-content-switch-input elementor-clickable');
 		$this->add_render_attribute('raven_content_switch_input', 'class', $input_active_normal);
 		$this->add_render_attribute('raven_content_switch_button', 'class', $switch_button_type);
 		$this->add_render_attribute('raven_content_switch_button', 'class', 'raven-content-switch-button');
 		$this->add_render_attribute('raven_content_switch_button', 'class', $default_state);
+
+		if ( 'pill' === $switch_button_type ) {
+			$this->render_pill( $settings, $primary_is_default, $secondary_is_default );
+			return;
+		}
 	?>
 		<div class="raven-content-toggle-switcher">
 			<div class="raven-content-switch-primary-label <?php echo esc_attr($primary_is_default); ?>">
-				<h4>
+				<<?php echo esc_attr( $label_tag ); ?>>
 					<?php echo esc_html( __( $settings['primary_section_label'], 'jupiterx-core' ) ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- String from widget setting. ?>
-				</h4>
+				</<?php echo esc_attr( $label_tag ); ?>>
 			</div>
 			<div <?php
 					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor attribute string is safe.
@@ -698,12 +828,64 @@ class Content_Switch extends Base_Widget
 				</label>
 			</div>
 			<div class="raven-content-switch-secondary-label <?php echo esc_attr($secondary_is_default); ?>">
-				<h4>
+				<<?php echo esc_attr( $label_tag ); ?>>
 					<?php echo esc_html( __( $settings['secondary_section_label'], 'jupiterx-core' ) ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- String from widget setting. ?>
-				</h4>
+				</<?php echo esc_attr( $label_tag ); ?>>
 			</div>
 		</div>
 <?php
+	}
+
+	/**
+	 * Renders the Pill switch: both labels inside it, over a sliding highlight.
+	 *
+	 * The checkbox covers the whole switch, so a click or the keyboard toggles it
+	 * and the Content Switch script handles it like the default switch. Checked
+	 * means the primary side, so it is printed checked for that side to keep the
+	 * highlight still on load. Screen readers get a switch named after the
+	 * primary label, on while that side shows; the visible labels repeat it, so
+	 * they are hidden from them.
+	 *
+	 * @since 4.64.0
+	 * @access private
+	 *
+	 * @param array  $settings             Widget settings.
+	 * @param string $primary_is_default   `selected` when the primary side shows first.
+	 * @param string $secondary_is_default `selected` when the secondary side shows first.
+	 */
+	private function render_pill( $settings, $primary_is_default, $secondary_is_default ) {
+		// Labels go through __() like the default switch, so translations apply to both. An empty
+		// label stays empty (__( '' ) can return the translation file's header).
+		$primary_label   = '' === (string) $settings['primary_section_label'] ? '' : __( $settings['primary_section_label'], 'jupiterx-core' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- String from widget setting.
+		$secondary_label = '' === (string) $settings['secondary_section_label'] ? '' : __( $settings['secondary_section_label'], 'jupiterx-core' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- String from widget setting.
+		$label_tag       = Utils::validate_html_tag( $settings['label_html_tag'] );
+
+		// Named by both labels ("Monthly / Yearly"), so an empty first label still leaves a name and
+		// the second option is read out too. Checked (on) means the first label.
+		$name = implode( ' / ', array_filter( [ trim( $primary_label ), trim( $secondary_label ) ], 'strlen' ) );
+
+		$this->add_render_attribute( 'raven_content_switch_input', [
+			'role' => 'switch',
+			'aria-label' => '' !== $name ? $name : esc_html__( 'Content switch', 'jupiterx-core' ),
+		] );
+
+		if ( $primary_is_default ) {
+			$this->add_render_attribute( 'raven_content_switch_input', 'checked', 'checked' );
+		}
+		?>
+		<div class="raven-content-toggle-switcher">
+			<div <?php echo $this->get_render_attribute_string( 'raven_content_switch_button' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+				<input type="checkbox" <?php echo $this->get_render_attribute_string( 'raven_content_switch_input' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+				<span class="raven-content-switch-input-control elementor-clickable"></span>
+				<div class="raven-content-switch-primary-label <?php echo esc_attr( $primary_is_default ); ?>" aria-hidden="true">
+					<<?php echo esc_attr( $label_tag ); ?>><?php echo esc_html( $primary_label ); ?></<?php echo esc_attr( $label_tag ); ?>>
+				</div>
+				<div class="raven-content-switch-secondary-label <?php echo esc_attr( $secondary_is_default ); ?>" aria-hidden="true">
+					<<?php echo esc_attr( $label_tag ); ?>><?php echo esc_html( $secondary_label ); ?></<?php echo esc_attr( $label_tag ); ?>>
+				</div>
+			</div>
+		</div>
+		<?php
 	}
 
 	/**
@@ -716,6 +898,10 @@ class Content_Switch extends Base_Widget
 	public function get_template_content($id)
 	{
 		$frontend = Plugin::instance()->frontend;
+
+		if ( ! \JupiterX_Core\Raven\Utils::can_render_post( (int) $id ) ) {
+			return;
+		}
 
 		echo $frontend->get_builder_content_for_display((int) $id, true); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}

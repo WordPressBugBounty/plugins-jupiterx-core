@@ -27,6 +27,11 @@ use JupiterX_Core\Raven\Utils;
 class Module extends Module_Base {
 
 	/**
+	 * Prefix of a grid's own page parameter (?jxp_{grid ID}=N) on pages with several grids.
+	 */
+	const GRID_PAGE_PARAM_PREFIX = 'jxp_';
+
+	/**
 	 * Nesting depth when a Loop Item template is rendered inside a Loop Grid/Carousel.
 	 * Used to suppress duplicate Elementor post CSS only for embedded renders.
 	 *
@@ -92,6 +97,7 @@ class Module extends Module_Base {
 			'raven-loop-grid',
 			'raven-loop-carousel',
 			'raven-loop-filter',
+			'raven-listing-calendar',
 		];
 
 		if ( class_exists( '\ElementorPro\Plugin' ) ) {
@@ -330,7 +336,7 @@ class Module extends Module_Base {
 		// Match Elementor Pro posts-widget AJAX: admin-ajax has no main query paged var.
 		set_query_var( 'paged', $paged );
 
-		$document = Elementor_Plugin::$instance->documents->get( $post_id );
+		$document = Utils::can_render_post( $post_id ) ? Elementor_Plugin::$instance->documents->get( $post_id ) : null;
 
 		if ( ! $document ) {
 			wp_send_json_error();
@@ -357,9 +363,238 @@ class Module extends Module_Base {
 
 		$widget->set_settings( 'paged', $paged );
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public pagination AJAX.
+		$render = isset( $_POST['render'] ) ? sanitize_key( wp_unslash( $_POST['render'] ) ) : '';
+
+		if ( 'element' === $render ) {
+			wp_send_json_success( $this->render_ajax_element( $widget, $document, $post_id, $paged ) );
+		}
+
 		$payload = $widget->render_ajax_items();
 
 		wp_send_json_success( $payload );
+	}
+
+	/**
+	 * Render the whole Loop Grid (items, empty message, pagination) for an AJAX refresh.
+	 *
+	 * Used by Listing Filters. Runs in the context of the page's document and post,
+	 * and builds pagination links against the page URL instead of admin-ajax.php.
+	 *
+	 * @param Widgets\Loop_Grid $widget   Widget instance.
+	 * @param Document          $document Document the widget belongs to.
+	 * @param int               $post_id  Document post ID.
+	 * @param int               $paged    Requested page.
+	 * @return array
+	 */
+	private function render_ajax_element( $widget, $document, $post_id, $paged ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public pagination AJAX.
+		$page_url   = isset( $_POST['page_url'] ) ? esc_url_raw( wp_unslash( $_POST['page_url'] ) ) : '';
+		$page_param = $this->get_ajax_page_param( $widget );
+
+		// With its own page parameter the grid keeps the page URL as is (other grids' pages included).
+		if ( $page_param ) {
+			$page_url = $this->is_site_url( $page_url ) ? $page_url : $this->get_filtered_permalink( $post_id );
+		} else {
+			$page_url = $this->get_pagination_base_url( $page_url, $post_id );
+		}
+
+		$page_uri = wp_parse_url( $page_url, PHP_URL_PATH );
+		$query    = wp_parse_url( $page_url, PHP_URL_QUERY );
+
+		$_SERVER['REQUEST_URI'] = $query ? $page_uri . '?' . $query : $page_uri;
+
+		// admin-ajax.php counts as admin, so get_pagenum_link() would return ?paged= links on admin-ajax.php.
+		$pagenum_link = function ( $result, $pagenum ) use ( $page_url, $page_param ) {
+			if ( $page_param ) {
+				return self::get_grid_page_link( $page_url, $page_param, (int) $pagenum );
+			}
+
+			return $page_url ? $this->get_page_link( $page_url, (int) $pagenum ) : $result;
+		};
+
+		$first_page_link = function ( $link ) use ( $page_param ) {
+			return self::remove_first_page_param( $link, $page_param );
+		};
+
+		add_filter( 'get_pagenum_link', $pagenum_link, 10, 2 );
+
+		if ( $page_param ) {
+			add_filter( 'paginate_links', $first_page_link );
+		}
+
+		global $wp_query;
+
+		// wp_reset_postdata() after the loop restores the main query's post: make that the page.
+		$main_post      = $wp_query->post;
+		$wp_query->post = get_post( $post_id );
+
+		Elementor_Plugin::$instance->documents->switch_to_document( $document );
+		Elementor_Plugin::$instance->db->switch_to_post( $post_id );
+
+		ob_start();
+		$widget->render_content();
+		$html = ob_get_clean();
+
+		Elementor_Plugin::$instance->db->restore_current_post();
+		Elementor_Plugin::$instance->documents->restore_document();
+
+		$wp_query->post = $main_post;
+
+		remove_filter( 'get_pagenum_link', $pagenum_link, 10 );
+		remove_filter( 'paginate_links', $first_page_link );
+
+		return [
+			'element'     => $html,
+			'currentPage' => $paged,
+		];
+	}
+
+	/**
+	 * Page URL that pagination links are built on, without the page number.
+	 *
+	 * Uses the URL the browser sent when it is on this site, otherwise the document's permalink.
+	 *
+	 * @param string $url     Page URL sent by the browser.
+	 * @param int    $post_id Document post ID.
+	 * @return string
+	 */
+	private function get_pagination_base_url( $url, $post_id ) {
+		if ( ! $this->is_site_url( $url ) ) {
+			$url = $this->get_filtered_permalink( $post_id );
+		}
+
+		$home  = wp_parse_url( home_url() );
+		$parts = wp_parse_url( $url );
+		$path  = ! empty( $parts['path'] ) ? preg_replace( '#/page/\d+/?$#', '/', $parts['path'] ) : '/';
+		$base  = $home['scheme'] . '://' . $home['host'] . ( isset( $home['port'] ) ? ':' . $home['port'] : '' ) . $path;
+
+		if ( ! empty( $parts['query'] ) ) {
+			$base .= '?' . $parts['query'];
+		}
+
+		return remove_query_arg( [ 'paged', 'page' ], $base );
+	}
+
+	/**
+	 * Whether a URL is on this site (same host and port as home_url()).
+	 *
+	 * @param string $url URL.
+	 * @return bool
+	 */
+	private function is_site_url( $url ) {
+		$parts = $url ? wp_parse_url( $url ) : false;
+		$home  = wp_parse_url( home_url() );
+
+		if ( ! is_array( $parts ) || empty( $parts['host'] ) || empty( $home['host'] ) ) {
+			return false;
+		}
+
+		$port      = isset( $parts['port'] ) ? $parts['port'] : null;
+		$home_port = isset( $home['port'] ) ? $home['port'] : null;
+
+		return strtolower( $parts['host'] ) === strtolower( $home['host'] ) && $port === $home_port;
+	}
+
+	/**
+	 * Document permalink with the requested Listing Filter values (?jxf_{id}=value).
+	 *
+	 * @param int $post_id Document post ID.
+	 * @return string
+	 */
+	private function get_filtered_permalink( $post_id ) {
+		$url = get_permalink( $post_id );
+
+		if ( ! $url ) {
+			return home_url( '/' );
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Keys are checked, values are cleaned and URL-encoded below.
+		$filters = isset( $_POST['filters'] ) && is_array( $_POST['filters'] ) ? wp_unslash( $_POST['filters'] ) : [];
+		$args    = [];
+
+		foreach ( $filters as $id => $value ) {
+			if ( preg_match( '/^[a-z0-9]{1,20}$/i', (string) $id ) && is_scalar( $value ) && '' !== (string) $value ) {
+				$args[ 'jxf_' . $id ] = rawurlencode( wp_strip_all_tags( wp_check_invalid_utf8( (string) $value ) ) );
+			}
+		}
+
+		return add_query_arg( $args, $url );
+	}
+
+	/**
+	 * Page parameter the browser asked for (jxp_{grid ID}, used when a page has several grids).
+	 *
+	 * @param Widgets\Loop_Grid $widget Widget instance.
+	 * @return string Empty when the grid uses the shared /page/N/.
+	 */
+	private function get_ajax_page_param( $widget ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Compared with the expected name only.
+		$param = isset( $_POST['page_param'] ) && is_string( $_POST['page_param'] ) ? wp_unslash( $_POST['page_param'] ) : '';
+
+		return self::GRID_PAGE_PARAM_PREFIX . $widget->get_id() === $param ? $param : '';
+	}
+
+	/**
+	 * Link to a page of one grid that has its own page parameter (?jxp_{grid ID}=N).
+	 *
+	 * Page 1 drops the parameter. Such a grid ignores a shared /page/N/, which other grids keep.
+	 *
+	 * @param string $url     Page URL.
+	 * @param string $param   Page parameter.
+	 * @param int    $pagenum Page number.
+	 * @return string
+	 */
+	public static function get_grid_page_link( $url, $param, $pagenum ) {
+		if ( $pagenum < 2 ) {
+			return remove_query_arg( $param, $url );
+		}
+
+		return add_query_arg( $param, $pagenum, $url );
+	}
+
+	/**
+	 * `paginate_links` callback: page 1 of a grid with its own page parameter drops it.
+	 *
+	 * @param string $link  Page link.
+	 * @param string $param Page parameter.
+	 * @return string
+	 */
+	public static function remove_first_page_param( $link, $param ) {
+		$query = wp_parse_url( $link, PHP_URL_QUERY );
+
+		wp_parse_str( (string) $query, $args );
+
+		if ( isset( $args[ $param ] ) && '1' === (string) $args[ $param ] ) {
+			return remove_query_arg( $param, $link );
+		}
+
+		return $link;
+	}
+
+	/**
+	 * Link to a page number of a page URL.
+	 *
+	 * @param string $url     Page URL without the page number.
+	 * @param int    $pagenum Page number.
+	 * @return string
+	 */
+	private function get_page_link( $url, $pagenum ) {
+		global $wp_rewrite;
+
+		if ( $pagenum < 2 ) {
+			return $url;
+		}
+
+		if ( ! $wp_rewrite->using_permalinks() ) {
+			return add_query_arg( 'paged', $pagenum, $url );
+		}
+
+		$query = wp_parse_url( $url, PHP_URL_QUERY );
+		$base  = $query ? substr( $url, 0, strpos( $url, '?' ) ) : $url;
+		$link  = user_trailingslashit( trailingslashit( $base ) . $wp_rewrite->pagination_base . '/' . $pagenum );
+
+		return $query ? $link . '?' . $query : $link;
 	}
 
 	/**

@@ -335,6 +335,22 @@ abstract class Base_Timeline extends Base_Widget {
 		$this->start_controls_tabs( 'cards_style_tabs' );
 		$this->start_controls_tab( 'cards_normal_styles', [ 'label' => esc_html__( 'Normal', 'jupiterx-core' ) ] );
 		$this->add_control(
+			'cards_background_style',
+			[
+				'label' => esc_html__( 'Background Style', 'jupiterx-core' ),
+				'type' => Controls_Manager::SELECT,
+				'default' => '',
+				'options' => [
+					'' => esc_html__( 'Soft Gradient', 'jupiterx-core' ),
+					'flat' => esc_html__( 'Flat', 'jupiterx-core' ),
+				],
+				'description' => esc_html__( 'Flat drops the white gradient, so the Background color (or transparent) shows as set.', 'jupiterx-core' ),
+				'selectors' => [
+					'{{WRAPPER}} .raven-timeline-card' => 'background-image: none;',
+				],
+			]
+		);
+		$this->add_control(
 			'cards_background_normal',
 			[
 				'label' => esc_html__( 'Background', 'jupiterx-core' ),
@@ -881,6 +897,24 @@ abstract class Base_Timeline extends Base_Widget {
 			]
 		);
 
+		// The accent the ring, glows, button shadows and hover colour derive from (see _timeline.scss).
+		// It also colours the active point and the progress line unless their own colours are set,
+		// which are registered later and win. The default is the colour those two had as defaults.
+		$this->add_control(
+			'accent_color',
+			[
+				'label' => esc_html__( 'Accent Color', 'jupiterx-core' ),
+				'description' => esc_html__( 'Active point, its ring and glow, progress line, active meta and the card button.', 'jupiterx-core' ),
+				'type' => Controls_Manager::COLOR,
+				'default' => '#0077ff',
+				'selectors' => [
+					'{{WRAPPER}} .raven-timeline' => '--raven-timeline-accent: {{VALUE}};',
+					'{{WRAPPER}} .raven-timeline-item.is-active.is-active .raven-timeline-point-content' => 'background-color: {{VALUE}};',
+					'{{WRAPPER}} .raven-timeline-line-progress' => 'background-color: {{VALUE}};',
+				],
+			]
+		);
+
 		$this->start_controls_tabs( 'point_type_style_tabs' );
 		$this->start_controls_tab( 'point_type_text_styles', [ 'label' => esc_html__( 'Text', 'jupiterx-core' ) ] );
 		$this->add_group_control(
@@ -959,6 +993,23 @@ abstract class Base_Timeline extends Base_Widget {
 			]
 		);
 
+		$this->add_control(
+			'point_shadow',
+			[
+				'label' => esc_html__( 'Shadow', 'jupiterx-core' ),
+				'type' => Controls_Manager::SELECT,
+				'default' => '',
+				'options' => [
+					'' => esc_html__( 'Default', 'jupiterx-core' ),
+					'none' => esc_html__( 'None', 'jupiterx-core' ),
+				],
+				'description' => esc_html__( 'None also removes the active point\'s ring and glow.', 'jupiterx-core' ),
+				'selectors' => [
+					'{{WRAPPER}} .raven-timeline-point-content' => 'box-shadow: none;',
+				],
+			]
+		);
+
 		$this->start_controls_tabs( 'point_style_tabs' );
 		$this->start_controls_tab( 'point_normal_styles', [ 'label' => esc_html__( 'Normal', 'jupiterx-core' ) ] );
 		$this->add_control( 'point_normal_color', [
@@ -1011,10 +1062,10 @@ abstract class Base_Timeline extends Base_Widget {
 		] );
 		$this->add_control( 'point_active_background_color', [
 			'label' => esc_html__( 'Background Color', 'jupiterx-core' ),
+			'description' => esc_html__( 'Empty: the Accent Color.', 'jupiterx-core' ),
 			'type' => Controls_Manager::COLOR,
-			'default' => '#0077ff',
 			'selectors' => [
-				'{{WRAPPER}} .raven-timeline-item.is-active .raven-timeline-point-content' => 'background-color: {{VALUE}};',
+				'{{WRAPPER}} .raven-timeline-item.is-active.is-active .raven-timeline-point-content' => 'background-color: {{VALUE}};',
 			],
 		] );
 		$this->add_control( 'point_active_border_color', [
@@ -1055,8 +1106,8 @@ abstract class Base_Timeline extends Base_Widget {
 			'progress_background_color',
 			[
 				'label' => esc_html__( 'Progress Color', 'jupiterx-core' ),
+				'description' => esc_html__( 'Empty: the Accent Color.', 'jupiterx-core' ),
 				'type' => Controls_Manager::COLOR,
-				'default' => '#0077ff',
 				'selectors' => [
 					'{{WRAPPER}} .raven-timeline-line-progress' => 'background-color: {{VALUE}};',
 				],

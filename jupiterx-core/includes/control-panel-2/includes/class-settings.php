@@ -40,7 +40,10 @@ if ( ! class_exists( 'JupiterX_Core_Control_Panel_Settings' ) ) {
 
 			jupiterx_log(
 				"[Control Panel > Settings] To handle the request, the following data is expected to be an array consisting of 'action', '_wpnonce', 'type' and 'fields' for save type.",
-				$_POST
+				[
+					'type'   => jupiterx_post( 'type' ),
+					'fields' => isset( $_POST['fields'] ) && is_array( $_POST['fields'] ) ? array_keys( $_POST['fields'] ) : [], // phpcs:ignore -- Values may hold API keys; log field names only.
+				]
 			);
 
 			$type = jupiterx_post( 'type' );
@@ -128,13 +131,41 @@ if ( ! class_exists( 'JupiterX_Core_Control_Panel_Settings' ) ) {
 				}
 			}
 
+			$can_unfiltered_html = current_user_can( 'unfiltered_html' );
+
 			foreach ( $fields as $name => $value ) {
 				$name = preg_replace( '/(jupiterx|artbees)_/', '', $name, 1 );
+
+				// Tracking codes are printed unescaped on the frontend; keep the saved value for users without unfiltered_html.
+				if ( ! $can_unfiltered_html && 0 === strpos( $name, 'tracking_codes_' ) ) {
+					continue;
+				}
+
+				$value = $this->sanitize_field( $name, $value );
+
 				$this->handle_simplicity_mode( $name, $value );
 				jupiterx_update_option( $name, $value );
 			}
 
 			wp_send_json_success( esc_html__( 'Settings saved successfully.', 'jupiterx-core' ) );
+		}
+
+		/**
+		 * Clean fields that need it before they are stored. SEO values are printed publicly, so they are
+		 * unslashed and sanitized.
+		 *
+		 * @since 4.64.0
+		 *
+		 * @param string $name  Field name without the jupiterx_ prefix.
+		 * @param mixed  $value Submitted value.
+		 * @return mixed
+		 */
+		private function sanitize_field( $name, $value ) {
+			if ( 0 === strpos( $name, 'seo_' ) && class_exists( 'JupiterX_Core_SEO' ) ) {
+				return JupiterX_Core_SEO::sanitize_option( $name, $value );
+			}
+
+			return $value;
 		}
 
 		/**

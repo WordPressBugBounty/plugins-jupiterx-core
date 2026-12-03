@@ -27,10 +27,19 @@ class Module extends Module_Base {
 			'product' => 'product_cat',
 		];
 
+		// Unknown sources fall back to blog categories instead of a null (all taxonomies) query.
+		if ( ! is_string( $post_type ) || ! isset( $taxonomy_map[ $post_type ] ) ) {
+			return $taxonomy_map['blog'];
+		}
+
 		return $taxonomy_map[ $post_type ];
 	}
 
 	public function handle_editor() {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_send_json_error();
+		}
+
 		$post_type = filter_input( INPUT_POST, 'post_type' );
 
 		$args = [

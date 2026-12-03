@@ -23,6 +23,13 @@ if ( ! class_exists( 'JupiterX_Core_Control_Panel_Export_Import' ) ) {
 	class JupiterX_Core_Control_Panel_Export_Import {
 
 		/**
+		 * Files read from an import package; nothing else is extracted.
+		 *
+		 * @var string[]
+		 */
+		const IMPORT_PACKAGE_FILES = array( 'theme_content.xml', 'widget_data.wie', 'settings.json' );
+
+		/**
 		 * $jupiterx_filesystem instance.
 		 *
 		 * @since 1.0
@@ -53,11 +60,16 @@ if ( ! class_exists( 'JupiterX_Core_Control_Panel_Export_Import' ) ) {
 		 * @since 1.0
 		 */
 		public function __construct() {
-			$upload_dir                 = wp_upload_dir();
-			$this->folder['export_url'] = $upload_dir['baseurl'] . '/jupiterx/export';
-			$this->folder['export_dir'] = $upload_dir['basedir'] . '/jupiterx/export';
-			$this->folder['import_url'] = $upload_dir['baseurl'] . '/jupiterx/import';
-			$this->folder['import_dir'] = $upload_dir['basedir'] . '/jupiterx/import';
+			$upload_dir = wp_upload_dir();
+
+			// Export files live in public uploads, so each export gets its own unguessable sub-directory.
+			$export_token               = sanitize_key( get_option( 'jupiterx_core_export_token', '' ) );
+			$this->folder['export_url'] = $upload_dir['baseurl'] . '/jupiterx/export' . ( $export_token ? '/' . $export_token : '' );
+			$this->folder['export_dir'] = $upload_dir['basedir'] . '/jupiterx/export' . ( $export_token ? '/' . $export_token : '' );
+			// Same for the unzipped import package while an import runs.
+			$import_token               = sanitize_key( get_option( 'jupiterx_core_import_token', '' ) );
+			$this->folder['import_url'] = $upload_dir['baseurl'] . '/jupiterx/import' . ( $import_token ? '/' . $import_token : '' );
+			$this->folder['import_dir'] = $upload_dir['basedir'] . '/jupiterx/import' . ( $import_token ? '/' . $import_token : '' );
 
 			$this->supported_plugins = array(
 				'woocommerce',
@@ -181,6 +193,10 @@ if ( ! class_exists( 'JupiterX_Core_Control_Panel_Export_Import' ) ) {
 			}
 
 			if ( 'Import' === $type ) {
+				// Imported settings are stored raw (theme mods, custom CSS), so only users trusted with unfiltered HTML may import.
+				if ( ! current_user_can( 'import' ) || ! current_user_can( 'unfiltered_html' ) ) {
+					wp_send_json_error( __( 'You do not have permission to import content.', 'jupiterx-core' ) );
+				}
 
 				if ( empty( $attachment_id ) ) {
 					wp_send_json_error(
@@ -253,7 +269,20 @@ if ( ! class_exists( 'JupiterX_Core_Control_Panel_Export_Import' ) ) {
 		 */
 		private function export_start() {
 			try {
-				if ( $this->jupiterx_filesystem->rmdir( $this->folder['export_dir'], true ) ) {
+				$upload_dir  = wp_upload_dir();
+				$export_root = $upload_dir['basedir'] . '/jupiterx/export';
+
+				if ( $this->jupiterx_filesystem->rmdir( $export_root, true ) ) {
+					$export_token = strtolower( wp_generate_password( 20, false ) );
+
+					update_option( 'jupiterx_core_export_token', $export_token );
+
+					$this->folder['export_url'] = $upload_dir['baseurl'] . '/jupiterx/export/' . $export_token;
+					$this->folder['export_dir'] = $export_root . '/' . $export_token;
+
+					wp_mkdir_p( $this->folder['export_dir'] );
+					$this->jupiterx_filesystem->put_contents( $export_root . '/index.php', "<?php\n// Silence is golden.\n" );
+
 					return wp_send_json_success(
 						array(
 							'step' => 'Start',
@@ -881,12 +910,30 @@ if ( ! class_exists( 'JupiterX_Core_Control_Panel_Export_Import' ) ) {
 		 */
 		private function export_end() {
 			try {
-				$this->jupiterx_filesystem->zip_folder( $this->folder['export_dir'], "{$this->folder['export_dir']}/{$this->_prepare_directory_name()}.zip", $this->_prepare_directory_name() );
+				$export_dir = $this->folder['export_dir'];
+
+				// The package lives in public uploads; give it an unguessable name.
+				$zip_name = $this->_prepare_directory_name() . '-' . wp_generate_password( 12, false ) . '.zip';
+
+				$this->jupiterx_filesystem->zip_folder( $export_dir, "{$export_dir}/{$zip_name}", $this->_prepare_directory_name() );
+
+				// Remove the loose export files (content, settings, tables), keeping only the zip.
+				$files = $this->jupiterx_filesystem->dirlist( $export_dir );
+
+				if ( is_array( $files ) ) {
+					foreach ( array_keys( $files ) as $file_name ) {
+						if ( $zip_name !== $file_name ) {
+							$this->jupiterx_filesystem->delete( "{$export_dir}/{$file_name}", true );
+						}
+					}
+				}
+
+				$this->jupiterx_filesystem->put_contents( "{$export_dir}/index.php", "<?php\n// Silence is golden.\n" );
 
 				return wp_send_json_success(
 					array(
 						'step'         => 'End',
-						'download_url' => $this->folder['export_url'] . '/' . $this->_prepare_directory_name() . '.zip',
+						'download_url' => $this->folder['export_url'] . '/' . $zip_name,
 					)
 				);
 
@@ -960,16 +1007,75 @@ if ( ! class_exists( 'JupiterX_Core_Control_Panel_Export_Import' ) ) {
 		 */
 		private function import_start( $attachment_id ) {
 			try {
-				$this->jupiterx_filesystem->rmdir( $this->folder['import_dir'], true );
+				$attachment_id = absint( $attachment_id );
+				$zip_file      = 'attachment' === get_post_type( $attachment_id ) ? get_attached_file( $attachment_id ) : false;
 
-				$this->jupiterx_filesystem->unzip_custom(
-					get_attached_file( $attachment_id ),
-					$this->folder['import_dir']
-				);
+				if ( ! $zip_file || ! is_file( $zip_file ) || 'zip' !== strtolower( pathinfo( $zip_file, PATHINFO_EXTENSION ) ) ) {
+					throw new Exception( __( 'Please select a .zip file exported from Jupiter X.', 'jupiterx-core' ) );
+				}
+
+				if ( ! class_exists( 'ZipArchive' ) ) {
+					throw new Exception( __( 'The PHP Zip extension is required to import a package.', 'jupiterx-core' ) );
+				}
+
+				$upload_dir  = wp_upload_dir();
+				$import_root = $upload_dir['basedir'] . '/jupiterx/import';
+
+				if ( ! $this->jupiterx_filesystem->rmdir( $import_root, true ) && is_dir( $import_root ) ) {
+					throw new Exception( __( 'A problem occurred in cleaning import directory.', 'jupiterx-core' ) );
+				}
+
+				// The package is unzipped into public uploads; give it an unguessable folder.
+				$import_token = strtolower( wp_generate_password( 20, false ) );
+
+				update_option( 'jupiterx_core_import_token', $import_token, false );
+
+				$this->folder['import_url'] = $upload_dir['baseurl'] . '/jupiterx/import/' . $import_token;
+				$this->folder['import_dir'] = $import_root . '/' . $import_token;
+
+				$package_dir = $this->folder['import_dir'] . '/' . $this->_get_import_package_dir_name();
+
+				wp_mkdir_p( $package_dir );
+				$this->jupiterx_filesystem->put_contents( $import_root . '/index.php', "<?php\n// Silence is golden.\n" );
+
+				$zip = new ZipArchive();
+
+				if ( true !== $zip->open( $zip_file ) ) {
+					throw new Exception( __( 'The selected file is not a valid zip file.', 'jupiterx-core' ) );
+				}
+
+				// Extract only the files the import steps read, by base name, so nothing else
+				// in the zip (scripts, paths outside the folder) is written to the server.
+				$extracted = [];
+
+				for ( $index = 0; $index < $zip->numFiles; $index++ ) {
+					$entry     = $zip->getNameIndex( $index );
+					$file_name = wp_basename( (string) $entry );
+
+					if ( '/' === substr( (string) $entry, -1 ) || ! in_array( $file_name, self::IMPORT_PACKAGE_FILES, true ) || isset( $extracted[ $file_name ] ) ) {
+						continue;
+					}
+
+					$content = $zip->getFromIndex( $index );
+
+					if ( false === $content || ! $this->jupiterx_filesystem->put_contents( $package_dir . '/' . $file_name, $content ) ) {
+						$zip->close();
+						throw new Exception( sprintf( __( 'Could not extract %s from the zip file.', 'jupiterx-core' ), $file_name ) );
+					}
+
+					$extracted[ $file_name ] = true;
+				}
+
+				$zip->close();
+
+				if ( empty( $extracted ) ) {
+					throw new Exception( __( 'The selected zip file is not a Jupiter X export package.', 'jupiterx-core' ) );
+				}
 
 				return wp_send_json_success(
 					array(
-						'step' => 'Start',
+						'step'  => 'Start',
+						'files' => array_keys( $extracted ),
 					)
 				);
 			} catch ( Exception $e ) {
@@ -1310,7 +1416,7 @@ if ( ! class_exists( 'JupiterX_Core_Control_Panel_Export_Import' ) ) {
 		 * @since 1.0
 		 */
 		private function _get_import_package_dir_name() {
-			return end( @scandir( $this->folder['import_dir'] ) );
+			return 'package';
 		}
 
 		/**

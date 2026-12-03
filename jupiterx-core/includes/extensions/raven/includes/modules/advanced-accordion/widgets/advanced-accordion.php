@@ -1005,6 +1005,10 @@ class Advanced_Accordion extends Base_Widget {
 			return;
 		}
 
+		if ( ! Utils::can_render_post( (int) $item['item_content_template_id'] ) ) {
+			return;
+		}
+
 		echo Plugin::instance()->frontend->get_builder_content_for_display( (int) $item['item_content_template_id'], true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 

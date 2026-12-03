@@ -9,6 +9,7 @@
 namespace JupiterX_Core\Raven\Modules\Forms\Fields;
 
 use Elementor\Plugin as Elementor;
+use JupiterX_Core\Raven\Modules\Forms\Classes\Submission_Guard;
 
 defined( 'ABSPATH' ) || die();
 
@@ -20,6 +21,24 @@ defined( 'ABSPATH' ) || die();
  * @since 1.0.0
  */
 class Number extends Text {
+
+	/**
+	 * Add render attributes; forms with Create Post or a Calculated field also print a min or
+	 * max of 0 (other forms skip it, as before).
+	 */
+	public function add_field_render_attribute() {
+		parent::add_field_render_attribute();
+
+		if ( ! Submission_Guard::applies_to_widget( $this->widget ) ) {
+			return;
+		}
+
+		foreach ( [ 'min', 'max' ] as $key ) {
+			if ( isset( $this->field[ $key ] ) && is_numeric( $this->field[ $key ] ) && 0.0 === (float) $this->field[ $key ] ) {
+				$this->widget->add_render_attribute( 'field-' . $this->get_id(), $key, '0' );
+			}
+		}
+	}
 
 	/**
 	 * Update controls.
